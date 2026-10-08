@@ -1,0 +1,161 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Row, Col, Card, Slider, Table, Alert, Tag, Tooltip, Space } from 'antd';
+import { CalculatorOutlined, WarningOutlined, PercentageOutlined } from '@ant-design/icons';
+import { useStore } from '../../store/StoreContext.jsx';
+import { S } from '../../data/constants.js';
+import MetricCard from '../../components/MetricCard.jsx';
+import { PageHeader, PhaseTag, StatusTag, ProductCell } from '../../components/common.jsx';
+import { territoryOf } from '../../lib/rules.js';
+import { dayjs, money } from '../../lib/format.js';
+import { G } from '../../theme.js';
+
+// Assumed labour rates and shipping (USD equivalents) - placeholders until inMusic supplies real ones.
+const LABOUR_RATE = { US: 60, CA: 60, AU: 60, JP: 60, UK: 55, IE: 55 };
+const EU_RATE = 58;
+const SHIPPING = { US: 25, CA: 30, UK: 18, IE: 20 };
+const EU_SHIPPING = 22;
+const REPAIR_MINS = { 1: 45, 2: 120, 3: 240 }; // repairability band -> typical labour
+const SERVICE = [S.RECEIVED, S.WITH_TECH, S.ISO_SPARES, S.ISO_INFO, S.ESTIMATE, S.AWAIT_CUST, S.COMPLETE];
+
+const rateFor = (country) => LABOUR_RATE[country] ?? EU_RATE;
+const shipFor = (country) => SHIPPING[country] ?? EU_SHIPPING;
+
+// Phase 2: Profitability & Margin Analysis - repair or credit?
+export default function Margin() {
+  const { state, productById } = useStore();
+  const nav = useNavigate();
+  const [threshold, setThreshold] = useState(40);
+
+  const rows = useMemo(() => state.rmas
+    .filter((r) => SERVICE.includes(r.status) && r.productId && (r.status !== S.COMPLETE || dayjs(r.dateCompleted).isAfter(dayjs().subtract(60, 'day'))))
+    .map((r) => {
+      const p = productById(r.productId);
+      const terr = territoryOf(r.country);
+      const partLines = [...(r.service?.partsUsed || []), ...(r.service?.partsNeeded || [])];
+      const partsCost = partLines.reduce((s, x) => s + (p?.parts?.find((y) => y.sku === x.sku)?.cost || 0) * (x.qty || 1), 0);
+      const loggedMins = r.service?.labourMins || Math.round((r.repairSeconds || 0) / 60);
+      const mins = loggedMins || REPAIR_MINS[p?.repairability || 2];
+      const labour = Math.round((mins / 60) * rateFor(r.country));
+      const shipping = shipFor(r.country);
+      const total = partsCost + labour + shipping;
+      const costPrice = p?.cost?.[terr] || 0;
+      const trade = p?.trade?.[terr] || 0;
+      const pct = costPrice ? Math.round((total / costPrice) * 100) : 0;
+      return { r, p, terr, partsCost, mins, labourEstimated: !loggedMins, labour, shipping, total, costPrice, trade, pct, dnr: !!p?.dnr?.[terr] };
+    }), [state.rmas, productById]);
+
+  const flagged = rows.filter((x) => x.pct > threshold);
+  const avgPct = rows.length ? Math.round(rows.reduce((s, x) => s + x.pct, 0) / rows.length) : 0;
+
+  // DNR suggestion per product and territory: typical repair (repairability band) + average stocked part cost vs cost price.
+  const dnrRows = state.products.map((p) => {
+    const avgPart = p.parts?.length ? p.parts.reduce((s, x) => s + x.cost, 0) / p.parts.length : 0;
+    const cells = ['USA', 'Canada', 'Europe', 'Japan'].map((t) => {
+      const rate = t === 'Europe' ? EU_RATE : 60;
+      const typical = avgPart + (REPAIR_MINS[p.repairability] / 60) * rate + (t === 'Europe' ? EU_SHIPPING : 25);
+      const cost = p.cost?.[t] || 0;
+      const pct = cost ? Math.round((typical / cost) * 100) : 0;
+      return { t, pct, suggest: pct > threshold, current: !!p.dnr?.[t] };
+    });
+    return { p, cells };
+  });
+
+  const columns = [
+    { title: 'RMA', key: 'ref', width: 140, render: (_, x) => <div><b style={{ color: G.accentPressed }}>{x.r.rmaNo || x.r.reqNo}</b><div className="muted small">{x.terr}</div></div> },
+    { title: 'Product', key: 'p', render: (_, x) => <ProductCell product={x.p} /> },
+    { title: 'Status', key: 's', render: (_, x) => <StatusTag status={x.r.status} /> },
+    { title: 'Parts', key: 'pc', align: 'right', render: (_, x) => money(x.partsCost) },
+    {
+      title: 'Labour', key: 'l', align: 'right',
+      render: (_, x) => (
+        <Tooltip title={`${x.mins} min x ${money(rateFor(x.r.country))}/h${x.labourEstimated ? ' (estimated from the repairability band - no time logged yet)' : ''}`}>
+          <span>{money(x.labour)}{x.labourEstimated ? <span className="muted small"> est.</span> : null}</span>
+        </Tooltip>
+      ),
+    },
+    { title: 'Shipping', key: 'sh', align: 'right', render: (_, x) => money(x.shipping) },
+    { title: 'Repair cost', key: 't', align: 'right', render: (_, x) => <b>{money(x.total)}</b> },
+    { title: 'Cost price', key: 'c', align: 'right', render: (_, x) => money(x.costPrice) },
+    { title: 'Trade price', key: 'tr', align: 'right', render: (_, x) => money(x.trade) },
+    {
+      title: '% of cost', key: 'pct', width: 150, sorter: (a, b) => a.pct - b.pct, defaultSortOrder: 'descend',
+      render: (_, x) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ flex: 1, height: 8, background: G.bg2, borderRadius: 999, overflow: 'hidden', minWidth: 50 }}>
+            <div style={{ width: `${Math.min(100, x.pct)}%`, height: '100%', background: x.pct > threshold ? G.neg : G.accent, borderRadius: 999 }} />
+          </div>
+          <b className="small" style={{ minWidth: 38, textAlign: 'right' }}>{x.pct}%</b>
+        </div>
+      ),
+    },
+    {
+      title: 'Recommendation', key: 'rec',
+      render: (_, x) => {
+        if (x.pct <= threshold) return <Tag style={{ background: G.posMuted, color: '#065F46', border: 'none' }}>Repair</Tag>;
+        const credit = !x.r.proformaId;
+        return <Tag icon={<WarningOutlined />} style={{ background: G.negMuted, color: G.negPressed, border: 'none' }}>{credit ? 'Credit customer' : 'Like-for-like replacement'}</Tag>;
+      },
+    },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="Repair vs credit margin"
+        desc="Is a repair worth it? Repair cost from the parts used (BOM cost), logged labour at the territory rate and shipping, compared with the product's cost and trade price."
+        wbs={['margin', 'productDb']}
+      />
+      <Alert type="warning" showIcon style={{ marginBottom: 16 }}
+        message={<span><b>Profitability &amp; Margin Analysis - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
+        description={`Assumed rates (placeholders to confirm with inMusic): labour USD 60/h in the US, Canada and Japan, 55 in the UK, 58 in the EU; shipping USD 25 US, 30 CA, 18 UK, 22 EU. All amounts in USD equivalents.`} />
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} md={12}>
+          <Card style={{ height: '100%' }}>
+            <div className="metric-label">Flag repairs that cost more than</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6 }}>
+              <div className="metric-value" style={{ color: G.accentPressed, marginTop: 0, minWidth: 80 }}>{threshold}%</div>
+              <Slider style={{ flex: 1 }} min={10} max={100} step={5} value={threshold} onChange={setThreshold} tooltip={{ formatter: (v) => `${v}% of cost price` }} />
+            </div>
+            <div className="metric-sub">of the product&apos;s cost price in that territory. Above it, the portal recommends crediting the customer instead of repairing.</div>
+          </Card>
+        </Col>
+        <Col xs={12} md={6}><MetricCard label="Flagged" value={`${flagged.length} / ${rows.length}`} sub="Repairs above the threshold" tone={flagged.length ? 'neg' : 'pos'} icon={<WarningOutlined />} /></Col>
+        <Col xs={12} md={6}><MetricCard label="Avg repair cost" value={`${avgPct}%`} sub="of cost price, across these units" tone="primary" icon={<PercentageOutlined />} /></Col>
+      </Row>
+
+      <Card title="Open and recently completed repairs" style={{ marginTop: 16 }} extra={<span className="muted small"><CalculatorOutlined /> Read-only analysis</span>}>
+        <Table className="clickable-rows" rowKey={(x) => x.r.id} size="small" columns={columns} dataSource={rows}
+          pagination={rows.length > 10 ? { pageSize: 10, showSizeChanger: false } : false} scroll={{ x: 1180 }}
+          onRow={(x) => ({ onClick: () => nav(`/rmas/${x.r.id}`) })} />
+      </Card>
+
+      <Card title="Do Not Repair suggestions per territory" style={{ marginTop: 16 }}
+        extra={<span className="muted small">Typical repair = average stocked part + labour for the repairability band + shipping</span>}>
+        <Table size="small" rowKey={(x) => x.p.id} pagination={false} dataSource={dnrRows} scroll={{ x: 820 }}
+          columns={[
+            { title: 'Product', key: 'p', render: (_, x) => <ProductCell product={x.p} sub={`${x.p.brand} · repairability ${x.p.repairability}`} /> },
+            ...['USA', 'Canada', 'Europe', 'Japan'].map((t, i) => ({
+              title: t, key: t, align: 'center',
+              render: (_, x) => {
+                const c = x.cells[i];
+                return (
+                  <Tooltip title={`Typical repair is ${c.pct}% of cost price. ${c.current ? 'Currently flagged DNR.' : 'Currently repairable.'}`}>
+                    <Space direction="vertical" size={2}>
+                      <span className="small" style={{ fontWeight: 700 }}>{c.pct}%</span>
+                      {c.suggest && !c.current ? <Tag style={{ background: G.warnMuted, color: G.warnPressed, border: 'none', marginInlineEnd: 0 }}>Suggest DNR</Tag> : null}
+                      {c.current ? <Tag style={{ background: G.bgMuted, color: G.ink2, border: 'none', marginInlineEnd: 0 }}>DNR set</Tag> : null}
+                      {!c.suggest && !c.current ? <span className="muted small">repair</span> : null}
+                    </Space>
+                  </Tooltip>
+                );
+              },
+            })),
+          ]}
+        />
+        <div className="muted small" style={{ marginTop: 8 }}>Suggestions only. The Super Admin sets the DNR flag per territory on the product record.</div>
+      </Card>
+    </div>
+  );
+}

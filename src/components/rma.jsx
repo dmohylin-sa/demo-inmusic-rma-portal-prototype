@@ -1,0 +1,238 @@
+// RMA building blocks shared by the retailer, CX, goods-in, technician and admin views.
+import { useEffect, useState } from 'react';
+import { Modal, Button, Timeline, Input, Segmented, Space, Table, Tag, Empty, App as AntdApp, Tooltip } from 'antd';
+import { PrinterOutlined, LockOutlined, GlobalOutlined, SendOutlined, ApiOutlined, MailOutlined, AlertOutlined, EditOutlined, CheckCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
+import QRCode from 'qrcode';
+import { useStore } from '../store/StoreContext.jsx';
+import { code39Bars } from '../lib/barcode.js';
+import { fmtDate, fmtDateTime, fmtAgo, initials } from '../lib/format.js';
+import { prettySerial } from '../lib/serial.js';
+import { StatusTag, HeatDays, ProductCell, SerialText } from './common.jsx';
+import { STAGES, stageIndex, S } from '../data/constants.js';
+import StageRail from './StageRail.jsx';
+import { G } from '../theme.js';
+
+export function Barcode({ value, height = 54 }) {
+  const { bars, width } = code39Bars(value);
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} preserveAspectRatio="none" role="img" aria-label={`Barcode ${value}`}>
+      <rect width={width} height={height} fill="#fff" />
+      {bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={height} fill="#161626" />)}
+    </svg>
+  );
+}
+
+export function QrImg({ value, size = 120 }) {
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    QRCode.toDataURL(value, { margin: 1, width: size * 2, color: { dark: '#161626', light: '#FFFFFF' } }).then((u) => alive && setSrc(u)).catch(() => {});
+    return () => { alive = false; };
+  }, [value, size]);
+  return src ? <img src={src} width={size} height={size} alt={`QR code ${value}`} /> : <div style={{ width: size, height: size, background: '#F0F0FA' }} />;
+}
+
+/** RMA paperwork (PDF mock-up) or courier label. kind: 'rma' | 'label'. */
+export function RmaDocumentModal({ rma, open, onClose, kind = 'rma' }) {
+  const { centreById, productById, accountById } = useStore();
+  if (!rma) return null;
+  const centre = centreById(rma.serviceCentreId);
+  const product = productById(rma.productId);
+  const acc = accountById(rma.accountId);
+  const print = () => {
+    const el = document.getElementById('rma-doc-print');
+    if (!el) return;
+    const w = window.open('', '_blank', 'width=820,height=1000');
+    if (!w) return;
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${rma.rmaNo}</title><style>body{font-family:Raleway,Helvetica,Arial,sans-serif;color:#27273D;margin:24px} td{padding:4px 8px;vertical-align:top} .k{color:#7E7EA6;font-weight:700;font-size:12px;width:160px}</style></head><body>${el.innerHTML}</body></html>`);
+    w.document.close();
+    setTimeout(() => w.print(), 300);
+  };
+  return (
+    <Modal open={open} onCancel={onClose} width={760} title={kind === 'rma' ? `RMA document - ${rma.rmaNo}` : `Return label - ${rma.rmaNo}`}
+      footer={[<span key="n" className="muted small" style={{ marginRight: 'auto', float: 'left', paddingTop: 8 }}>Generated automatically on approval (WBS: Document & Notification Sync)</span>,
+        <Button key="p" icon={<PrinterOutlined />} onClick={print}>Print / Save as PDF</Button>, <Button key="c" type="primary" onClick={onClose}>Close</Button>]}>
+      <div id="rma-doc-print">
+        {kind === 'rma' ? (
+          <div className="doc-sheet">
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start' }}>
+              <div>
+                <div style={{ fontWeight: 900, fontSize: 20 }}>inMusic Service - Return Authorisation</div>
+                <div className="muted small">Concept prototype · sample document</div>
+                <div style={{ fontSize: 30, fontWeight: 900, marginTop: 10, color: G.accentPressed }}>{rma.rmaNo}</div>
+                <div className="small">Ticket #{rma.ticketNo} · Raised {fmtDate(rma.createdAt)}</div>
+              </div>
+              <QrImg value={`${rma.rmaNo}|${rma.serial}`} size={112} />
+            </div>
+            <div style={{ margin: '14px 0 6px' }}><Barcode value={rma.rmaNo} /></div>
+            <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse', marginTop: 8 }}>
+              <tbody>
+                {[
+                  ['Ship to', `${centre?.name}\n${centre?.address}`],
+                  ['Account', `${rma.accountName}${rma.storeLocation && rma.storeLocation !== '-' ? ` - ${rma.storeLocation}` : ''}`],
+                  ['Customer ref', rma.customerRef || '-'],
+                  ['Product', `${product?.brand} ${product?.name}`],
+                  ['Serial', prettySerial(rma.serial)],
+                  ['Fault', rma.faultDescription],
+                  ['Condition', `${rma.condition}${rma.conditionComment ? ` - ${rma.conditionComment}` : ''}`],
+                  ['Accessories sent', (rma.accessories || []).join(', ') || '-'],
+                  ['Work order', rma.workOrder],
+                ].map(([k, v]) => (
+                  <tr key={k} style={{ borderTop: '1px solid #F0F0FA' }}><td className="k" style={{ color: G.ink3, fontWeight: 700, fontSize: 12, width: 150, padding: '6px 8px' }}>{k}</td><td style={{ whiteSpace: 'pre-line', padding: '6px 8px' }}>{v}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="panel small" style={{ marginTop: 14 }}>
+              Pack the unit securely with this sheet inside the box. Write <b>{rma.rmaNo}</b> on the outside of the parcel.
+              Units without an RMA number may be refused at goods-in.
+            </div>
+          </div>
+        ) : (
+          <div className="doc-sheet" style={{ maxWidth: 420, margin: '0 auto', border: '2px solid #27273D' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900 }}><span>{centre?.courier} · RETURN</span><span>PREPAID</span></div>
+            <div className="small" style={{ marginTop: 10 }}><b>FROM</b><br />{rma.accountName}<br />{rma.returnAddress}</div>
+            <div style={{ marginTop: 10, fontSize: 15 }}><b>TO</b><br />{centre?.name}<br />{centre?.address}</div>
+            <div style={{ margin: '14px 0 4px' }}><Barcode value={rma.consignmentNo || rma.rmaNo} height={70} /></div>
+            <div className="mono" style={{ textAlign: 'center' }}>{rma.consignmentNo || 'Consignment pending'}</div>
+            <div className="small muted" style={{ marginTop: 8 }}>Ref {rma.rmaNo} · {acc?.labelEligible ? 'inMusic-paid collection' : 'Customer ships at own cost'}</div>
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+const ACT_ICON = {
+  status: <CheckCircleOutlined />, freshdesk: <ApiOutlined />, email: <MailOutlined />, alert: <AlertOutlined />,
+  edit: <EditOutlined />, note: <SendOutlined />, created: <PlusCircleOutlined />, system: <ApiOutlined />,
+};
+const ACT_COLOR = { alert: G.neg, freshdesk: G.ink3, email: G.accent, status: G.accentPressed, created: G.pink, note: G.accent, edit: G.ink3, system: G.ink3 };
+
+/** Activity timeline. audience 'public' hides internal entries (retailer view). */
+export function ActivityFeed({ rma, audience = 'internal', max }) {
+  let items = [...(rma.activity || [])].sort((a, b) => (a.at < b.at ? 1 : -1));
+  if (audience === 'public') items = items.filter((a) => a.visibility !== 'internal');
+  if (max) items = items.slice(0, max);
+  if (!items.length) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No activity yet" />;
+  return (
+    <Timeline
+      items={items.map((a) => ({
+        color: ACT_COLOR[a.type] || G.accent,
+        dot: <span style={{ color: ACT_COLOR[a.type] || G.accent, fontSize: 14 }}>{ACT_ICON[a.type] || <CheckCircleOutlined />}</span>,
+        children: (
+          <div>
+            <div style={{ fontWeight: 600, fontSize: 13.5 }}>{a.text}</div>
+            <div className="muted small">
+              {a.who} · {fmtDateTime(a.at)}
+              {a.visibility === 'internal' && audience !== 'public' ? <Tag style={{ marginLeft: 8, background: '#F0F0FA', color: G.ink2, border: 'none' }}><LockOutlined /> internal</Tag> : null}
+            </div>
+          </div>
+        ),
+      }))}
+    />
+  );
+}
+
+/**
+ * Conversation on an RMA, synced to the Freshdesk ticket.
+ * mode: 'retailer' (public thread + Contact Support) | 'staff' (internal + public)
+ */
+export function NotesPanel({ rma, mode = 'staff', readOnly = false }) {
+  const { addNote } = useStore();
+  const { message } = AntdApp.useApp();
+  const [text, setText] = useState('');
+  const [vis, setVis] = useState(mode === 'retailer' ? 'public' : 'internal');
+  const thread = (rma.notesThread || []).filter((n) => (mode === 'retailer' ? n.visibility === 'public' : true));
+  const send = () => {
+    if (!text.trim()) return;
+    addNote(rma.id, text.trim(), mode === 'retailer' ? 'public' : vis);
+    setText('');
+    message.success(mode === 'retailer' ? 'Sent to the CX team - posted on Freshdesk ticket #' + rma.ticketNo : vis === 'internal' ? 'Internal note saved (not visible to the retailer)' : `Public note posted to Freshdesk #${rma.ticketNo} - customer emailed`);
+  };
+  return (
+    <div>
+      {thread.length ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
+          {thread.map((n) => (
+            <div key={n.id} style={{ display: 'flex', gap: 10 }}>
+              <span className="avatar-initials" style={n.role === 'retailer' ? { background: '#FFF0AA', color: G.ink } : undefined}>{initials(n.who)}</span>
+              <div className="panel" style={{ flex: 1, background: n.visibility === 'internal' ? '#F0F0FA' : '#F0F0FA', border: n.visibility === 'internal' ? '1px dashed #C7C6EC' : 'none' }}>
+                <div className="small" style={{ fontWeight: 700 }}>
+                  {n.who} <span className="muted">· {fmtAgo(n.at)}</span>
+                  {n.visibility === 'internal' ? <Tag style={{ marginLeft: 8, border: 'none', background: '#DFDEF4' }}><LockOutlined /> Internal</Tag> : <Tag style={{ marginLeft: 8, border: 'none', background: '#D6D6FF', color: G.accentPressed }}><GlobalOutlined /> Public · Freshdesk</Tag>}
+                </div>
+                <div style={{ marginTop: 4 }}>{n.text}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : <div className="muted small" style={{ marginBottom: 12 }}>No messages yet.</div>}
+      {!readOnly && (
+        <div>
+          {mode !== 'retailer' && (
+            <Segmented size="small" value={vis} onChange={setVis} style={{ marginBottom: 8 }}
+              options={[{ value: 'internal', label: <span><LockOutlined /> Internal note (staff and 3P only)</span> }, { value: 'public', label: <span><GlobalOutlined /> Public note (emails customer)</span> }]} />
+          )}
+          <Input.TextArea rows={3} value={text} onChange={(e) => setText(e.target.value)}
+            placeholder={mode === 'retailer' ? 'Ask the CX team about this RMA...' : vis === 'internal' ? 'Private note for inMusic staff and service centres...' : 'Message the customer (posted on the Freshdesk ticket)...'} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span className="muted small"><ApiOutlined /> Synced to Freshdesk ticket #{rma.ticketNo}</span>
+            <Button type="primary" icon={<SendOutlined />} onClick={send}>{mode === 'retailer' ? 'Contact Support' : 'Post note'}</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Progress rail for one RMA. */
+export function RmaRail({ rma }) {
+  const idx = stageIndex(rma.status);
+  const stages = rma.status === S.DECLINED ? [STAGES[0], { key: 'dec', label: 'Declined' }] : STAGES;
+  return <StageRail stages={stages} current={idx} error={rma.status === S.DECLINED} />;
+}
+
+/**
+ * Standard RMA table. audience: 'b2b' | 'agent' | 'tech'. onOpen(rma) on row click.
+ */
+export function RmaTable({ rows, audience = 'agent', onOpen, pageSize = 8, extraColumns = [], size }) {
+  const { productById, centreById, userById } = useStore();
+  const cols = [
+    {
+      title: 'RMA', key: 'ref', width: 150, fixed: 'left',
+      render: (_, r) => (
+        <div>
+          <div style={{ fontWeight: 800, color: G.accentPressed }}>{r.rmaNo || r.reqNo}</div>
+          <div className="muted small">{r.rmaNo ? r.reqNo : 'request'}</div>
+        </div>
+      ),
+      sorter: (a, b) => (a.rmaNo || a.reqNo).localeCompare(b.rmaNo || b.reqNo),
+    },
+    { title: 'Product', key: 'product', width: 210, render: (_, r) => <ProductCell product={productById(r.productId)} /> },
+    audience !== 'b2b' && { title: 'Account', key: 'acc', width: 180, render: (_, r) => <div><div style={{ fontWeight: 600 }}>{r.accountName}</div><div className="muted small">{r.storeLocation !== '-' ? r.storeLocation : r.customerName}</div></div> },
+    audience === 'b2b' && { title: 'Customer ref', dataIndex: 'customerRef', key: 'cref' },
+    { title: 'Serial', key: 'serial', width: 150, render: (_, r) => <SerialText serial={r.serial} hover={audience !== 'b2b'} /> },
+    { title: 'Status', key: 'status', width: 170, render: (_, r) => <StatusTag status={r.status} b2b={audience === 'b2b'} /> },
+    audience !== 'tech' && { title: 'Service centre', key: 'centre', width: 140, render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
+    audience === 'tech' && { title: 'Location', dataIndex: 'location', key: 'loc' },
+    { title: 'Raised', key: 'created', width: 115, render: (_, r) => <span className="small">{fmtDate(r.createdAt)}</span>, sorter: (a, b) => (a.createdAt < b.createdAt ? -1 : 1), defaultSortOrder: 'descend' },
+    {
+      title: <Tooltip title="Days since the unit was received (or raised, if not yet received). 30 days = max.">Days</Tooltip>, key: 'days',
+      render: (_, r) => (r.status === S.COMPLETE || r.status === S.DECLINED ? <span className="muted small">closed</span> : <HeatDays from={r.dateReceived || r.createdAt} />),
+    },
+    audience === 'agent' && { title: 'Technician', key: 'tech', render: (_, r) => <span className="small">{userById(r.techId)?.name || '-'}</span> },
+    ...extraColumns,
+  ].filter(Boolean);
+  return (
+    <Table
+      className="clickable-rows"
+      rowKey="id"
+      size={size}
+      columns={cols}
+      dataSource={rows}
+      pagination={rows.length > pageSize ? { pageSize, showSizeChanger: false } : false}
+      onRow={(r) => ({ onClick: () => onOpen && onOpen(r) })}
+      scroll={{ x: audience === 'agent' ? 1360 : 1100 }}
+    />
+  );
+}
