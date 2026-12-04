@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import {
   Card, Row, Col, Tabs, Button, Result, Switch, Select, DatePicker, Checkbox, Table, Space, Modal, Input, Upload, Alert, Tag, App as AntdApp,
 } from 'antd';
@@ -160,11 +160,11 @@ export default function ProductDetail() {
           {TERRITORIES.map((t) => {
             const est = repairEstimate(p, t);
             return (
-              <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid #F0F0FA' }}>
+              <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--ant-color-fill-tertiary)' }}>
                 <b style={{ width: 70 }}>{t}</b>
                 <Switch checked={!!p.dnr?.[t]} disabled={commercialReadOnly} checkedChildren="DNR" unCheckedChildren="Repair"
                   onChange={(v) => { updateProduct(p.id, { dnr: { ...p.dnr, [t]: v } }); message.success(`${p.name}: ${v ? 'Do Not Repair' : 'repairable'} in ${t}`); }} />
-                {showCost && est.suggestDnr && !p.dnr?.[t] ? <Tag style={{ background: G.warnMuted, color: '#27273D', border: 'none' }}>Suggested DNR ({est.pct}%)</Tag> : null}
+                {showCost && est.suggestDnr && !p.dnr?.[t] ? <Tag style={{ background: G.warnMuted, color: 'var(--ant-color-text-heading)', border: 'none' }}>Suggested DNR ({est.pct}%)</Tag> : null}
               </div>
             );
           })}
@@ -214,10 +214,10 @@ export default function ProductDetail() {
   const service = (
     <div>
       {role === 'distributor' ? (
-        <Alert type="warning" showIcon style={{ marginBottom: 16 }} message={<span>Service documents for distributors <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
+        <Alert type="warning" showIcon style={{ marginBottom: 16 }} title={<span>Service documents for distributors <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
           description="The scope says distributors need service documentation to support products in their territory; the WBS limits partners to marketing and sales material. Shown here so the decision can be made in the demo." />
       ) : null}
-      {embargoed && role === 'tech' ? <Alert type="info" showIcon style={{ marginBottom: 16 }} message="Embargoed product - technical documents are visible to technicians before launch." /> : null}
+      {embargoed && role === 'tech' ? <Alert type="info" showIcon style={{ marginBottom: 16 }} title="Embargoed product - technical documents are visible to technicians before launch." /> : null}
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
           <Card title="Service manuals and schematics" extra={canUploadService ? uploadBtn('service') : null} style={{ marginBottom: 16 }}>
@@ -246,7 +246,7 @@ export default function ProductDetail() {
         columns={[
           { title: 'Part SKU', dataIndex: 'sku', render: (v) => <span className="mono">{v}</span> },
           { title: 'Description', dataIndex: 'desc' },
-          { title: 'Status', dataIndex: 'status', render: (v) => <Tag style={{ border: 'none', background: v === 'Active' ? G.posMuted : v === 'EOL' ? G.bgMuted : G.warnMuted, color: v === 'Active' ? '#065F46' : v === 'EOL' ? G.ink2 : '#27273D' }}>{v}</Tag> },
+          { title: 'Status', dataIndex: 'status', render: (v) => <Tag style={{ border: 'none', background: v === 'Active' ? G.posMuted : v === 'EOL' ? G.bgMuted : G.warnMuted, color: v === 'Active' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : v === 'EOL' ? G.ink2 : 'var(--ant-color-text-heading)' }}>{v}</Tag> },
           showPartCost ? { title: 'Cost', dataIndex: 'cost', render: (v) => money(v) } : null,
           showPartCost ? { title: 'Price', dataIndex: 'price', render: (v) => money(v) } : null,
         ].filter(Boolean)} />
@@ -263,7 +263,7 @@ export default function ProductDetail() {
 
   const marketing = (
     <Card title="Marketing and sales material">
-      {embargoed && staff ? <Alert type="info" showIcon style={{ marginBottom: 12 }} message={`Hidden from retailers and distributors until ${fmtDateTime(p.embargoDate)}.`} /> : null}
+      {embargoed && staff ? <Alert type="info" showIcon style={{ marginBottom: 12 }} title={`Hidden from retailers and distributors until ${fmtDateTime(p.embargoDate)}.`} /> : null}
       <FileList files={files.marketing || []} onOpen={open} emptyText="No marketing material yet" />
     </Card>
   );
@@ -313,7 +313,7 @@ export default function ProductDetail() {
       <Tabs items={tabs.map(({ key, label, children }) => ({ key, label, children }))} />
 
       <Modal open={!!upload} onCancel={() => setUpload(null)} title={`Upload to ${upload?.area === 'compliance' ? 'Compliance' : 'Service files'}`} okText="Upload" onOk={saveUpload} okButtonProps={{ disabled: !upName.trim() }}>
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space orientation="vertical" style={{ width: '100%' }}>
           <Upload showUploadList={false} beforeUpload={(f) => { setUpName(f.name); return false; }}>
             <Button icon={<UploadOutlined />}>Choose file</Button>
           </Upload>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Button, Input, Space, Empty } from 'antd';
 import {
   CheckCircleOutlined, StopOutlined, SearchOutlined, SafetyCertificateOutlined, LockOutlined,
@@ -80,7 +80,7 @@ export default function DistributorDashboard() {
         </Col>
         <Col xs={24} lg={10}>
           <Card title="Your access" style={{ height: '100%' }}>
-            {CAN.map((t) => <div key={t} className="small" style={{ display: 'flex', gap: 8, marginBottom: 6 }}><CheckCircleOutlined style={{ color: G.pos, marginTop: 3 }} /><span>{t}</span></div>)}
+            {CAN.map((t) => <div key={t} className="small" style={{ display: 'flex', gap: 8, marginBottom: 6 }}><CheckCircleOutlined style={{ color: G.posText, marginTop: 3 }} /><span>{t}</span></div>)}
             <div style={{ height: 8 }} />
             {CANNOT.map((t) => <div key={t} className="small" style={{ display: 'flex', gap: 8, marginBottom: 6 }}><StopOutlined style={{ color: G.neg, marginTop: 3 }} /><span>{t}</span></div>)}
           </Card>
@@ -92,7 +92,7 @@ export default function DistributorDashboard() {
           <Card title={<span><SafetyCertificateOutlined /> Recent compliance document updates</span>} style={{ height: '100%' }}>
             {updates.map(({ p, f }) => (
               <div key={`${p.id}-${f.name}`} className="file-row">
-                <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 17, background: '#F0F0FA', color: G.accentPressed, borderRadius: 10 }}><FileProtectOutlined /></span>
+                <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 17, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed, borderRadius: 10 }}><FileProtectOutlined /></span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</div>
                   <div className="muted small">{p.brand} {p.name} · {f.type} · updated {fmtAgo(p.lastModified?.at)}</div>

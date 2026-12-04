@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Button, Upload, Table, Select, Space, Alert, Tag, App as AntdApp } from 'antd';
 import {
   DownloadOutlined, InboxOutlined, ExperimentOutlined, SendOutlined, CheckCircleFilled, ClockCircleOutlined,
@@ -140,9 +140,9 @@ export default function BulkRma() {
 
   const outcomeTag = (o) => {
     const map = {
-      'Auto-approved': { bg: '#A7F3D0', fg: '#065F46', icon: <CheckCircleFilled /> },
-      'Pending Approval': { bg: '#FED7AA', fg: '#27273D', icon: <ClockCircleOutlined /> },
-      Rejected: { bg: '#FECACA', fg: G.negPressed, icon: <CloseCircleFilled /> },
+      'Auto-approved': { bg: 'var(--ant-color-success-bg)', fg: 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))', icon: <CheckCircleFilled /> },
+      'Pending Approval': { bg: 'var(--ant-color-warning-bg)', fg: 'var(--ant-color-text-heading)', icon: <ClockCircleOutlined /> },
+      Rejected: { bg: 'var(--ant-color-error-bg)', fg: G.negPressed, icon: <CloseCircleFilled /> },
     };
     const m = map[o];
     return <Tag style={{ background: m.bg, color: m.fg, border: 'none' }}>{m.icon} {o}</Tag>;
@@ -179,7 +179,7 @@ export default function BulkRma() {
         </Col>
         <Col xs={24} lg={15}>
           <Card title="2. Upload your file" style={{ height: '100%' }}>
-            <Upload.Dragger accept=".csv,text/csv" showUploadList={false} beforeUpload={readFile} style={{ background: '#fff' }}>
+            <Upload.Dragger accept=".csv,text/csv" showUploadList={false} beforeUpload={readFile}>
               <p className="ant-upload-drag-icon"><InboxOutlined style={{ color: G.accent }} /></p>
               <p className="ant-upload-text" style={{ fontWeight: 700 }}>Drop a .csv file here or click to choose</p>
               <p className="ant-upload-hint">The file is read in your browser - nothing is sent anywhere in this prototype.</p>
@@ -195,7 +195,7 @@ export default function BulkRma() {
       {rows && !summary ? (
         <Card title="3. Validation preview" style={{ marginTop: 16 }}
           extra={<Space wrap>
-            <span className="small"><b style={{ color: G.pos }}>{counts.auto}</b> auto-approve · <b style={{ color: G.warnPressed }}>{counts.pending}</b> to the queue · <b style={{ color: G.negPressed }}>{counts.errors}</b> with errors</span>
+            <span className="small"><b style={{ color: G.posText }}>{counts.auto}</b> auto-approve · <b style={{ color: G.warnPressed }}>{counts.pending}</b> to the queue · <b style={{ color: G.negPressed }}>{counts.errors}</b> with errors</span>
             <Button type="primary" icon={<SendOutlined />} onClick={submit} disabled={counts.auto + counts.pending === 0}>Submit {counts.auto + counts.pending} valid line(s)</Button>
           </Space>}>
           <Table
@@ -233,7 +233,7 @@ export default function BulkRma() {
               <Button icon={<ReloadOutlined />} onClick={() => { setRows(null); setSummary(null); setFileName(null); }}>Upload another file</Button>
               <Button type="primary" onClick={() => nav('/rmas')}>Go to RMAs</Button>
             </Space>}>
-            <Alert type="info" showIcon style={{ marginBottom: 12 }} message="One Freshdesk ticket per line was created and every approved line got its own RMA number and paperwork, emailed automatically." />
+            <Alert type="info" showIcon style={{ marginBottom: 12 }} title="One Freshdesk ticket per line was created and every approved line got its own RMA number and paperwork, emailed automatically." />
             <Table
               rowKey="line" size="small" pagination={false} scroll={{ x: 860 }} dataSource={summary} className="clickable-rows"
               onRow={(r) => ({ onClick: () => r.id && nav(`/rmas/${r.id}`) })}

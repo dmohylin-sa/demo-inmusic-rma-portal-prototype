@@ -1,0 +1,172 @@
+/* ============================================================================
+   Base layer - the Default look on Ant Design's palette, and the shared shell.
+   Import once in main.tsx, AFTER antd/dist/reset.css and BEFORE design.config.ts
+   (which loads the active style's style.css, so the style wins).
+
+   Colours read Ant Design CSS variables (var(--ant-...), defined inside antd's <App>)
+   or the design variables (var(--ds-...), set on <html> by DesignProvider).
+   Style modules restyle the hooks below under :root[data-design-style="<id>"]:
+     shell   .app-header .brand .brand-mark .brand-name .app-sider .content-wrap
+     blocks  .hero .eyebrow .section-title .section-desc .icon-chip .avatar-initials
+     data    .metric-card .metric-label .metric-value .metric-sub .metric-chip .rail*
+     antd    .ant-card .ant-btn .ant-input .ant-select .ant-table .ant-tag .ant-menu ...
+   ============================================================================ */
+
+html, body, #root { margin: 0; padding: 0; min-height: 100%; }
+body {
+  background: var(--ds-page-bg, #F4F5F7);
+  font-family: var(--ds-font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* { scrollbar-width: thin; scrollbar-color: rgba(128, 128, 128, 0.45) transparent; }
+
+/* ---- Fonts: headings may use a display face (the style's, or the client's when allowed) ---- */
+h1, h2, h3, h4, h5,
+.section-title, .ant-card-head-title, .ant-modal-title, .ant-drawer-title, .ant-statistic-content, .metric-value {
+  font-family: var(--ds-font-heading);
+}
+code, kbd, pre, samp, .mono { font-family: var(--ds-font-mono); }
+
+/* ---- Layout shell ---- */
+.app-header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 16px;
+  line-height: normal; /* cancel the Header's tall line-height that mis-centres inline items */
+  border-bottom: 3px solid var(--ant-color-primary);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}
+.app-header .spacer { flex: 1; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 8px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ant-color-primary); color: var(--ds-on-primary, #fff); font-weight: 800; font-size: 15px;
+}
+.brand-logo { height: 28px; width: auto; display: block; }
+.logo-chip { display: inline-flex; align-items: center; justify-content: center; background: #fff; border-radius: 7px; padding: 4px; line-height: 0; }
+
+/* Sticky sider. Scroll the children, not the sider, or the phone "open menu" trigger is clipped. */
+.app-sider { position: sticky; top: var(--ds-header-h, 60px); height: calc(100vh - var(--ds-header-h, 60px)); z-index: 5; }
+.app-sider > .ant-layout-sider-children { overflow: auto; }
+.app-sider.ant-layout-sider-light:not(.ant-layout-sider-zero-width) { border-inline-end: 1px solid var(--ant-color-border-secondary); }
+.app-sider.ant-layout-sider-below { position: fixed; inset-inline-start: 0; top: var(--ds-header-h, 60px); z-index: 20; }
+.app-sider.ant-layout-sider-below:not(.ant-layout-sider-zero-width) { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); }
+.app-sider .ant-menu-root { font-weight: 500; }
+.content-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px; }
+
+/* ---- Cards: soft elevation + hover lift ---- */
+.ant-card {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 18px rgba(16, 24, 40, 0.05);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.ant-card.ant-card-hoverable:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.12);
+  border-color: var(--ant-color-primary-border);
+}
+:root[data-theme="dark"] .ant-card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+:root[data-theme="dark"] .ant-card.ant-card-hoverable:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+.ant-card-head { font-weight: 700; letter-spacing: -0.01em; }
+
+/* ---- Typography rhythm ---- */
+h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
+.eyebrow { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ant-color-primary); }
+.section-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin: 0; color: var(--ant-color-text-heading); }
+.section-desc { margin: 2px 0 0; font-size: 13.5px; color: var(--ant-color-text-secondary); }
+
+/* ---- Tags as pills (the round corners come from the theme: Tag.borderRadiusSM) ---- */
+.ant-tag { font-weight: 600; padding-inline: 10px; }
+
+/* ---- Tables ---- */
+.ant-table-thead > tr > th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 700; }
+.ant-table-tbody > tr.is-clickable { cursor: pointer; } /* opt in: rowClassName={() => 'is-clickable'} */
+.avatar-initials {
+  width: 38px; height: 38px; border-radius: 11px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px;
+  color: var(--ant-color-text-heading); background: var(--ant-color-fill-secondary);
+}
+
+/* ---- Hero band (dark in both modes; the glow follows the primary colour) ---- */
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: 20px; padding: 34px 34px 30px; color: #fff;
+  background:
+    radial-gradient(900px 320px at 88% -10%, color-mix(in srgb, var(--ant-color-primary) 55%, transparent), transparent 60%),
+    linear-gradient(135deg, #16171A 0%, #181B22 55%, color-mix(in srgb, var(--ant-color-primary) 15%, #0E1116) 100%);
+  box-shadow: 0 14px 40px rgba(10, 16, 28, 0.28);
+}
+.hero::after {
+  content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; z-index: -1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ant-color-primary) 30%, transparent), transparent 65%);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .hero { box-shadow: none; border: 1px solid var(--ant-color-border-secondary); }
+.hero h1 { color: #fff; margin: 12px 0 8px; font-size: 34px; font-weight: 700; line-height: 1.15; }
+.hero .sub { color: rgba(255, 255, 255, 0.72); font-size: 15px; max-width: 660px; }
+.hero .eyebrow { color: color-mix(in srgb, var(--ant-color-primary) 55%, #fff); }
+
+/* ---- Metric tiles (MetricCard) ---- */
+.metric-card > .ant-card-body { padding: 18px; }
+.metric-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.metric-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--ant-color-text-secondary); }
+.metric-value { font-size: 27px; font-weight: 700; line-height: 1.1; margin-top: 7px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ant-color-text-heading); }
+.metric-sub { font-size: 12px; margin-top: 5px; color: var(--ant-color-text-secondary); }
+.metric-chip {
+  width: 42px; height: 42px; border-radius: 13px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+  color: var(--ant-color-text-heading); background: var(--ant-color-fill-secondary);
+}
+.metric-card.tone-primary .metric-value,
+.metric-card.tone-primary .metric-chip { color: var(--ant-color-primary); }
+.metric-card.tone-primary .metric-chip { background: var(--ant-color-primary-bg); }
+
+/* ---- Generic icon chip (feature cards, diagram nodes) ---- */
+.icon-chip {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 22px;
+  color: var(--ant-color-primary); background: var(--ant-color-primary-bg);
+}
+
+/* ---- Workflow rail (StageRail) ---- */
+.rail { display: flex; position: relative; list-style: none; margin: 0; padding: 8px 0 2px; }
+.rail-step { flex: 1; text-align: center; position: relative; min-width: 0; }
+.rail-step:not(:first-child)::before {
+  content: ""; position: absolute; top: 16px; left: -50%; width: 100%; height: 3px;
+  background: var(--ant-color-fill-secondary); z-index: 0; border-radius: 2px;
+}
+.rail-step.on:not(:first-child)::before { background: var(--ant-color-primary); }
+.rail-dot {
+  position: relative; z-index: 1; width: 34px; height: 34px; border-radius: 50%; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: var(--ant-color-bg-container); border: 2px solid var(--ant-color-border); color: var(--ant-color-text-tertiary);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.rail-dot.done { background: var(--ant-color-primary); border-color: var(--ant-color-primary); color: var(--ds-on-primary, #fff); }
+.rail-dot.current { border-color: var(--ant-color-primary); color: var(--ant-color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 16%, transparent); }
+.rail-dot.error { background: var(--ant-color-error); border-color: var(--ant-color-error); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-error) 16%, transparent); }
+.rail-label { display: block; margin-top: 8px; font-size: 11px; line-height: 1.25; padding: 0 4px; color: var(--ant-color-text-secondary); }
+.rail-label.active { color: var(--ant-color-text-heading); font-weight: 700; }
+
+/* ---- Small screens ---- */
+@media (max-width: 900px) {
+  .stack-sm { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 640px) {
+  .app-header { gap: 10px; padding-inline: 12px; }
+  .brand-name { display: none; }
+  .content-wrap { padding: 16px 16px 48px; }
+  .rail-label { display: none; }
+  .rail-label.active { display: block; }
+  .hero { padding: 26px 22px 24px; }
+  .hero h1 { font-size: 26px; }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .ant-card, .rail-dot { transition: none; }
+  .ant-card.ant-card-hoverable:hover { transform: none; }
+}

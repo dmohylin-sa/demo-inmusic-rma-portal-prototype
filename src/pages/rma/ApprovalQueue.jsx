@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import {
   Card, Table, Tag, Drawer, Row, Col, Input, Select, Segmented, Button, Space, Modal, Alert, Empty, Result,
   App as AntdApp, Tooltip, Form,
@@ -18,8 +18,8 @@ import { fmtDate, money } from '../../lib/format.js';
 import { G } from '../../theme.js';
 
 function CheckIcon({ pass }) {
-  if (pass === true) return <CheckCircleFilled style={{ color: G.pos }} />;
-  if (pass === 'flag') return <ExclamationCircleFilled style={{ color: G.warn }} />;
+  if (pass === true) return <CheckCircleFilled style={{ color: G.posText }} />;
+  if (pass === 'flag') return <ExclamationCircleFilled style={{ color: G.warnPressed }} />;
   return <CloseCircleFilled style={{ color: G.neg }} />;
 }
 
@@ -27,7 +27,7 @@ function CheckIcon({ pass }) {
 function PopPreview({ rma, product, account }) {
   if (!rma.popFile) {
     return (
-      <Alert type="error" showIcon icon={<WarningOutlined />} message="Proof of purchase missing"
+      <Alert type="error" showIcon icon={<WarningOutlined />} title="Proof of purchase missing"
         description="The request was submitted without a proof of purchase. Ask the customer for one via a public note, or decline with a reason." />
     );
   }
@@ -51,7 +51,7 @@ function PopPreview({ rma, product, account }) {
       <table style={{ width: '100%', fontSize: 12.5, marginTop: 8, borderCollapse: 'collapse' }}>
         <thead><tr style={{ color: G.ink3, textAlign: 'left' }}><th style={{ padding: '4px 0' }}>Item</th><th>Qty</th><th style={{ textAlign: 'right' }}>Amount</th></tr></thead>
         <tbody>
-          <tr style={{ borderTop: '1px solid #F0F0FA' }}>
+          <tr style={{ borderTop: '1px solid var(--ant-color-fill-tertiary)' }}>
             <td style={{ padding: '6px 0' }}>{product?.brand} {product?.name}</td><td>1</td><td style={{ textAlign: 'right' }}>{money(price, cur)}</td>
           </tr>
         </tbody>
@@ -115,7 +115,7 @@ function ReviewDrawer({ rma, onClose }) {
   const live = rmaById(rma.id) || rma;
 
   return (
-    <Drawer open onClose={onClose} width={Math.min(980, window.innerWidth)} title={<span><AuditOutlined /> Review {rma.reqNo}</span>}
+    <Drawer open onClose={onClose} size={Math.min(980, window.innerWidth)} title={<span><AuditOutlined /> Review {rma.reqNo}</span>}
       extra={!issued && live.status === S.PENDING ? (
         <Space>
           <Button danger icon={<StopOutlined />} onClick={() => setDeclineOpen(true)}>Decline</Button>
@@ -137,7 +137,7 @@ function ReviewDrawer({ rma, onClose }) {
           <Col xs={24} lg={13}>
             <Card size="small" title="Request" style={{ marginBottom: 14 }}>
               <Kv rows={[
-                ['Account', <span key="a"><b>{rma.accountName}</b>{isProforma ? <Tag style={{ marginLeft: 8, background: '#FFF0AA', color: G.ink, border: 'none' }}>PROFORMA</Tag> : null}</span>],
+                ['Account', <span key="a"><b>{rma.accountName}</b>{isProforma ? <Tag style={{ marginLeft: 8, background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink, border: 'none' }}>PROFORMA</Tag> : null}</span>],
                 ['Store / location', rma.storeLocation],
                 ['Customer', rma.customerName],
                 ['Customer ref', rma.customerRef || '-'],
@@ -166,7 +166,7 @@ function ReviewDrawer({ rma, onClose }) {
           <Col xs={24} lg={11}>
             <Card size="small" title="Automatic checks" style={{ marginBottom: 14 }} extra={<span className="muted small">re-run on your edits</span>}>
               {checks.map((c) => (
-                <div key={c.id} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: '1px solid #F0F0FA' }}>
+                <div key={c.id} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: '1px solid var(--ant-color-fill-tertiary)' }}>
                   <span style={{ fontSize: 16, marginTop: 1 }}><CheckIcon pass={c.pass} /></span>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 13 }}>{c.id} · {c.label}</div>
@@ -181,7 +181,7 @@ function ReviewDrawer({ rma, onClose }) {
             <Card size="small" title="Decision">
               <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Product serial number</div>
               <Input value={serial} onChange={(e) => setSerial(e.target.value)} className="mono" />
-              <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.pos : G.negPressed, fontWeight: 600 }}>
+              <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.negPressed, fontWeight: 600 }}>
                 {decoded?.tba ? 'Serial TBA - ask the customer, or approve and let goods-in capture it' : decoded?.valid ? `${decoded.label} · product ID ${decoded.pid}` : 'Not in the inMusic serial format'}
               </div>
 
@@ -210,7 +210,7 @@ function ReviewDrawer({ rma, onClose }) {
                 options={WARRANTY.map((w) => ({ value: w, label: <Tooltip title={w}><span style={{ fontSize: 12 }}>{w === 'Warranty' ? 'Warranty' : w.includes('GOGW') ? 'OOW - GOGW' : 'OOW - Estimate'}</span></Tooltip> }))} />
 
               <Alert style={{ marginTop: 14 }} type="info" showIcon
-                message="On approval the portal issues the RMA number, generates the PDF with QR code and barcode, creates the courier label if the account is eligible and emails the customer. Approved By is set to you." />
+                title="On approval the portal issues the RMA number, generates the PDF with QR code and barcode, creates the courier label if the account is eligible and emails the customer. Approved By is set to you." />
               <Space style={{ marginTop: 14, width: '100%', justifyContent: 'flex-end' }} wrap>
                 <Button danger icon={<StopOutlined />} onClick={() => setDeclineOpen(true)}>Decline</Button>
                 <Button type="primary" icon={<CheckOutlined />} onClick={approve}>Approve and issue RMA</Button>
@@ -254,7 +254,7 @@ export default function ApprovalQueue() {
         title="Approval queue"
         desc="Requests that failed one or more automatic checks. Check the proof of purchase and the serial, correct the data, then approve or decline with a reason."
         wbs={['review', 'correction', 'rules', 'docs']}
-        extra={<Tag style={{ background: '#FED7AA', color: '#27273D', border: 'none', fontSize: 13, padding: '4px 12px' }}>{pending.length} pending</Tag>}
+        extra={<Tag style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', fontSize: 13, padding: '4px 12px' }}>{pending.length} pending</Tag>}
       />
       <Card styles={{ body: { padding: pending.length ? 0 : 24 } }}>
         {pending.length ? (
@@ -275,7 +275,7 @@ export default function ApprovalQueue() {
                 render: (_, r) => (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxWidth: 300 }}>
                     {(r.autoDecision?.reasons || ['Manual review']).map((x) => (
-                      <Tag key={x} style={{ background: '#FED7AA', color: '#27273D', border: 'none', whiteSpace: 'normal', fontSize: 11.5, marginInlineEnd: 0 }}>{x}</Tag>
+                      <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', fontSize: 11.5, marginInlineEnd: 0 }}>{x}</Tag>
                     ))}
                   </div>
                 ),
@@ -291,7 +291,7 @@ export default function ApprovalQueue() {
         )}
       </Card>
       {openRma ? <ReviewDrawer key={openRma.id} rma={openRma} onClose={close} /> : null}
-      {openId && !openRma ? <Alert style={{ marginTop: 12 }} type="warning" message="That request no longer exists." /> : null}
+      {openId && !openRma ? <Alert style={{ marginTop: 12 }} type="warning" title="That request no longer exists." /> : null}
       <div className="muted small" style={{ marginTop: 12 }}>
         <InfoCircleOutlined /> Auto-approved requests never reach this queue: when every check passes, the portal issues the RMA straight away.
       </div>

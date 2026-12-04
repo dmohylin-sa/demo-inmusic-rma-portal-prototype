@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { Row, Col, Card, Button, Space, Result, Alert, App as AntdApp } from 'antd';
 import {
   ArrowLeftOutlined, FilePdfOutlined, PrinterOutlined, ClockCircleOutlined, StopOutlined, CheckOutlined, CloseOutlined, LockOutlined,
@@ -80,21 +80,21 @@ export default function B2BRmaView() {
 
       {r.status === S.PENDING ? (
         <Alert style={{ marginBottom: 16 }} type="warning" showIcon icon={<ClockCircleOutlined />}
-          message="Under review by inMusic CX"
+          title="Under review by inMusic CX"
           description="Your request did not match every automatic approval rule, so an agent is checking it. You will get the RMA number, paperwork and label by email once it is approved." />
       ) : null}
       {r.status === S.DECLINED ? (
         <Alert style={{ marginBottom: 16 }} type="error" showIcon icon={<StopOutlined />}
-          message="Request declined"
+          title="Request declined"
           description={<span><b>Reason:</b> {r.declineReason}. Reply below with Contact Support if you have more information.</span>} />
       ) : null}
       {r.status === S.APPROVED ? (
         <Alert style={{ marginBottom: 16 }} type="info" showIcon
-          message={`Approved - please ship the unit to ${centre?.name}`}
+          title={`Approved - please ship the unit to ${centre?.name}`}
           description={<span>Print the RMA PDF and put it inside the box{acc?.labelEligible ? ', and stick the prepaid label on the parcel' : ''}. Address: {centre?.address}{r.consignmentNo ? ` · consignment ${r.consignmentNo}` : ''}</span>} />
       ) : null}
       {r.status === S.ESTIMATE && est ? (
-        <Card style={{ marginBottom: 16, boxShadow: `inset 0 4px 0 ${G.yellow}, 0 6px 18px rgba(0,0,128,.06)` }} title={<span>Out-of-warranty estimate</span>} extra={<PhaseTag phase="Not estimated" />}>
+        <Card style={{ marginBottom: 16 }} title={<span>Out-of-warranty estimate</span>} extra={<PhaseTag phase="Not estimated" />}>
           <Row gutter={[16, 12]} align="middle">
             <Col xs={24} md={14}>
               <Kv rows={[

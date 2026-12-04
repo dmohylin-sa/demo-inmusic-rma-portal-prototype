@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import {
   Row, Col, Card, Input, Button, Alert, Select, Radio, Checkbox, Upload, Space, Tag, Result, Empty, App as AntdApp, Tooltip,
 } from 'antd';
@@ -179,7 +179,7 @@ export default function GoodsInStation() {
 
           {!rma && (
             <div className="scan-box">
-              <span className="icon-chip" style={{ background: '#D6D6FF', color: G.accentPressed, width: 64, height: 64, fontSize: 30, marginBottom: 12 }}><BarcodeOutlined /></span>
+              <span className="icon-chip" style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, width: 64, height: 64, fontSize: 30, marginBottom: 12 }}><BarcodeOutlined /></span>
               <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 4 }}>Scan the parcel&apos;s RMA label</div>
               <div className="muted" style={{ marginBottom: 16 }}>A USB or camera scanner types into this box. You can also type the RMA number.</div>
               <Space.Compact style={{ width: '100%', maxWidth: 560 }}>
@@ -195,15 +195,15 @@ export default function GoodsInStation() {
                 />
                 <Button size="large" type="primary" onClick={() => doScan(scan)}>Scan</Button>
               </Space.Compact>
-              {error ? <Alert type="error" showIcon message={error} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
-              {info ? <Alert type="info" showIcon message={info} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
+              {error ? <Alert type="error" showIcon title={error} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
+              {info ? <Alert type="info" showIcon title={info} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
               <div style={{ marginTop: 20 }}>
                 <div className="muted small" style={{ fontWeight: 700, marginBottom: 8 }}>Simulate a scan - parcels expected at this site</div>
                 {expected.length ? (
                   <Space wrap style={{ justifyContent: 'center' }}>
                     {expected.map((r) => (
                       <Tag key={r.id} onClick={() => { setScan(r.rmaNo); doScan(`${r.rmaNo}|${r.serial}`); }}
-                        style={{ cursor: 'pointer', background: '#F0F0FA', color: G.accentPressed, border: `1px solid ${G.bg3}`, padding: '4px 12px', fontSize: 13 }}>
+                        style={{ cursor: 'pointer', background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed, border: `1px solid ${G.bg3}`, padding: '4px 12px', fontSize: 13 }}>
                         <ScanOutlined /> {r.rmaNo} · {r.productName}
                       </Tag>
                     ))}
@@ -219,11 +219,11 @@ export default function GoodsInStation() {
               showIcon
               icon={<CheckCircleOutlined />}
               style={{ marginBottom: 16 }}
-              message={<b>{rma.rmaNo} received</b>}
+              title={<b>{rma.rmaNo} received</b>}
               description={<span>Date Received stamped {fmtDateTime(rma.dateReceived)} by {rma.receivedBy}. <ApiOutlined /> Freshdesk ticket #{rma.ticketNo} updated and the customer notified.</span>}
             />
           )}
-          {info && rma && step < 3 ? <Alert type="info" showIcon message={info} style={{ marginBottom: 16 }} closable onClose={() => setInfo(null)} /> : null}
+          {info && rma && step < 3 ? <Alert type="info" showIcon title={info} style={{ marginBottom: 16 }} closable onClose={() => setInfo(null)} /> : null}
 
           {rma && step === 1 && (
             <Card title="Step 2 - Verify the unit against the request">
@@ -233,7 +233,7 @@ export default function GoodsInStation() {
                   <div style={{ margin: '4px 0 10px' }}><SerialText serial={rma.serial} /></div>
                   <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Serial on the unit</div>
                   <Input value={vSerial} onChange={(e) => setVSerial(e.target.value)} prefix={<BarcodeOutlined />} placeholder="Scan or type the serial, or TBA" />
-                  <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.pos : G.ink3 }}>
+                  <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.ink3 }}>
                     {decoded?.valid ? decoded.label : decoded?.tba ? 'Serial unknown (TBA)' : vSerial ? 'Not in the inMusic format' : ''}
                     {vSerial && vSerial !== rma.serial ? <b style={{ color: G.warnPressed }}> · differs from the request</b> : null}
                   </div>
@@ -262,7 +262,7 @@ export default function GoodsInStation() {
                         <Col xs={24} sm={12} key={a}>
                           <Checkbox value={a}>
                             {a}{' '}
-                            {requested.includes(a) ? <Tag style={{ background: '#D6D6FF', color: G.accentPressed, border: 'none', fontSize: 10.5 }}>on request</Tag> : null}
+                            {requested.includes(a) ? <Tag style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, border: 'none', fontSize: 10.5 }}>on request</Tag> : null}
                           </Checkbox>
                         </Col>
                       ))}
@@ -291,10 +291,10 @@ export default function GoodsInStation() {
             <>
               {discrepancies && discrepancies.length ? (
                 <Alert type="warning" showIcon icon={<WarningOutlined />} style={{ marginBottom: 16 }}
-                  message={<b>CX agent notified - {discrepancies.length} discrepancy(ies)</b>}
+                  title={<b>CX agent notified - {discrepancies.length} discrepancy(ies)</b>}
                   description={<ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{discrepancies.map((d) => <li key={d}>{d}</li>)}</ul>} />
               ) : discrepancies ? (
-                <Alert type="success" showIcon style={{ marginBottom: 16 }} message="Unit matches the request - no follow-up needed" />
+                <Alert type="success" showIcon style={{ marginBottom: 16 }} title="Unit matches the request - no follow-up needed" />
               ) : null}
               <Card title="Step 3 - Book a location and assign a technician">
                 <Row gutter={[16, 12]}>

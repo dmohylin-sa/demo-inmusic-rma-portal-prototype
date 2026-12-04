@@ -107,9 +107,9 @@ export default function ReportExport() {
         ]}
       />
       <Alert type="warning" showIcon style={{ marginBottom: 16 }}
-        message={<span><b>Custom Report Export - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
+        title={<span><b>Custom Report Export - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
         description="Partners would get the same tool limited to their own account (Partner Performance Portal, also Phase 2)." />
-      {preset ? <Alert type="info" showIcon closable onClose={() => setPreset(null)} style={{ marginBottom: 16 }} message={`Preset: completed repairs at ${preset}, by completion date, with parts, labour and fault categories - match these against the partner's invoice lines.`} /> : null}
+      {preset ? <Alert type="info" showIcon closable onClose={() => setPreset(null)} style={{ marginBottom: 16 }} title={`Preset: completed repairs at ${preset}, by completion date, with parts, labour and fault categories - match these against the partner's invoice lines.`} /> : null}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>

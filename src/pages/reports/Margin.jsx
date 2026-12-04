@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Slider, Table, Alert, Tag, Tooltip, Space } from 'antd';
 import { CalculatorOutlined, WarningOutlined, PercentageOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -92,7 +92,7 @@ export default function Margin() {
     {
       title: 'Recommendation', key: 'rec',
       render: (_, x) => {
-        if (x.pct <= threshold) return <Tag style={{ background: G.posMuted, color: '#065F46', border: 'none' }}>Repair</Tag>;
+        if (x.pct <= threshold) return <Tag style={{ background: G.posMuted, color: 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))', border: 'none' }}>Repair</Tag>;
         const credit = !x.r.proformaId;
         return <Tag icon={<WarningOutlined />} style={{ background: G.negMuted, color: G.negPressed, border: 'none' }}>{credit ? 'Credit customer' : 'Like-for-like replacement'}</Tag>;
       },
@@ -107,7 +107,7 @@ export default function Margin() {
         wbs={['margin', 'productDb']}
       />
       <Alert type="warning" showIcon style={{ marginBottom: 16 }}
-        message={<span><b>Profitability &amp; Margin Analysis - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
+        title={<span><b>Profitability &amp; Margin Analysis - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
         description={`Assumed rates (placeholders to confirm with inMusic): labour USD 60/h in the US, Canada and Japan, 55 in the UK, 58 in the EU; shipping USD 25 US, 30 CA, 18 UK, 22 EU. All amounts in USD equivalents.`} />
 
       <Row gutter={[16, 16]}>
@@ -142,7 +142,7 @@ export default function Margin() {
                 const c = x.cells[i];
                 return (
                   <Tooltip title={`Typical repair is ${c.pct}% of cost price. ${c.current ? 'Currently flagged DNR.' : 'Currently repairable.'}`}>
-                    <Space direction="vertical" size={2}>
+                    <Space orientation="vertical" size={2}>
                       <span className="small" style={{ fontWeight: 700 }}>{c.pct}%</span>
                       {c.suggest && !c.current ? <Tag style={{ background: G.warnMuted, color: G.warnPressed, border: 'none', marginInlineEnd: 0 }}>Suggest DNR</Tag> : null}
                       {c.current ? <Tag style={{ background: G.bgMuted, color: G.ink2, border: 'none', marginInlineEnd: 0 }}>DNR set</Tag> : null}

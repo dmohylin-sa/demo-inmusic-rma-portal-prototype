@@ -1,0 +1,546 @@
+/* ============================================================================
+   Flat 2.0 (flat-2) - the CSS layer. Flat structure + three tokenized grants:
+   135deg oklab gradients, accent glows, soft Material-2 shadows (kit F2-1 to F2-16).
+   Every value comes from var(--ds-f2-*) (computed in style.ts from the brand primary)
+   or var(--ant-*). Colours are never written here, except white / black alphas.
+
+   The place rule (signature S2): a control on the page canvas is a raised object
+   (white plate, sm shadow, md on hover); the same control on a card, in a dialog,
+   a drawer, a popover or the sidebar is flat at rest (inset plate, no shadow).
+   The --ds-f2-place* variables below carry that rule to every control.
+   ============================================================================ */
+
+:root[data-design-style="flat-2"] {
+  --ds-f2-dur: 333ms;
+  --ds-f2-ease: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ds-f2-move: cubic-bezier(0.4, 0, 0.2, 1);
+  /* canvas place */
+  --ds-f2-place: var(--ds-f2-card);
+  --ds-f2-place-sh: var(--ds-f2-sh-sm);
+  --ds-f2-place-sh-hover: var(--ds-f2-sh-md);
+  --ds-f2-pglow: var(--ds-f2-glow);
+  --ds-f2-pglow-hover: var(--ds-f2-glow-hover);
+  --ds-f2-field-hover-img: none;
+  --ds-f2-field-hover-sh: var(--ds-f2-ctl-hover);
+  --ds-f2-field-focus: var(--ds-f2-card);
+}
+
+/* card place: cards, overlays and the sidebar card. Controls rest flat; a primary there has no glow. */
+:root[data-design-style="flat-2"] :is(.ant-card, .ant-modal-container, .ant-drawer-section, .ant-popover-container, .app-sider) {
+  --ds-f2-place: var(--ds-f2-inset);
+  --ds-f2-place-sh: 0 0 #0000;
+  --ds-f2-place-sh-hover: var(--ds-f2-ctl-hover);
+  --ds-f2-pglow: 0 0 #0000;
+  --ds-f2-pglow-hover: 0 0 #0000;
+  --ds-f2-field-hover-img: linear-gradient(var(--ds-f2-tint), var(--ds-f2-tint));
+  --ds-f2-field-hover-sh: 0 0 #0000;
+}
+/* dark: a field on a lifted layer sits one step above the layer (E10) */
+:root[data-design-style="flat-2"][data-theme="dark"] :is(.ant-modal-container, .ant-drawer-section, .ant-popover-container) {
+  --ds-f2-place: var(--ds-f2-field-lift);
+  --ds-f2-field-focus: var(--ds-f2-field-lift);
+}
+
+/* ============================== Ground and shell ============================== */
+
+/* S1 canvas glows (Grey Brand): one fixed layer under the page; --ds-f2-canvas-glows is none on Neutral */
+:root[data-design-style="flat-2"] body { isolation: isolate; }
+:root[data-design-style="flat-2"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--ds-f2-canvas-glows); background-repeat: no-repeat;
+}
+
+/* header = surface: it sits on the canvas; the band paints the canvas tone and the same glows in viewport coordinates */
+:root[data-design-style="flat-2"] .app-header {
+  height: 80px; padding-inline: 24px; gap: 16px;
+  color: var(--ds-f2-ink);
+  background-color: var(--ds-page-bg);
+  background-image: var(--ds-f2-canvas-glows);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  border-bottom: 0; box-shadow: none;
+}
+:root[data-design-style="flat-2"] .brand { color: var(--ds-f2-ink); font-weight: 600; font-size: 16px; line-height: 24px; letter-spacing: 0; }
+:root[data-design-style="flat-2"] .brand-mark {
+  width: 32px; height: 32px; border-radius: 30%;
+  background: var(--ds-f2-primary); color: var(--ds-f2-on-primary); font-weight: 600; font-size: 15px;
+  box-shadow: var(--ds-f2-hl);
+}
+:root[data-design-style="flat-2"] .logo-chip { box-shadow: var(--ds-f2-sh-sm); }
+
+/* S5 floating sidebar: the nav sits in a card that floats on the canvas (24 from the edge, md shadow, hugs its content) */
+:root[data-design-style="flat-2"] .app-sider { top: 80px; height: calc(100vh - 80px); background: transparent; }
+:root[data-design-style="flat-2"] .app-sider.ant-layout-sider-light:not(.ant-layout-sider-zero-width) { border-inline-end: 0; }
+:root[data-design-style="flat-2"] .app-sider:not(.ant-layout-sider-below):not(.ant-layout-sider-zero-width) > .ant-layout-sider-children {
+  height: auto; max-height: calc(100% - 24px);
+  margin-inline-start: 24px; padding: 16px; box-sizing: border-box;
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-f2-sidebar-fill);
+  -webkit-backdrop-filter: var(--ds-f2-blur); backdrop-filter: var(--ds-f2-blur);
+  box-shadow: var(--ds-f2-sh-md);
+}
+/* below the breakpoint the sidebar is a docked drawer on the lg step */
+:root[data-design-style="flat-2"] .app-sider.ant-layout-sider-below { top: 80px; height: calc(100vh - 80px); }
+:root[data-design-style="flat-2"] .app-sider.ant-layout-sider-below:not(.ant-layout-sider-zero-width) {
+  background: var(--ds-f2-sidebar); box-shadow: var(--ds-f2-sh-lg);
+}
+:root[data-design-style="flat-2"] .app-sider.ant-layout-sider-below > .ant-layout-sider-children { padding: 16px; box-sizing: border-box; }
+:root[data-design-style="flat-2"] .ant-layout-sider-zero-width-trigger {
+  background: var(--ds-f2-card); color: var(--ds-f2-ink); box-shadow: var(--ds-f2-sh-sm);
+  border-radius: 0 var(--ds-radius-control) var(--ds-radius-control) 0;
+}
+:root[data-design-style="flat-2"] .content-wrap { padding: 0 24px 64px; }
+
+/* ============================== Type ============================== */
+
+:root[data-design-style="flat-2"] :is(h1, h2, h3, h4) { font-weight: 600; letter-spacing: 0; color: var(--ds-f2-ink); }
+:root[data-design-style="flat-2"] h1 { letter-spacing: -0.015em; }
+:root[data-design-style="flat-2"] h3 { font-size: 16px; line-height: 24px; }
+/* service label: caps 12/16 bold +6%, muted ink */
+:root[data-design-style="flat-2"] .eyebrow { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; color: var(--ds-f2-muted); }
+:root[data-design-style="flat-2"] .section-title { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: 0; color: var(--ds-f2-ink); }
+:root[data-design-style="flat-2"] .section-desc { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ds-f2-muted); }
+:root[data-design-style="flat-2"] .ant-statistic-content { font-variant-numeric: lining-nums tabular-nums; font-weight: 600; }
+
+/* ============================== Hero (a loud-gradient moment) ============================== */
+
+:root[data-design-style="flat-2"] .hero {
+  border: 0; border-radius: var(--ds-radius-card); padding: 32px;
+  color: var(--ds-f2-on-primary);
+  background: var(--ds-f2-grad);
+  box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-sm), var(--ds-f2-glow);
+  /* buttons on the band are inverse; they take no glow of their own */
+  --ds-f2-place-sh: var(--ds-f2-sh-sm);
+  --ds-f2-place-sh-hover: var(--ds-f2-sh-md);
+  --ds-f2-pglow: 0 0 #0000;
+  --ds-f2-pglow-hover: 0 0 #0000;
+}
+:root[data-design-style="flat-2"] .hero::after { content: none; }
+:root[data-design-style="flat-2"][data-theme="dark"] .hero { border: 0; box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-sm), var(--ds-f2-glow); }
+:root[data-design-style="flat-2"] .hero h1 { color: var(--ds-f2-on-primary); margin: 12px 0 8px; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.015em; }
+:root[data-design-style="flat-2"] .hero .sub { color: var(--ds-f2-on-primary); font-size: 16px; line-height: 24px; max-width: 640px; }
+:root[data-design-style="flat-2"] .hero .eyebrow { color: var(--ds-f2-on-primary); }
+/* inverse buttons on the band: the primary is a card-tone plate with the accent label, the default is an outline in the label colour */
+:root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled) {
+  --ant-btn-bg-color: var(--ds-f2-card); --ant-btn-bg-color-hover: var(--ds-f2-card); --ant-btn-bg-color-active: var(--ds-f2-card);
+  --ant-btn-text-color: var(--ds-f2-accent-text);
+  background-image: none; color: var(--ds-f2-accent-text);
+  box-shadow: var(--ds-f2-sh-sm);
+}
+:root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):hover { box-shadow: var(--ds-f2-sh-md); }
+:root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):active { box-shadow: var(--ds-f2-press); }
+:root[data-design-style="flat-2"] .hero .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed):not(:disabled):not(.ant-btn-disabled) {
+  --ant-btn-bg-color: transparent; --ant-btn-bg-color-hover: transparent; --ant-btn-bg-color-active: transparent;
+  --ant-btn-border-color: color-mix(in srgb, var(--ds-f2-on-primary) 70%, transparent);
+  --ant-btn-border-color-hover: var(--ds-f2-on-primary); --ant-btn-border-color-active: var(--ds-f2-on-primary);
+  --ant-btn-text-color: var(--ds-f2-on-primary); --ant-btn-text-color-hover: var(--ds-f2-on-primary); --ant-btn-text-color-active: var(--ds-f2-on-primary);
+  box-shadow: none;
+}
+:root[data-design-style="flat-2"] .hero .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed):not(:disabled):not(.ant-btn-disabled):hover {
+  background-image: linear-gradient(color-mix(in srgb, var(--ds-f2-on-primary) 12%, transparent), color-mix(in srgb, var(--ds-f2-on-primary) 12%, transparent));
+  box-shadow: none;
+}
+:root[data-design-style="flat-2"] .hero .ant-btn:focus-visible { outline-color: var(--ds-f2-on-primary); }
+
+/* ============================== Cards ============================== */
+
+:root[data-design-style="flat-2"] .ant-card {
+  background: var(--ds-f2-card-fill);
+  border-color: transparent;
+  box-shadow: var(--ds-f2-card-rest);
+  -webkit-backdrop-filter: var(--ds-f2-blur); backdrop-filter: var(--ds-f2-blur);
+  transition: box-shadow var(--ds-f2-dur) var(--ds-f2-ease), background-color var(--ds-f2-dur) var(--ds-f2-ease);
+}
+/* S11: a clickable card keeps its surface and lifts one step, with no move and no border */
+:root[data-design-style="flat-2"] .ant-card.ant-card-hoverable:hover { transform: none; border-color: transparent; box-shadow: var(--ds-f2-card-hover); }
+:root[data-design-style="flat-2"] .ant-card.ant-card-hoverable:active { box-shadow: var(--ds-f2-card-rest); background-image: linear-gradient(var(--ds-f2-tint-press), var(--ds-f2-tint-press)); }
+:root[data-design-style="flat-2"] .ant-card .ant-card-head { min-height: 0; padding: 24px 24px 0; border-bottom: 0; font-weight: 600; letter-spacing: 0; }
+:root[data-design-style="flat-2"] .ant-card .ant-card-head-title { font-size: 16px; line-height: 24px; font-weight: 600; }
+/* a card that holds a table: title zone 24 / 16, the rows sit in an inset well 8 from the card sides and bottom */
+:root[data-design-style="flat-2"] .ant-card .ant-card-body:has(> .ant-table-wrapper) { padding: 16px 8px 8px; }
+
+/* KPI tile */
+:root[data-design-style="flat-2"] .metric-card > .ant-card-body { padding: 24px; }
+:root[data-design-style="flat-2"] .metric-label { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ds-f2-muted); }
+:root[data-design-style="flat-2"] .metric-value { margin-top: 8px; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; color: var(--ds-f2-ink); }
+:root[data-design-style="flat-2"] .metric-sub { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ds-f2-muted); }
+:root[data-design-style="flat-2"] .metric-chip { width: 40px; height: 40px; border-radius: 30%; font-size: 18px; color: var(--ds-f2-ink); background: var(--ds-f2-place); }
+:root[data-design-style="flat-2"] .metric-card.tone-primary .metric-value { color: var(--ds-f2-accent-text); }
+:root[data-design-style="flat-2"] .metric-card.tone-primary .metric-chip { color: var(--ds-f2-accent-ink); background: var(--ds-f2-accent); }
+
+:root[data-design-style="flat-2"] .icon-chip { width: 40px; height: 40px; border-radius: 30%; font-size: 20px; color: var(--ds-f2-accent-ink); background: var(--ds-f2-accent); }
+
+/* ============================== Buttons ============================== */
+
+:root[data-design-style="flat-2"] .ant-btn {
+  transition:
+    background-color var(--ds-f2-dur) var(--ds-f2-ease), color var(--ds-f2-dur) var(--ds-f2-ease),
+    border-color var(--ds-f2-dur) var(--ds-f2-ease), box-shadow var(--ds-f2-dur) var(--ds-f2-ease),
+    transform var(--ds-f2-dur) var(--ds-f2-ease);
+}
+/* S12: a control lifts on hover (1 px up + one shadow step), with no fill step; pressed drops the lift */
+@media (hover: hover) {
+  :root[data-design-style="flat-2"] .ant-btn:not(:disabled):not(.ant-btn-disabled):not(.ant-btn-variant-link):hover { transform: translateY(-1px); }
+}
+:root[data-design-style="flat-2"] .ant-btn:not(:disabled):not(.ant-btn-disabled):active { transform: none; }
+
+/* primary: the loud gradient + lit edge + sm, the glow only at page level (S3, S4) */
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled) {
+  background-image: var(--ds-f2-grad);
+  box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-sm), var(--ds-f2-pglow);
+}
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):hover {
+  background-image: var(--ds-f2-grad);
+  box-shadow: var(--ds-f2-hl-hover), var(--ds-f2-sh-md), var(--ds-f2-pglow-hover);
+}
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid:is(.ant-btn-color-primary, .ant-btn-color-dangerous):not(:disabled):not(.ant-btn-disabled):active {
+  background-image: linear-gradient(var(--ds-f2-press-mask), var(--ds-f2-press-mask)), var(--ds-f2-grad);
+  box-shadow: var(--ds-f2-press);
+}
+/* a drawer cuts the md lift: its primary keeps sm on hover */
+:root[data-design-style="flat-2"] .ant-drawer-section .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):hover {
+  box-shadow: var(--ds-f2-hl-hover), var(--ds-f2-sh-sm);
+}
+
+/* destructive (S8): one step deeper than the base red, lit edge, never a glow */
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-dangerous:not(:disabled):not(.ant-btn-disabled) {
+  --ant-btn-bg-color: var(--ds-f2-danger); --ant-btn-bg-color-hover: var(--ds-f2-danger); --ant-btn-bg-color-active: var(--ds-f2-danger);
+  box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-sm);
+}
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-dangerous:not(:disabled):not(.ant-btn-disabled):hover { box-shadow: var(--ds-f2-hl-hover), var(--ds-f2-sh-md); }
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-dangerous:not(:disabled):not(.ant-btn-disabled):active {
+  background-image: linear-gradient(var(--ds-f2-press-mask), var(--ds-f2-press-mask));
+}
+
+/* outline and dashed: a raised plate on the canvas (sm -> md), flat on a card (none -> lift); dark adds a lit edge */
+:root[data-design-style="flat-2"] .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed):not(:disabled):not(.ant-btn-disabled) { box-shadow: var(--ds-f2-place-sh); }
+:root[data-design-style="flat-2"] .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed):not(:disabled):not(.ant-btn-disabled):hover { box-shadow: var(--ds-f2-place-sh-hover), var(--ds-f2-lift-edge); }
+:root[data-design-style="flat-2"] .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed, .ant-btn-variant-text):not(:disabled):not(.ant-btn-disabled):active {
+  background-image: linear-gradient(var(--ds-f2-tint-press), var(--ds-f2-tint-press));
+  box-shadow: var(--ds-f2-press);
+}
+
+/* text = the kit ghost plate: the fill of its place; S13 a grey plate turns white on hover (dark: one tone lighter) */
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled) {
+  --ant-btn-bg-color: var(--ds-f2-place); --ant-btn-bg-color-hover: var(--ds-f2-card); --ant-btn-bg-color-active: var(--ds-f2-place);
+  box-shadow: var(--ds-f2-place-sh);
+}
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):hover { box-shadow: var(--ds-f2-place-sh-hover), var(--ds-f2-lift-edge); }
+:root[data-design-style="flat-2"][data-theme="dark"] .ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled) { --ant-btn-bg-color-hover: var(--ds-f2-place); }
+:root[data-design-style="flat-2"][data-theme="dark"] .ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):hover {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
+}
+
+/* link: text only, no lift */
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-link { box-shadow: none; }
+
+/* disabled is a token swap: no gradient, no shadow, no lift (GS-C8) */
+:root[data-design-style="flat-2"] .ant-btn:is(:disabled, .ant-btn-disabled) { background-image: none; box-shadow: none; transform: none; }
+
+/* ============================== Fields ============================== */
+/* No border at rest; the fill of the place; focus = the card tone + the one kit ring; error = soft red + 1px red edge. */
+
+:root[data-design-style="flat-2"] :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined):not(.ant-input-disabled, .ant-input-affix-wrapper-disabled, .ant-input-number-disabled, .ant-select-disabled, .ant-picker-disabled, [disabled]) {
+  background-color: var(--ds-f2-place);
+  border-color: transparent;
+  box-shadow: var(--ds-f2-place-sh);
+  transition: background-color var(--ds-f2-dur) var(--ds-f2-ease), box-shadow var(--ds-f2-dur) var(--ds-f2-ease), outline-color var(--ds-f2-dur) var(--ds-f2-ease);
+}
+/* S16: a field hovers by its place - on the canvas it keeps white and takes the lift shadow; on a card the brand tint. It never moves. */
+@media (hover: hover) {
+  :root[data-design-style="flat-2"] :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined):not(.ant-input-disabled, .ant-input-affix-wrapper-disabled, .ant-input-number-disabled, .ant-select-disabled, .ant-picker-disabled, [disabled]):not(:focus, :focus-within, .ant-input-affix-wrapper-focused, .ant-input-number-focused, .ant-select-focused, .ant-select-open, .ant-picker-focused):hover {
+    background-color: var(--ds-f2-place);
+    background-image: var(--ds-f2-field-hover-img);
+    border-color: transparent;
+    box-shadow: var(--ds-f2-field-hover-sh);
+  }
+}
+:root[data-design-style="flat-2"] :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined):not(.ant-input-disabled, .ant-input-affix-wrapper-disabled, .ant-input-number-disabled, .ant-select-disabled, .ant-picker-disabled, [disabled]):is(:focus, :focus-within, .ant-input-affix-wrapper-focused, .ant-input-number-focused, .ant-select-focused, .ant-select-open, .ant-picker-focused) {
+  background-color: var(--ds-f2-field-focus);
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--ds-f2-ring);
+  outline-offset: 2px;
+  filter: var(--ds-f2-focus-glow);
+}
+:root[data-design-style="flat-2"] :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined):is(.ant-input-status-error, .ant-input-affix-wrapper-status-error, .ant-input-number-status-error, .ant-select-status-error, .ant-picker-status-error):not(.ant-input-disabled, .ant-input-affix-wrapper-disabled, .ant-input-number-disabled, .ant-select-disabled, .ant-picker-disabled, [disabled]) {
+  background-color: var(--ds-f2-negative-soft);
+  background-image: none;
+  border-color: var(--ds-f2-error);
+}
+:root[data-design-style="flat-2"] :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined):is(.ant-input-disabled, .ant-input-affix-wrapper-disabled, .ant-input-number-disabled, .ant-select-disabled, .ant-picker-disabled, [disabled]) {
+  background-color: var(--ds-f2-disabled);
+  border-color: transparent;
+  box-shadow: none;
+}
+/* the inner input of an affix wrapper and of an input number never paints its own plate or ring */
+:root[data-design-style="flat-2"] :is(.ant-input-affix-wrapper, .ant-input-number) :is(input, .ant-input) {
+  background: transparent; box-shadow: none; outline: none; filter: none;
+}
+
+/* ============================== Segmented and Tabs ============================== */
+/* One track recipe: the place fill, padding 4, sm on the canvas; the item that is on takes the soft pair (S7). */
+
+:root[data-design-style="flat-2"] .ant-segmented {
+  padding: 4px;
+  background: var(--ds-f2-place);
+  box-shadow: var(--ds-f2-place-sh);
+}
+:root[data-design-style="flat-2"] .ant-segmented .ant-segmented-item {
+  transition: background-color var(--ds-f2-dur) var(--ds-f2-ease), box-shadow var(--ds-f2-dur) var(--ds-f2-ease), color var(--ds-f2-dur) var(--ds-f2-ease);
+}
+:root[data-design-style="flat-2"] .ant-segmented :is(.ant-segmented-item-selected, .ant-segmented-thumb) {
+  background: var(--ds-f2-grad-soft);
+  color: var(--ds-f2-accent-ink);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  /* an idle segment lifts by the smallest step and turns white (S13) */
+  :root[data-design-style="flat-2"] .ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover {
+    background-color: var(--ds-f2-card);
+    box-shadow: var(--ds-f2-sh-xs);
+  }
+  :root[data-design-style="flat-2"][data-theme="dark"] .ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled):hover {
+    background-color: transparent;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
+    box-shadow: var(--ds-f2-ctl-hover);
+  }
+  :root[data-design-style="flat-2"] .ant-segmented .ant-segmented-item-selected:hover { box-shadow: var(--ds-f2-ctl-hover); }
+}
+/* antd paints its own hover plate on ::after; the hover is ours */
+:root[data-design-style="flat-2"] .ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected):not(.ant-segmented-item-selected-text):not(.ant-segmented-item-disabled):is(:hover, :active)::after { background-color: transparent; }
+
+:root[data-design-style="flat-2"] .ant-tabs > .ant-tabs-nav::before { border-bottom-color: transparent; }
+:root[data-design-style="flat-2"] .ant-tabs .ant-tabs-nav-list {
+  padding: 4px;
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-f2-place);
+  box-shadow: var(--ds-f2-place-sh);
+}
+:root[data-design-style="flat-2"] .ant-tabs .ant-tabs-tab {
+  margin: 0; padding: 6px 12px;
+  border-radius: max(8px, calc(var(--ds-radius-control) - 4px));
+  font-weight: 500;
+  transition: background-color var(--ds-f2-dur) var(--ds-f2-ease), color var(--ds-f2-dur) var(--ds-f2-ease);
+}
+:root[data-design-style="flat-2"] .ant-tabs .ant-tabs-tab + .ant-tabs-tab { margin-inline-start: 0; }
+:root[data-design-style="flat-2"] .ant-tabs .ant-tabs-tab.ant-tabs-tab-active { background: var(--ds-f2-grad-soft); }
+:root[data-design-style="flat-2"] .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn { color: var(--ds-f2-accent-ink); }
+/* tabs are tint items: hover is a brand tint, never a lift */
+:root[data-design-style="flat-2"] .ant-tabs .ant-tabs-tab:not(.ant-tabs-tab-active):not(.ant-tabs-tab-disabled):hover { background-image: linear-gradient(var(--ds-f2-tint), var(--ds-f2-tint)); }
+:root[data-design-style="flat-2"] .ant-tabs .ant-tabs-ink-bar { display: none; }
+
+/* ============================== Sidebar menu ============================== */
+
+:root[data-design-style="flat-2"] .app-sider .ant-menu { background: transparent; border-inline-end: 0; }
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item {
+  font-weight: 500;
+  transition: background-color var(--ds-f2-dur) var(--ds-f2-ease), box-shadow var(--ds-f2-dur) var(--ds-f2-ease), color var(--ds-f2-dur) var(--ds-f2-ease);
+}
+/* F2-14: navigation is the heart - the active item takes the loud gradient, the lit edge and the nav glow */
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected {
+  background-image: var(--ds-f2-grad);
+  color: var(--ds-f2-on-primary);
+  box-shadow: var(--ds-f2-hl), var(--ds-f2-glow-nav);
+}
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected :is(.ant-menu-item-icon, .ant-menu-title-content, a) { color: var(--ds-f2-on-primary); }
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected:hover { box-shadow: var(--ds-f2-hl), var(--ds-f2-glow-nav-hover); }
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected:active { box-shadow: var(--ds-f2-press); }
+/* other items hover with the tint only: no shadow and no lift */
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item:not(.ant-menu-item-selected):hover { box-shadow: none; transform: none; }
+
+/* ============================== Table ============================== */
+
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table { background: var(--ds-f2-inset); border-radius: var(--ds-radius-panel); }
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-container { border-radius: var(--ds-radius-panel); }
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-thead > tr > th {
+  background: transparent;
+  font-size: 10px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ds-f2-muted);
+  border-bottom: 1px solid var(--ds-f2-line);
+}
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr > td { border-bottom-color: var(--ds-f2-line); }
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr:last-child > td { border-bottom-color: transparent; }
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr > td { font-variant-numeric: lining-nums tabular-nums; }
+:root[data-design-style="flat-2"] .avatar-initials {
+  width: 32px; height: 32px; border-radius: 50%;
+  font-size: 12px; font-weight: 600;
+  color: var(--ds-f2-accent-ink); background: var(--ds-f2-accent);
+}
+
+/* ============================== Tags, avatars ============================== */
+
+/* one chip family: no border, 12/16 SemiBold, 0 12 padding, 24 high in rows; static tags are pills */
+:root[data-design-style="flat-2"] .ant-tag {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 12px;
+  border-color: transparent; font-size: 12px; line-height: 16px; font-weight: 600;
+}
+/* a clickable (checkable) chip takes the button radius; selected = the loud gradient + lit edge, no glow at rest */
+:root[data-design-style="flat-2"] .ant-tag.ant-tag-checkable { border-radius: var(--ds-radius-control); }
+:root[data-design-style="flat-2"] .ant-tag.ant-tag-checkable-checked {
+  background-image: var(--ds-f2-grad); color: var(--ds-f2-on-primary);
+  box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-sm);
+}
+@media (hover: hover) {
+  :root[data-design-style="flat-2"] .ant-tag.ant-tag-checkable-checked:hover { box-shadow: var(--ds-f2-hl-hover), var(--ds-f2-sh-md), var(--ds-f2-glow-chip); }
+}
+:root[data-design-style="flat-2"] .ant-avatar:not(.ant-avatar-image) { font-weight: 600; }
+
+/* ============================== Selection controls (S6, S9) ============================== */
+
+/* checkbox: 3:1 edge at rest; checked = the control pair painted under its edge + lit edge + xs */
+:root[data-design-style="flat-2"] .ant-checkbox { border-color: var(--ds-f2-mark-edge); }
+:root[data-design-style="flat-2"] .ant-checkbox.ant-checkbox-checked:not(.ant-checkbox-disabled) {
+  background-image: var(--ds-f2-grad-ctl);
+  border-color: transparent;
+  box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-xs);
+}
+@media (hover: hover) {
+  :root[data-design-style="flat-2"] .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover .ant-checkbox.ant-checkbox-checked:not(.ant-checkbox-disabled) {
+    background-image: linear-gradient(var(--ds-f2-mark-hover), var(--ds-f2-mark-hover)), var(--ds-f2-grad-ctl);
+    box-shadow: var(--ds-f2-hl), var(--ds-f2-ctl-hover);
+  }
+}
+/* radio: checked = the control pair with the white dot */
+:root[data-design-style="flat-2"] .ant-radio { border-color: var(--ds-f2-mark-edge); }
+:root[data-design-style="flat-2"] .ant-radio.ant-radio-checked:not(.ant-radio-disabled) {
+  background-image: var(--ds-f2-grad-ctl);
+  border-color: transparent;
+  box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-xs);
+}
+@media (hover: hover) {
+  :root[data-design-style="flat-2"] .ant-radio-wrapper:not(.ant-radio-wrapper-disabled):hover .ant-radio.ant-radio-checked:not(.ant-radio-disabled) {
+    background-image: linear-gradient(var(--ds-f2-mark-hover), var(--ds-f2-mark-hover)), var(--ds-f2-grad-ctl);
+  }
+}
+/* switch: off = a recessed well, on = the control pair + lit edge, the white thumb is raised */
+:root[data-design-style="flat-2"] .ant-switch:not(.ant-switch-checked) { background: var(--ds-f2-track-strong); box-shadow: var(--ds-f2-well); }
+:root[data-design-style="flat-2"] .ant-switch.ant-switch-checked { background-color: var(--ds-f2-primary); background-image: var(--ds-f2-grad-ctl); box-shadow: var(--ds-f2-hl); }
+:root[data-design-style="flat-2"] .ant-switch .ant-switch-handle::before { background: #FFFFFF; box-shadow: var(--ds-f2-thumb); }
+@media (hover: hover) {
+  :root[data-design-style="flat-2"] .ant-switch:not(.ant-switch-disabled):not(.ant-switch-checked):hover { background: var(--ds-f2-track-strong-hover); }
+  :root[data-design-style="flat-2"] .ant-switch.ant-switch-checked:not(.ant-switch-disabled):hover { background-image: linear-gradient(var(--ds-f2-mark-hover), var(--ds-f2-mark-hover)), var(--ds-f2-grad-ctl); }
+  :root[data-design-style="flat-2"] .ant-switch:not(.ant-switch-disabled):hover .ant-switch-handle::before { box-shadow: var(--ds-f2-thumb-hover); }
+}
+:root[data-design-style="flat-2"] .ant-switch.ant-switch-disabled { background-image: none; box-shadow: none; }
+
+/* slider: the accent track in the recess, the range on the control pair, a white raised thumb with a soft halo on hover */
+:root[data-design-style="flat-2"] .ant-slider .ant-slider-rail { background: var(--ds-f2-track); box-shadow: var(--ds-f2-well); border-radius: 999px; }
+:root[data-design-style="flat-2"] .ant-slider .ant-slider-track { background-color: var(--ds-f2-primary); background-image: var(--ds-f2-grad-ctl); border-radius: 999px; }
+:root[data-design-style="flat-2"] .ant-slider .ant-slider-handle::after {
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1px var(--ds-f2-primary), var(--ds-f2-thumb);
+}
+:root[data-design-style="flat-2"] .ant-slider .ant-slider-handle:is(:hover, :focus-visible, .ant-slider-handle-dragging)::after {
+  box-shadow: 0 0 0 1px var(--ds-f2-primary), var(--ds-f2-thumb-hover), 0 0 0 4px var(--ds-f2-track);
+}
+
+/* progress (S10): the accent track in the recess, the control pair fill, round ends */
+:root[data-design-style="flat-2"] .ant-progress-line .ant-progress-rail { background: var(--ds-f2-track); box-shadow: var(--ds-f2-well); border-radius: 999px; }
+:root[data-design-style="flat-2"] .ant-progress-line:not(.ant-progress-status-exception):not(.ant-progress-status-success) .ant-progress-track {
+  background-color: var(--ds-f2-primary); background-image: var(--ds-f2-grad-ctl); border-radius: 999px;
+}
+
+/* steps: current = the control pair mark, done = the soft accent, waiting = the place plate */
+:root[data-design-style="flat-2"] .ant-steps .ant-steps-item.ant-steps-item-process .ant-steps-item-icon {
+  background-color: var(--ds-f2-primary); background-image: var(--ds-f2-grad-ctl); border-color: transparent;
+  color: var(--ds-f2-on-primary); box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-xs);
+}
+:root[data-design-style="flat-2"] .ant-steps .ant-steps-item.ant-steps-item-finish .ant-steps-item-icon { background: var(--ds-f2-accent); border-color: transparent; color: var(--ds-f2-accent-ink); }
+:root[data-design-style="flat-2"] .ant-steps .ant-steps-item.ant-steps-item-wait .ant-steps-item-icon { background: var(--ds-f2-place); border-color: transparent; color: var(--ds-f2-muted); }
+:root[data-design-style="flat-2"] .ant-steps .ant-steps-item:is(.ant-steps-item-process, .ant-steps-item-finish, .ant-steps-item-wait) .ant-steps-item-icon * { color: inherit; }
+
+/* workflow rail (StageRail): the accent track, the control pair for done, the soft pair for the current stage */
+:root[data-design-style="flat-2"] .rail-step:not(:first-child)::before { top: 14px; height: 4px; border-radius: 999px; background: var(--ds-f2-track); box-shadow: var(--ds-f2-well); }
+:root[data-design-style="flat-2"] .rail-step.on:not(:first-child)::before { background-color: var(--ds-f2-primary); background-image: var(--ds-f2-grad-ctl); box-shadow: none; }
+:root[data-design-style="flat-2"] .rail-dot {
+  width: 32px; height: 32px; border: 0; font-weight: 600;
+  background: var(--ds-f2-place); color: var(--ds-f2-muted); box-shadow: none;
+  transition: background-color var(--ds-f2-dur) var(--ds-f2-ease), box-shadow var(--ds-f2-dur) var(--ds-f2-ease);
+}
+:root[data-design-style="flat-2"] .rail-dot.done { background-color: var(--ds-f2-primary); background-image: var(--ds-f2-grad-ctl); color: var(--ds-f2-on-primary); box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-xs); }
+:root[data-design-style="flat-2"] .rail-dot.current { background: var(--ds-f2-grad-soft); color: var(--ds-f2-accent-ink); box-shadow: 0 0 0 4px var(--ds-f2-track); }
+:root[data-design-style="flat-2"] .rail-dot.error { background: var(--ds-f2-danger); color: #FFFFFF; box-shadow: var(--ds-f2-hl), 0 0 0 4px color-mix(in srgb, var(--ds-f2-error) 18%, transparent); }
+:root[data-design-style="flat-2"] .rail-label { font-size: 12px; line-height: 16px; color: var(--ds-f2-muted); }
+:root[data-design-style="flat-2"] .rail-label.active { color: var(--ds-f2-ink); font-weight: 600; }
+
+/* ============================== Raised layers ============================== */
+/* menus, popovers, select and date panels: the popover tone (dark: lifted 6%), panel radius, rim + lg + edge */
+
+:root[data-design-style="flat-2"] .ant-dropdown .ant-dropdown-menu,
+:root[data-design-style="flat-2"] .ant-select-dropdown,
+:root[data-design-style="flat-2"] .ant-picker-dropdown .ant-picker-panel-container,
+:root[data-design-style="flat-2"] .ant-popover .ant-popover-container {
+  background-color: var(--ds-f2-popover);
+  border-radius: var(--ds-radius-panel);
+  box-shadow: var(--ds-f2-high);
+}
+:root[data-design-style="flat-2"] .ant-dropdown .ant-dropdown-menu,
+:root[data-design-style="flat-2"] .ant-select-dropdown { padding: 4px; }
+:root[data-design-style="flat-2"] .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item,
+:root[data-design-style="flat-2"] .ant-select-dropdown .ant-select-item {
+  border-radius: max(8px, calc(var(--ds-radius-panel) - 4px));
+}
+:root[data-design-style="flat-2"] .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item { padding: 8px; }
+
+/* tooltip: the inverse tone, no shadow, 12/16 SemiBold */
+:root[data-design-style="flat-2"] .ant-tooltip .ant-tooltip-container {
+  border-radius: var(--ds-radius-small); padding: 8px 12px; min-height: 0;
+  font-size: 12px; line-height: 16px; font-weight: 600; box-shadow: none;
+}
+
+/* dialog: the card radius, padding 24, rim + xl + edge; dark takes the highest tone */
+:root[data-design-style="flat-2"] .ant-modal .ant-modal-container {
+  padding: 24px;
+  background-color: var(--ds-f2-dialog);
+  border-radius: var(--ds-radius-card);
+  box-shadow: var(--ds-f2-overlay);
+}
+:root[data-design-style="flat-2"] .ant-modal .ant-modal-header { background: transparent; }
+:root[data-design-style="flat-2"] .ant-modal .ant-modal-title { font-size: 18px; line-height: 28px; font-weight: 600; }
+:root[data-design-style="flat-2"] .ant-modal .ant-modal-footer { margin-top: 24px; }
+
+/* drawer: the card tone on the overlay shadow */
+:root[data-design-style="flat-2"] .ant-drawer .ant-drawer-section { background-color: var(--ds-f2-card); }
+:root[data-design-style="flat-2"] .ant-drawer .ant-drawer-content-wrapper { box-shadow: var(--ds-f2-drawer); }
+:root[data-design-style="flat-2"] .ant-drawer .ant-drawer-header { border-bottom-color: var(--ds-f2-line); }
+:root[data-design-style="flat-2"] .ant-drawer .ant-drawer-title { font-size: 18px; line-height: 28px; font-weight: 600; }
+
+/* alert: no border, the panel radius; raised (sm) only on the canvas */
+:root[data-design-style="flat-2"] .ant-alert { border-color: transparent; border-radius: var(--ds-radius-panel); padding: 12px 16px; box-shadow: var(--ds-f2-place-sh); }
+
+/* ============================== Focus (GS-C9: one ring) ============================== */
+
+:root[data-design-style="flat-2"] :is(.ant-btn, .ant-switch, .ant-tabs-tab-btn, .ant-card-hoverable, .ant-tag-checkable, .ant-slider-handle):focus-visible,
+:root[data-design-style="flat-2"] :is(.ant-checkbox, .ant-radio, .ant-segmented-item):has(input:focus-visible) {
+  outline: 2px solid var(--ds-f2-ring);
+  outline-offset: 2px;
+  filter: var(--ds-f2-focus-glow);
+}
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item:focus-visible { outline: 2px solid var(--ds-f2-ring); outline-offset: -2px; }
+/* on the accent fill the ring takes the label colour (F2-14) */
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected:focus-visible { outline-color: var(--ds-f2-on-primary); }
+
+/* ============================== Touch, small screens, reduced motion ============================== */
+
+@media (hover: none) {
+  :root[data-design-style="flat-2"] :is(.ant-card, .app-sider > .ant-layout-sider-children) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (max-width: 640px) {
+  :root[data-design-style="flat-2"] .app-header { height: 64px; padding-inline: 12px; }
+  :root[data-design-style="flat-2"] :is(.app-sider, .app-sider.ant-layout-sider-below) { top: 64px; height: calc(100vh - 64px); }
+  :root[data-design-style="flat-2"] .content-wrap { padding: 0 16px 48px; }
+  :root[data-design-style="flat-2"] .ant-card .ant-card-head { padding: 16px 16px 0; }
+  :root[data-design-style="flat-2"] .ant-card .ant-card-body { padding: 16px; }
+  :root[data-design-style="flat-2"] .ant-card .ant-card-body:has(> .ant-table-wrapper) { padding: 16px 8px 8px; }
+  :root[data-design-style="flat-2"] .metric-card > .ant-card-body { padding: 16px; }
+  :root[data-design-style="flat-2"] .hero { padding: 24px 20px; }
+  :root[data-design-style="flat-2"] .hero h1 { font-size: 24px; line-height: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design-style="flat-2"] { --ds-f2-dur: 150ms; }
+  :root[data-design-style="flat-2"] .ant-btn:not(:disabled):not(.ant-btn-disabled):hover { transform: none; }
+}

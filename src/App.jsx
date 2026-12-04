@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Layout, Menu, Badge, Button, Dropdown, Popover, Switch, Space, Tooltip, Empty, App as AntdApp, Drawer, Grid } from 'antd';
+import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { Layout, Menu, Badge, Button, Dropdown, Popover, Switch, Tooltip, Empty, App as AntdApp, ConfigProvider, Tag } from 'antd';
 import {
-  BellOutlined, SwapOutlined, LogoutOutlined, ReloadOutlined, CompassOutlined, MenuOutlined, UserOutlined,
+  BellOutlined, SwapOutlined, LogoutOutlined, ReloadOutlined, CompassOutlined, UserOutlined,
 } from '@ant-design/icons';
 import { useStore } from './store/StoreContext.jsx';
 import { useUi } from './components/UiContext.jsx';
@@ -10,6 +10,8 @@ import { NAV } from './nav.jsx';
 import { ROLES, S } from './data/constants.js';
 import { fmtAgo, initials } from './lib/format.js';
 import { G } from './theme.js';
+import { useDesign } from './design/base/components/DesignProvider';
+import ThemeToggle from './design/base/components/ThemeToggle';
 import Login from './pages/Login.jsx';
 import Forbidden from './pages/Forbidden.jsx';
 import DemoGuide from './pages/DemoGuide.jsx';
@@ -73,7 +75,7 @@ function NotificationsBell() {
   const list = myNotifications();
   const unread = list.filter((n) => !n.readBy.includes(me.id)).length;
   const content = (
-    <div style={{ width: 360, maxHeight: 420, overflow: 'auto' }}>
+    <div className="notif-list">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
         <b>Notifications</b>
         {unread ? <Button size="small" type="link" onClick={markAllRead}>Mark all read</Button> : null}
@@ -82,8 +84,8 @@ function NotificationsBell() {
         const isUnread = !n.readBy.includes(me.id);
         return (
           <div key={n.id} onClick={() => { markRead(n.id); if (n.rmaId) nav(`/rmas/${n.rmaId}`); }}
-            style={{ padding: '9px 10px', borderRadius: 10, cursor: n.rmaId ? 'pointer' : 'default', background: isUnread ? '#F0F0FA' : 'transparent', marginBottom: 4 }}>
-            <div style={{ fontWeight: 700, fontSize: 13 }}>{isUnread ? <Badge color={G.accent} style={{ marginRight: 6 }} /> : null}{n.title}</div>
+            className={`notif-item${isUnread ? ' is-unread' : ''}${n.rmaId ? ' is-link' : ''}`}>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>{isUnread ? <Badge status="processing" style={{ marginRight: 6 }} /> : null}{n.title}</div>
             <div className="small" style={{ color: G.ink2 }}>{n.text}</div>
             <div className="muted small">{fmtAgo(n.at)}</div>
           </div>
@@ -94,7 +96,7 @@ function NotificationsBell() {
   return (
     <Popover content={content} trigger="click" placement="bottomRight">
       <Badge count={unread} size="small" offset={[-4, 4]}>
-        <Button type="text" icon={<BellOutlined style={{ color: '#fff', fontSize: 18 }} />} aria-label="Notifications" />
+        <Button type="text" shape="circle" icon={<BellOutlined />} aria-label="Notifications" />
       </Badge>
     </Popover>
   );
@@ -106,10 +108,10 @@ function Shell() {
   const { modal, message } = AntdApp.useApp();
   const nav = useNavigate();
   const loc = useLocation();
-  const screens = Grid.useBreakpoint();
+  const { headerTheme } = useDesign();
   const [guide, setGuide] = useState(false);
-  const [mobileNav, setMobileNav] = useState(false);
-  const isMobile = !screens.lg;
+  const [below, setBelow] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   // New screen or new person: start at the top of the page.
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname, me.id]);
@@ -134,10 +136,10 @@ function Shell() {
       key: it.key,
       icon: it.icon,
       label: (
-        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ opacity: it.locked ? 0.55 : 1, minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.label}</span>
-          {it.badge && badges[it.badge] ? <Badge count={badges[it.badge]} color={G.accent} size="small" /> : null}
-          {it.phase ? <span className="ph ph-p2" style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 6px', borderRadius: 999, flex: 'none' }}>P2</span> : null}
+        <span className="nav-item">
+          <span className={`nav-label${it.locked ? ' is-locked' : ''}`}>{it.label}</span>
+          {it.badge && badges[it.badge] ? <Badge className="nav-count" count={badges[it.badge]} size="small" /> : null}
+          {it.phase ? <span className="ph ph-p2 nav-phase">P2</span> : null}
         </span>
       ),
     })),
@@ -157,7 +159,7 @@ function Shell() {
     key: u.id,
     label: (
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 280, padding: '2px 0' }}>
-        <span className="avatar-initials" style={{ width: 30, height: 30, fontSize: 11 }}>{initials(u.name)}</span>
+        <span className="avatar-initials avatar-sm">{initials(u.name)}</span>
         <div style={{ lineHeight: 1.2 }}>
           <div style={{ fontWeight: 700 }}>{ROLES[u.role].label}{u.thirdParty ? ' (3P)' : ''}{ROLES[u.role].phase === 'Phase 2' ? ' - Phase 2' : ''}</div>
           <div className="muted small">{u.name}</div>
@@ -167,7 +169,7 @@ function Shell() {
   }));
 
   const menu = (
-    <Menu mode="inline" items={items} selectedKeys={[selected]} onClick={({ key }) => { nav(key); setMobileNav(false); }} style={{ borderInlineEnd: 'none', paddingTop: 8 }} />
+    <Menu mode="inline" items={items} selectedKeys={[selected]} onClick={({ key }) => { nav(key); if (below) setCollapsed(true); }} />
   );
 
   const account = me.accountId ? state.accounts.find((a) => a.id === me.accountId) : null;
@@ -176,62 +178,69 @@ function Shell() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Header className="app-header">
-        {isMobile ? <Button type="text" icon={<MenuOutlined style={{ color: '#fff' }} />} onClick={() => setMobileNav(true)} aria-label="Menu" /> : null}
-        <a className="wordmark" onClick={() => nav('/dashboard')} style={{ cursor: 'pointer' }}>
-          <span className="wordmark-mark">iM</span>
-          <span style={{ lineHeight: 1.15 }}>
-            <div className="wordmark-text">inMusic Service Portal</div>
-            <div className="wordmark-sub">RMA &amp; SUPPORT · CONCEPT PROTOTYPE</div>
+        <a className="brand" onClick={() => nav('/dashboard')} style={{ cursor: 'pointer' }}>
+          <span className="brand-mark">iM</span>
+          <span className="brand-text">
+            <span className="brand-name">inMusic Service Portal</span>
+            <span className="brand-sub">RMA &amp; Support · Concept prototype</span>
           </span>
         </a>
-        <div style={{ flex: 1 }} />
-        <Space size={isMobile ? 4 : 12} align="center">
-          {!isMobile && (
+        <span className="spacer" />
+        <ConfigProvider theme={headerTheme}>
+          <div className="header-tools">
             <Tooltip title="Show which WBS user story each screen implements">
-              <span style={{ color: '#E4E4EF', fontSize: 12, fontWeight: 700, display: 'flex', gap: 6, alignItems: 'center' }}>
-                WBS notes <Switch size="small" checked={showWbs} onChange={setShowWbs} />
-              </span>
+              <label className="wbs-toggle">
+                <span>WBS notes</span> <Switch size="small" checked={showWbs} onChange={setShowWbs} />
+              </label>
             </Tooltip>
-          )}
-          <Button ghost size="small" icon={<CompassOutlined />} onClick={() => setGuide(true)} style={{ borderColor: '#4E4E79' }}>{isMobile ? null : 'Demo guide'}</Button>
-          <Dropdown menu={{ items: switchItems, onClick: ({ key }) => { loginAs(key); nav('/dashboard'); message.success(`Signed in as ${state.users.find((u) => u.id === key)?.name}`); } }} trigger={['click']}>
-            <Button size="small" icon={<SwapOutlined />} style={{ background: G.accent, borderColor: G.accent, color: '#fff' }}>{isMobile ? null : 'Switch role'}</Button>
-          </Dropdown>
-          <NotificationsBell />
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items: [
-                { key: 'who', disabled: true, label: <div style={{ lineHeight: 1.3, color: G.ink }}><b>{me.name}</b><div className="small muted">{me.email}</div><div className="small">{ROLES[me.role].label}</div></div>, icon: <UserOutlined /> },
-                { type: 'divider' },
-                { key: 'reset', icon: <ReloadOutlined />, label: 'Reset demo data' },
-                { key: 'out', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
-              ],
-              onClick: ({ key }) => {
-                if (key === 'out') { logout(); nav('/login'); }
-                if (key === 'reset') modal.confirm({ title: 'Reset demo data?', content: 'All RMAs, notes and changes made in this browser go back to the sample data.', okText: 'Reset', onOk: () => { resetDemo(); message.success('Demo data reset'); } });
-              },
-            }}
-          >
-            <span className="avatar-initials" style={{ cursor: 'pointer', background: G.gradient, color: '#fff' }}>{initials(me.name)}</span>
-          </Dropdown>
-        </Space>
+            <Button icon={<CompassOutlined />} onClick={() => setGuide(true)} aria-label="Demo guide">
+              <span className="hide-sm">Demo guide</span>
+            </Button>
+            <Dropdown menu={{ items: switchItems, onClick: ({ key }) => { loginAs(key); nav('/dashboard'); message.success(`Signed in as ${state.users.find((u) => u.id === key)?.name}`); } }} trigger={['click']}>
+              <Button icon={<SwapOutlined />} aria-label="Switch role"><span className="hide-sm">Switch role</span></Button>
+            </Dropdown>
+            <NotificationsBell />
+            <ThemeToggle />
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                items: [
+                  { key: 'who', disabled: true, label: <div style={{ lineHeight: 1.3, color: G.ink }}><b>{me.name}</b><div className="small muted">{me.email}</div><div className="small">{ROLES[me.role].label}</div></div>, icon: <UserOutlined /> },
+                  { type: 'divider' },
+                  { key: 'reset', icon: <ReloadOutlined />, label: 'Reset demo data' },
+                  { key: 'out', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
+                ],
+                onClick: ({ key }) => {
+                  if (key === 'out') { logout(); nav('/login'); }
+                  if (key === 'reset') modal.confirm({ title: 'Reset demo data?', content: 'All RMAs, notes and changes made in this browser go back to the sample data.', okText: 'Reset', onOk: () => { resetDemo(); message.success('Demo data reset'); } });
+                },
+              }}
+            >
+              <button type="button" className="avatar-initials avatar-button" aria-label={`Account menu for ${me.name}`}>{initials(me.name)}</button>
+            </Dropdown>
+          </div>
+        </ConfigProvider>
       </Header>
-      <div className="demo-ribbon">
-        <b>Signed in as {ROLES[me.role].label}{me.thirdParty ? ' (3P service centre)' : ''}</b>
-        <span>· {me.name}{account ? ` · ${account.name}` : ''}{centre ? ` · ${centre.name}` : ''}</span>
-        <span style={{ marginLeft: 'auto' }}>Concept prototype by Geniusee · all data is fictional sample data</span>
-      </div>
       <Layout>
-        {isMobile ? (
-          <Drawer open={mobileNav} onClose={() => setMobileNav(false)} placement="left" width={280} styles={{ body: { padding: 0 } }} title="Menu">{menu}</Drawer>
-        ) : (
-          <Sider width={258}>
-            <div style={{ position: 'sticky', top: 60, maxHeight: 'calc(100vh - 60px)', overflow: 'auto' }}>{menu}</div>
-          </Sider>
-        )}
-        <Content style={{ padding: isMobile ? '18px 16px 40px' : '26px 28px 48px' }}>
-          <div style={{ maxWidth: 1240, margin: '0 auto' }}>
+        <Sider
+          theme="light"
+          width={288}
+          className="app-sider"
+          breakpoint="lg"
+          collapsedWidth={0}
+          collapsed={collapsed}
+          onCollapse={setCollapsed}
+          onBreakpoint={(broken) => { setBelow(broken); setCollapsed(broken); }}
+        >
+          {menu}
+        </Sider>
+        <Content>
+          <div className="content-wrap">
+            <div className="demo-ribbon">
+              <Tag className="demo-pill">Demo</Tag>
+              <span><b>Signed in as {ROLES[me.role].label}{me.thirdParty ? ' (3P service centre)' : ''}</b> · {me.name}{account ? ` · ${account.name}` : ''}{centre ? ` · ${centre.name}` : ''}</span>
+              <span className="demo-ribbon-note">Concept prototype by Geniusee · all data is fictional sample data</span>
+            </div>
             <Routes>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/rma/new" element={<Guard roles={['retailer', 'cx', 'admin']}><NewRma /></Guard>} />

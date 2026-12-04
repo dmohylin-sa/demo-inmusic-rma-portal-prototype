@@ -31,7 +31,7 @@ export default function PartnerReports() {
     return (
       <div>
         <PageHeader title="My reports" desc={`Own-account reporting for ${acc?.name}.`} wbs={['partnerPortal']} extra={[<PhaseTag key="p" phase="Phase 2" />]} />
-        <Alert type="info" showIcon style={{ marginBottom: 16 }} message="Phase 2 - Partner Performance Portal"
+        <Alert type="info" showIcon style={{ marginBottom: 16 }} title="Phase 2 - Partner Performance Portal"
           description="Partner reports are limited to the partner's own account. Distributors do not raise RMAs with inMusic, so there is no RMA data to report on here yet; RMA visibility for distributors is an open point in the WBS." />
         <Row gutter={[16, 16]}>
           <Col xs={24} md={12}>
@@ -76,7 +76,7 @@ export default function PartnerReports() {
   return (
     <div>
       <PageHeader title="My reports" desc={`Own-account dashboard for ${acc?.name}: only RMAs raised for your account are counted.`} wbs={['partnerPortal']} extra={[<PhaseTag key="p" phase="Phase 2" />]} />
-      <Alert type="info" showIcon style={{ marginBottom: 16 }} message="Phase 2 preview - Partner Performance Portal"
+      <Alert type="info" showIcon style={{ marginBottom: 16 }} title="Phase 2 preview - Partner Performance Portal"
         description="The whole Analytics & Reporting epic moved to Phase 2 in the WBS. This preview uses your real demo data so you can judge what partners would get." />
       <Row gutter={[16, 16]}>
         <Col xs={12} lg={6}><MetricCard label="RMAs raised" value={rows.length} sub="all time" icon={<UnorderedListOutlined />} tone="primary" /></Col>

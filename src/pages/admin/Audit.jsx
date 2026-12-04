@@ -55,7 +55,7 @@ export default function Audit() {
             { title: 'User', dataIndex: 'who', key: 'who', render: (v) => <b>{v}</b> },
             { title: 'User ID', key: 'uid', render: (_, a) => <span className="mono">{a.userId || '-'}</span> },
             { title: 'IP address', dataIndex: 'ip', key: 'ip', render: (v) => <span className="mono">{v}</span> },
-            { title: 'Result', key: 'ok', render: (_, a) => <Tag style={{ border: 'none', background: a.ok ? '#A7F3D0' : '#FECACA', color: a.ok ? '#065F46' : '#B91C1C' }}>{a.ok ? 'Success' : 'Fail'}</Tag> },
+            { title: 'Result', key: 'ok', render: (_, a) => <Tag style={{ border: 'none', background: a.ok ? 'var(--ant-color-success-bg)' : 'var(--ant-color-error-bg)', color: a.ok ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : 'var(--ant-color-error-text)' }}>{a.ok ? 'Success' : 'Fail'}</Tag> },
             { title: 'Detail', dataIndex: 'detail', key: 'd', render: (v) => <span className="small">{v}</span> },
           ]}
         />

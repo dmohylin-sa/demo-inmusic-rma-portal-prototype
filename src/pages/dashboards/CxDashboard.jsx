@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Button, Table, Tag, Empty, Space, Input } from 'antd';
 import {
   AuditOutlined, InboxOutlined, AlertOutlined, SwapOutlined, PlusCircleOutlined, UserAddOutlined,
@@ -77,7 +77,7 @@ export default function CxDashboard() {
                     render: (_, r) => (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxWidth: 280 }}>
                         {(r.autoDecision?.reasons || ['Manual review']).map((x) => (
-                          <Tag key={x} style={{ background: '#FED7AA', color: '#27273D', border: 'none', whiteSpace: 'normal', fontSize: 11.5 }}>{x}</Tag>
+                          <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', fontSize: 11.5 }}>{x}</Tag>
                         ))}
                       </div>
                     ),
@@ -94,8 +94,8 @@ export default function CxDashboard() {
               const unread = !n.readBy.includes(me.id);
               return (
                 <div key={n.id} onClick={() => n.rmaId && nav(`/rmas/${n.rmaId}`)}
-                  style={{ display: 'flex', gap: 10, padding: '9px 10px', borderRadius: 12, cursor: n.rmaId ? 'pointer' : 'default', background: unread ? '#F0F0FA' : 'transparent', marginBottom: 6 }}>
-                  <span className="icon-chip" style={{ width: 34, height: 34, fontSize: 15, borderRadius: 10, background: n.kind === 'mismatch' ? '#FECACA' : n.kind === 'handoff' ? '#FED7AA' : '#D6D6FF', color: n.kind === 'mismatch' ? '#B91C1C' : n.kind === 'handoff' ? '#27273D' : G.accentPressed }}>
+                  style={{ display: 'flex', gap: 10, padding: '9px 10px', borderRadius: 12, cursor: n.rmaId ? 'pointer' : 'default', background: unread ? 'var(--ant-color-fill-tertiary)' : 'transparent', marginBottom: 6 }}>
+                  <span className="icon-chip" style={{ width: 34, height: 34, fontSize: 15, borderRadius: 10, background: n.kind === 'mismatch' ? 'var(--ant-color-error-bg)' : n.kind === 'handoff' ? 'var(--ant-color-warning-bg)' : 'var(--ant-color-primary-bg)', color: n.kind === 'mismatch' ? 'var(--ant-color-error-text)' : n.kind === 'handoff' ? 'var(--ant-color-text-heading)' : G.accentPressed }}>
                     {n.kind === 'mismatch' ? <AlertOutlined /> : n.kind === 'handoff' ? <SwapOutlined /> : <AuditOutlined />}
                   </span>
                   <div style={{ minWidth: 0 }}>
@@ -114,7 +114,7 @@ export default function CxDashboard() {
         <Col xs={24} lg={15}>
           <Card title={<span><ApiOutlined /> Freshdesk sync feed</span>} extra={<span className="muted small">Ticket updates and emails sent by the portal</span>}>
             {feed.map((a, i) => (
-              <div key={i} onClick={() => nav(`/rmas/${a.rma.id}`)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderTop: i ? '1px solid #F0F0FA' : 'none', cursor: 'pointer' }}>
+              <div key={i} onClick={() => nav(`/rmas/${a.rma.id}`)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderTop: i ? '1px solid var(--ant-color-fill-tertiary)' : 'none', cursor: 'pointer' }}>
                 <span style={{ color: a.type === 'email' ? G.accent : G.ink3, fontSize: 15, marginTop: 2 }}>{a.type === 'email' ? <MailOutlined /> : <ApiOutlined />}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13.5, fontWeight: 600 }}>{a.text}</div>
@@ -136,7 +136,7 @@ export default function CxDashboard() {
               ].map((q) => (
                 <Card key={q.to} hoverable size="small" onClick={() => nav(q.to)}>
                   <Space>
-                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: '#F0F0FA', color: G.accentPressed }}>{q.icon}</span>
+                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{q.icon}</span>
                     <div><div style={{ fontWeight: 700 }}>{q.title}</div><div className="muted small">{q.sub}</div></div>
                   </Space>
                 </Card>

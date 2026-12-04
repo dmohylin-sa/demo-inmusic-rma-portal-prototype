@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import {
   Row, Col, Card, Tabs, Button, Dropdown, Modal, Input, InputNumber, Select, DatePicker, Radio, Space, Alert, Result,
   Table, Upload, Tag, Empty, App as AntdApp,
@@ -154,11 +154,11 @@ export default function TechWorkspace() {
   const doStatus = (status, title) => { setStatusNote(''); setModal({ status, title }); };
 
   const actionBar = () => {
-    if (notReceived) return <Alert type="info" showIcon message="Awaiting delivery - goods-in has not scanned this unit in yet." />;
+    if (notReceived) return <Alert type="info" showIcon title="Awaiting delivery - goods-in has not scanned this unit in yet." />;
     if (closed) {
       return (
         <Alert type="success" showIcon
-          message={r.erpHandoff ? `Closed as ${r.erpHandoff.type} - ${r.erpHandoff.processed ? 'processed in the ERP' : 'waiting for the admin / CX team to process in the ERP'}` : `Repair complete ${fmtDateTime(r.dateCompleted)}`}
+          title={r.erpHandoff ? `Closed as ${r.erpHandoff.type} - ${r.erpHandoff.processed ? 'processed in the ERP' : 'waiting for the admin / CX team to process in the ERP'}` : `Repair complete ${fmtDateTime(r.dateCompleted)}`}
           description={r.erpHandoff ? 'Manual hand-off in the MVP; automated through SAP Business One in Phase 2 (Automated Financial Processing).' : 'Clock stopped and Date Completed stamped. The customer was notified through Freshdesk.'} />
       );
     }
@@ -179,7 +179,7 @@ export default function TechWorkspace() {
         {r.status !== S.RECEIVED ? iso : null}
         {r.status !== S.RECEIVED ? <Button icon={<SendOutlined />} disabled={![S.WITH_TECH, S.ISO_SPARES, S.ISO_INFO].includes(r.status)} onClick={openEstimate}>Send estimate</Button> : null}
         {r.status !== S.RECEIVED ? <Button icon={<HourglassOutlined />} disabled={![S.WITH_TECH, S.ESTIMATE].includes(r.status)} onClick={() => doStatus(S.AWAIT_CUST, 'Awaiting Customer')}>Awaiting customer</Button> : null}
-        {r.status !== S.RECEIVED ? <Button type="primary" style={{ background: G.pos, borderColor: G.pos }} icon={<CheckCircleOutlined />} onClick={() => setModal('complete')}>Complete repair</Button> : null}
+        {r.status !== S.RECEIVED ? <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => setModal('complete')}>Complete repair</Button> : null}
         {r.status !== S.RECEIVED ? <Button danger icon={<SwapOutlined />} onClick={() => { setOutcome({ type: 'Replace', reason: '' }); setModal('outcome'); }}>Cannot repair - Replace / Credit</Button> : null}
       </Space>
     );
@@ -208,7 +208,7 @@ export default function TechWorkspace() {
             <Card title="Overrides (with evidence)" size="small" extra={<Button size="small" type="primary" icon={<SaveOutlined />} onClick={saveOverrides} disabled={closed}>Save overrides</Button>}>
               <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Serial number on the unit</div>
               <Input value={ovSerial} onChange={(e) => setOvSerial(e.target.value)} disabled={closed} />
-              <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.pos : G.ink3 }}>
+              <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.ink3 }}>
                 {decoded?.valid ? decoded.label : decoded?.tba ? 'TBA' : 'Not in the inMusic format'}
                 {ovSerial && ovSerial !== r.serial ? <b style={{ color: G.warnPressed }}> · differs from the record</b> : null}
               </div>
@@ -254,7 +254,7 @@ export default function TechWorkspace() {
                 ]}
               />
               {rec?.discrepancies?.length ? (
-                <Alert type="warning" showIcon style={{ marginTop: 12 }} message="Discrepancies flagged to CX at goods-in"
+                <Alert type="warning" showIcon style={{ marginTop: 12 }} title="Discrepancies flagged to CX at goods-in"
                   description={<ul style={{ margin: 0, paddingLeft: 18 }}>{rec.discrepancies.map((d) => <li key={d}>{d}</li>)}</ul>} />
               ) : null}
               {rec?.photos?.length ? <div style={{ marginTop: 12 }}><div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Goods-in photos</div><MediaStrip items={rec.photos} /></div> : null}
@@ -382,11 +382,11 @@ export default function TechWorkspace() {
           <div className="banner-dnr"><StopOutlined /> {product.name} is flagged Do Not Repair in {territory}. Consider switching the work order to Replace or Credit.</div>
         ) : null}
         {product?.eol ? (
-          <div className="banner-dnr" style={{ background: '#DFDEF4', borderColor: G.bg3, color: G.ink }}>
+          <div className="banner-dnr" style={{ background: 'var(--ant-color-fill-secondary)', borderColor: G.bg3, color: G.ink }}>
             End of life{product.supersededBy ? ` - superseded by ${productById(product.supersededBy)?.name}` : ''}. Spare parts may be limited.
           </div>
         ) : null}
-        {me.role === 'tech' && r.techId && r.techId !== me.id ? <Alert type="info" showIcon message={`This job is assigned to ${assignedTo?.name}.`} /> : null}
+        {me.role === 'tech' && r.techId && r.techId !== me.id ? <Alert type="info" showIcon title={`This job is assigned to ${assignedTo?.name}.`} /> : null}
       </div>
 
       <Row gutter={[16, 16]}>
@@ -394,7 +394,7 @@ export default function TechWorkspace() {
           <Card style={{ height: '100%' }}>
             <div className="metric-label"><ClockCircleOutlined /> Repair clock</div>
             <div className="timer" style={{ color: running ? G.accentPressed : G.ink, marginTop: 6 }}>{fmtDuration(secs)}</div>
-            <div className="small" style={{ marginTop: 4, color: running ? G.pos : G.ink3, fontWeight: 700 }}>
+            <div className="small" style={{ marginTop: 4, color: running ? G.posText : G.ink3, fontWeight: 700 }}>
               {running ? 'Running - With Technician' : closed ? 'Stopped - Complete' : 'Paused'}
             </div>
             <div className="muted small" style={{ marginTop: 8 }}>The clock runs only while the status is With Technician. It feeds the average repair time KPI.</div>

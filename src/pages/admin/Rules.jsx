@@ -11,15 +11,15 @@ import { dayjs } from '../../lib/format.js';
 import { G } from '../../theme.js';
 
 const KIND = {
-  deny: { bg: '#FECACA', fg: '#B91C1C', label: 'Deny' },
-  check: { bg: '#D6D6FF', fg: '#4C3EFE', label: 'Check' },
-  flag: { bg: '#FFF0AA', fg: '#27273D', label: 'Flag' },
-  route: { bg: '#DFDEF4', fg: '#27273D', label: 'Route' },
+  deny: { bg: 'var(--ant-color-error-bg)', fg: 'var(--ant-color-error-text)', label: 'Deny' },
+  check: { bg: 'var(--ant-color-primary-bg)', fg: 'var(--ant-color-link)', label: 'Check' },
+  flag: { bg: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', fg: 'var(--ant-color-text-heading)', label: 'Flag' },
+  route: { bg: 'var(--ant-color-fill-secondary)', fg: 'var(--ant-color-text-heading)', label: 'Route' },
 };
 
 function Icon({ pass }) {
-  if (pass === true) return <CheckCircleFilled style={{ color: G.pos }} />;
-  if (pass === 'flag') return <ExclamationCircleFilled style={{ color: G.warn }} />;
+  if (pass === true) return <CheckCircleFilled style={{ color: G.posText }} />;
+  if (pass === 'flag') return <ExclamationCircleFilled style={{ color: G.warnPressed }} />;
   return <CloseCircleFilled style={{ color: G.neg }} />;
 }
 
@@ -50,7 +50,7 @@ export default function Rules() {
         wbs={['rules', 'rulesAdmin', 'superAdmin']}
       />
       <Alert type="warning" showIcon style={{ marginBottom: 14 }}
-        message={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The scope calls these back-end rules and no WBS story builds an editing screen, so this view is read-only. Confirm whether admins should edit rules themselves.</span>} />
+        title={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The scope calls these back-end rules and no WBS story builds an editing screen, so this view is read-only. Confirm whether admins should edit rules themselves.</span>} />
 
       <Card styles={{ body: { padding: 0 } }} title={<span><BranchesOutlined /> Active rules</span>}>
         <Table
@@ -108,8 +108,8 @@ export default function Rules() {
           </Col>
           <Col xs={24} lg={13}>
             <div className="panel" style={{
-              background: result.decision === 'approved' ? '#A7F3D0' : result.decision === 'denied' ? '#FECACA' : '#FED7AA',
-              color: result.decision === 'approved' ? '#065F46' : result.decision === 'denied' ? '#B91C1C' : '#27273D', marginBottom: 12,
+              background: result.decision === 'approved' ? 'var(--ant-color-success-bg)' : result.decision === 'denied' ? 'var(--ant-color-error-bg)' : 'var(--ant-color-warning-bg)',
+              color: result.decision === 'approved' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : result.decision === 'denied' ? 'var(--ant-color-error-text)' : 'var(--ant-color-text-heading)', marginBottom: 12,
             }}>
               <div style={{ fontWeight: 900, fontSize: 17 }}>
                 {result.decision === 'approved' ? 'Auto-approved' : result.decision === 'denied' ? 'Denied' : 'Sent to the Pending Approval queue'}
@@ -119,7 +119,7 @@ export default function Rules() {
               </div>
             </div>
             {result.checks.map((c) => (
-              <div key={c.id} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: '1px solid #F0F0FA' }}>
+              <div key={c.id} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: '1px solid var(--ant-color-fill-tertiary)' }}>
                 <span style={{ fontSize: 16 }}><Icon pass={c.pass} /></span>
                 <div><div style={{ fontWeight: 700, fontSize: 13 }}>{c.id} · {c.label}</div><div className="small" style={{ color: G.ink2 }}>{c.detail}</div></div>
               </div>

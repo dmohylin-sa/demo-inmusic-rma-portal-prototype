@@ -1,6 +1,6 @@
 import { Drawer, Tabs, Button, Table, Tag, Space } from 'antd';
 import { LoginOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useStore } from '../store/StoreContext.jsx';
 import { WBS, PHASE_CLASS, PHASE_LABEL } from '../data/constants.js';
 import { G } from '../theme.js';
@@ -62,7 +62,7 @@ export default function DemoGuide({ open, onClose }) {
   const wbsRows = Object.entries(WBS).map(([k, w]) => ({ key: k, ...w, screen: SCREEN[k] }));
 
   return (
-    <Drawer open={open} onClose={onClose} width={Math.min(860, typeof window !== 'undefined' ? window.innerWidth : 860)} title="Demo guide">
+    <Drawer open={open} onClose={onClose} size={Math.min(860, typeof window !== 'undefined' ? window.innerWidth : 860)} title="Demo guide">
       <Tabs
         items={[
           {
@@ -72,7 +72,7 @@ export default function DemoGuide({ open, onClose }) {
                 <p style={{ color: G.ink2, marginTop: 0 }}>Follow one RMA across the roles. Each button signs you in as that person and opens the right screen.</p>
                 {STEPS.map((s, i) => (
                   <div key={i} className="file-row" style={{ alignItems: 'flex-start' }}>
-                    <span style={{ width: 30, height: 30, borderRadius: 9, background: G.gradient, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, flex: 'none' }}>{i + 1}</span>
+                    <span className="step-num">{i + 1}</span>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 800 }}>{s.title}</div>
                       <div className="small" style={{ color: G.ink2, marginTop: 2 }}>{s.text}</div>

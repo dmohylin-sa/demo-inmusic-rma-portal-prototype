@@ -1,116 +1,48 @@
-// Ant Design v5 theme - structural tokens from the antd-modern-style-demo house style,
-// colors from the Geniusee design tokens (workspace CLAUDE.md). Keep the hexes exact.
+// Colour roles for page code. The look comes from the design layer (src/design: Flat 2.0 with the
+// Geniusee brand), so every value here is a CSS variable, never a hex: pages then follow the style,
+// the brand and light / dark mode. --ant-* variables are set by antd inside <App>; --ds-* variables
+// are set on <html> by the DesignProvider (--ds-cat-N is the categorical chart series).
+// Palette, fonts and settings live in src/design/design.config.ts.
+
+const v = (name) => `var(--ant-${name})`;
 
 export const G = {
-  ink: '#27273D',
-  ink2: '#3A3A5A',
-  ink3: '#7E7EA6',
-  muted: '#AEAECA',
-  bg: '#FFFFFF',
-  bg2: '#F0F0FA',
-  bg3: '#C7C6EC',
-  bgMuted: '#DFDEF4',
-  band: '#161626',
-  band2: '#27273D',
-  accent: '#695EFE',
-  accentHover: '#7F76FE',
-  accentPressed: '#4C3EFE',
-  accentMuted: '#D6D6FF',
-  yellow: '#FFDD2C',
-  yellowMuted: '#FFF0AA',
-  pos: '#059669',
-  posMuted: '#A7F3D0',
-  warn: '#FB923C',
-  warnPressed: '#EA580C',
-  warnMuted: '#FED7AA',
-  neg: '#EF4444',
-  negPressed: '#B91C1C',
-  negMuted: '#FECACA',
-  border: '#DFDEF4',
-  shadow: 'rgba(0,0,128,.09)',
-  pink: '#FF6AF8',
-  gradient: 'linear-gradient(135deg,#695EFE 0%,#FF6AF8 100%)',
+  // text
+  ink: v('color-text-heading'),
+  ink2: v('color-text-secondary'),
+  ink3: v('color-text-tertiary'),
+  muted: v('color-text-quaternary'),
+  // surfaces and plates
+  bg: v('color-bg-container'),
+  bg2: v('color-fill-tertiary'),
+  bgMuted: v('color-fill-secondary'),
+  bg3: v('color-border'),
+  border: v('color-border-secondary'),
+  // accent (the brand primary) - accentPressed is the accent as small text, contrast-checked
+  accent: v('color-primary'),
+  accentHover: v('color-primary-hover'),
+  accentPressed: v('color-link'),
+  accentMuted: v('color-primary-bg'),
+  // Geniusee second colour and highlight yellow: chart / highlight only, never text
+  pink: 'var(--ds-cat-2)',
+  yellow: 'var(--ds-cat-3)',
+  yellowMuted: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))',
+  // status
+  pos: v('color-success'),
+  // antd's success / warning text tokens equal the light base hues (under 3:1 on white), so text
+  // shades are mixed toward the heading ink: darker in light mode, lighter in dark mode.
+  posText: 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))',
+  posMuted: v('color-success-bg'),
+  warn: v('color-warning'),
+  warnPressed: 'color-mix(in srgb, var(--ant-color-warning) 55%, var(--ant-color-text-heading))',
+  warnMuted: v('color-warning-bg'),
+  neg: v('color-error'),
+  negPressed: v('color-error-text'),
+  negMuted: v('color-error-bg'),
+  infoMuted: v('color-info-bg'),
+  // label on an accent fill
+  onAccent: 'var(--ds-on-primary, #fff)',
 };
 
-// Ordered categorical series for charts (CLAUDE.md "Chart / data-viz series").
-export const SERIES = ['#695EFE', '#FF6AF8', '#FFDD2C', '#7E7EA6', '#4C3EFE', '#C7C6EC'];
-
-export const FONT = '"Raleway","Helvetica Neue",Helvetica,Arial,sans-serif';
-
-export const antdTheme = {
-  token: {
-    colorPrimary: G.accent,
-    colorInfo: G.accent,
-    colorLink: G.accentPressed,
-    colorSuccess: G.pos,
-    colorWarning: G.warn,
-    colorError: G.neg,
-    colorSuccessBg: G.posMuted,
-    colorSuccessBorder: G.posMuted,
-    colorWarningBg: G.warnMuted,
-    colorWarningBorder: G.warnMuted,
-    colorErrorBg: G.negMuted,
-    colorErrorBorder: G.negMuted,
-    colorInfoBg: '#D9D7FF',
-    colorInfoBorder: '#D9D7FF',
-    colorTextBase: G.ink,
-    colorText: G.ink,
-    colorTextSecondary: G.ink2,
-    colorTextTertiary: G.ink3,
-    colorBorder: G.border,
-    colorBorderSecondary: '#DFDEF4',
-    colorBgLayout: G.bg2,
-    borderRadius: 10,
-    borderRadiusLG: 16,
-    borderRadiusSM: 8,
-    controlHeight: 38,
-    fontSize: 14,
-    fontFamily: FONT,
-    wireframe: false,
-  },
-  components: {
-    Layout: {
-      headerBg: G.band,
-      headerHeight: 60,
-      bodyBg: G.bg2,
-      siderBg: '#FFFFFF',
-    },
-    Menu: {
-      itemBorderRadius: 10,
-      itemHeight: 42,
-      itemMarginInline: 10,
-      itemMarginBlock: 3,
-      iconSize: 16,
-      itemSelectedBg: G.accentMuted,
-      itemSelectedColor: G.accentPressed,
-      groupTitleColor: G.ink3,
-    },
-    Card: {
-      borderRadiusLG: 16,
-      paddingLG: 22,
-      headerFontSize: 15,
-      headerHeight: 52,
-    },
-    Button: {
-      borderRadius: 10,
-      controlHeight: 38,
-      fontWeight: 600,
-      primaryShadow: 'none',
-      defaultShadow: 'none',
-    },
-    Table: {
-      headerBg: '#F0F0FA',
-      headerColor: G.ink3,
-      borderColor: '#DFDEF4',
-      cellPaddingBlock: 13,
-      headerSplitColor: 'transparent',
-      rowHoverBg: '#F0F0FA',
-    },
-    Tabs: { itemSelectedColor: G.accentPressed, inkBarColor: G.accent },
-    Statistic: { contentFontSize: 28 },
-    Input: { borderRadius: 10, controlHeight: 38 },
-    Select: { borderRadius: 10, controlHeight: 38 },
-    Segmented: { borderRadius: 10 },
-    Descriptions: { labelBg: '#F0F0FA' },
-  },
-};
+// Ordered categorical series for charts (the brand palette, resolved by the design layer).
+export const SERIES = [1, 2, 3, 4, 5, 6].map((i) => `var(--ds-cat-${i})`);

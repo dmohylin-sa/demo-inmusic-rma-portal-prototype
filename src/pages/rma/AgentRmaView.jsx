@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import {
   Card, Row, Col, Button, Space, Tabs, Dropdown, Modal, Form, Input, Select, Alert, Table, Popover, Tag, Result,
   App as AntdApp, Empty,
@@ -61,7 +61,7 @@ function EditModal({ rma, open, onClose }) {
   };
 
   return (
-    <Modal open={open} onCancel={onClose} onOk={save} okText="Save changes" width={720} title={`Amend ${rma.rmaNo || rma.reqNo}`} destroyOnClose>
+    <Modal open={open} onCancel={onClose} onOk={save} okText="Save changes" width={720} title={`Amend ${rma.rmaNo || rma.reqNo}`} destroyOnHidden>
       <p style={{ color: G.ink2, marginTop: 0 }}>Correct retailer errors and route the unit to the right service centre. Every change is written to the activity log.</p>
       <Form form={form} layout="vertical" preserve={false}
         initialValues={{
@@ -115,7 +115,7 @@ function UnitHistory({ rma }) {
   return (
     <div>
       <Alert type={rows.length > 1 ? 'warning' : 'info'} showIcon style={{ marginBottom: 12 }}
-        message={rows.length > 1 ? `This unit has ${rows.length} RMAs - check for a recurring fault.` : 'First RMA for this unit.'}
+        title={rows.length > 1 ? `This unit has ${rows.length} RMAs - check for a recurring fault.` : 'First RMA for this unit.'}
         description={<span>Serial <SerialText serial={rma.serial} /> · {d.label}</span>} />
       <Table
         className="clickable-rows"
@@ -138,7 +138,7 @@ function UnitHistory({ rma }) {
                   <div><b>Technician:</b> {userById(r.techId)?.name || '-'}</div>
                 </div>
               }>
-                <b style={{ color: G.accentPressed }}>{r.rmaNo || r.reqNo}</b>{r.id === rma.id ? <Tag style={{ marginLeft: 6, border: 'none', background: '#D6D6FF', color: G.accentPressed }}>this RMA</Tag> : null}
+                <b style={{ color: G.accentPressed }}>{r.rmaNo || r.reqNo}</b>{r.id === rma.id ? <Tag style={{ marginLeft: 6, border: 'none', background: 'var(--ant-color-primary-bg)', color: G.accentPressed }}>this RMA</Tag> : null}
               </Popover>
             ),
           },
@@ -207,7 +207,7 @@ export default function AgentRmaView() {
         <Group title="Identity and routing">
           <Kv rows={[
             ['RMA number', rma.rmaNo || <span className="muted">Issued on approval ({rma.reqNo})</span>],
-            ['Assigned service centre', <span key="c">{centre?.name} <Tag style={{ border: 'none', background: '#F0F0FA' }}>{centre?.type}</Tag></span>],
+            ['Assigned service centre', <span key="c">{centre?.name} <Tag style={{ border: 'none', background: 'var(--ant-color-fill-tertiary)' }}>{centre?.type}</Tag></span>],
             ['SAP reference', rma.sapRef || '-'],
             ['Raised by', `${rma.raisedBy} (${rma.raisedVia})`],
             ['Approved by', rma.approvedBy || '-'],
@@ -221,7 +221,7 @@ export default function AgentRmaView() {
         </Group>
         <Group title="Customer">
           <Kv rows={[
-            ['Account name', <span key="a"><b>{rma.accountName}</b>{rma.proformaId ? <Tag style={{ marginLeft: 6, border: 'none', background: '#FFF0AA', color: G.ink }}>PROFORMA</Tag> : null}</span>],
+            ['Account name', <span key="a"><b>{rma.accountName}</b>{rma.proformaId ? <Tag style={{ marginLeft: 6, border: 'none', background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink }}>PROFORMA</Tag> : null}</span>],
             ['Account no.', account?.id || rma.proformaId || '-'],
             ['Store location / ref', rma.storeLocation],
             ['Customer ref', rma.customerRef || '-'],
@@ -242,7 +242,7 @@ export default function AgentRmaView() {
             ['Brand', rma.brand],
             ['Purchase date', fmtDate(rma.purchaseDate)],
             ['Proof of purchase', rma.popFile ? <span key="pop"><FilePdfOutlined /> {rma.popFile}</span> : <span style={{ color: G.negPressed, fontWeight: 700 }}>Missing</span>],
-            ['Warranty status', <Tag key="w" style={{ border: 'none', background: rma.warranty === 'Warranty' ? '#A7F3D0' : '#FED7AA', color: rma.warranty === 'Warranty' ? '#065F46' : '#27273D' }}>{rma.warranty}</Tag>],
+            ['Warranty status', <Tag key="w" style={{ border: 'none', background: rma.warranty === 'Warranty' ? 'var(--ant-color-success-bg)' : 'var(--ant-color-warning-bg)', color: rma.warranty === 'Warranty' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : 'var(--ant-color-text-heading)' }}>{rma.warranty}</Tag>],
           ]} />
           {product?.recall?.active ? <div className="banner-recall" style={{ marginTop: 10 }}><WarningOutlined /> Active recall: {product.recall.reason}</div> : null}
         </Group>
@@ -259,7 +259,7 @@ export default function AgentRmaView() {
                   const got = accReceived.includes(a);
                   const listed = (rma.accessories || []).includes(a);
                   const bad = !got || !listed;
-                  return <Tag key={a} style={{ border: 'none', marginBottom: 4, background: bad ? '#FECACA' : '#A7F3D0', color: bad ? '#B91C1C' : '#065F46' }}>{got ? '' : 'Missing: '}{!listed ? 'Extra: ' : ''}{a}</Tag>;
+                  return <Tag key={a} style={{ border: 'none', marginBottom: 4, background: bad ? 'var(--ant-color-error-bg)' : 'var(--ant-color-success-bg)', color: bad ? 'var(--ant-color-error-text)' : 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' }}>{got ? '' : 'Missing: '}{!listed ? 'Extra: ' : ''}{a}</Tag>;
                 })}
               </span>
             ) : 'Not received yet'],
@@ -267,7 +267,7 @@ export default function AgentRmaView() {
             ['Other notes', rma.notes || '-'],
           ]} />
           {disc.length ? (
-            <Alert style={{ marginTop: 12 }} type="error" showIcon message="Goods-in found discrepancies"
+            <Alert style={{ marginTop: 12 }} type="error" showIcon title="Goods-in found discrepancies"
               description={<ul style={{ margin: 0, paddingLeft: 18 }}>{disc.map((x) => <li key={x}>{x}</li>)}</ul>} />
           ) : null}
           <div style={{ marginTop: 12 }}>
@@ -286,7 +286,7 @@ export default function AgentRmaView() {
           <Kv rows={[
             ['Assigned engineer', userById(rma.techId)?.name || '-'],
             ['Warehouse location', rma.location || '-'],
-            ['Repair time', <span key="t"><ClockCircleOutlined /> {fmtDuration(repairSecondsNow(rma, now))}{rma.repairStartedAt ? <Tag style={{ marginLeft: 6, border: 'none', background: '#695EFE', color: '#fff' }}>clock running</Tag> : null}</span>],
+            ['Repair time', <span key="t"><ClockCircleOutlined /> {fmtDuration(repairSecondsNow(rma, now))}{rma.repairStartedAt ? <Tag style={{ marginLeft: 6, border: 'none', background: 'var(--ant-color-primary)', color: 'var(--ds-on-primary, #fff)' }}>clock running</Tag> : null}</span>],
             ['Labour logged', svc.labourMins ? `${svc.labourMins} min` : '-'],
             ['Fault categories', (svc.faultCategories || []).join(', ') || '-'],
             ['Parts used', (svc.partsUsed || []).length ? (svc.partsUsed || []).map((p) => `${p.qty} x ${p.desc} (${p.sku})`).join('; ') : '-'],
@@ -344,19 +344,19 @@ export default function AgentRmaView() {
       />
 
       {rma.status === S.PENDING ? (
-        <Alert type="warning" showIcon style={{ marginBottom: 14 }} message="This request is waiting for approval"
+        <Alert type="warning" showIcon style={{ marginBottom: 14 }} title="This request is waiting for approval"
           description={(rma.autoDecision?.reasons || []).join('; ') || 'Manual review'}
           action={!readOnly ? <Button type="primary" icon={<AuditOutlined />} onClick={() => nav(`/queue?id=${rma.id}`)}>Review in queue</Button> : null} />
       ) : null}
-      {rma.status === S.DECLINED ? <Alert type="error" showIcon style={{ marginBottom: 14 }} message={`Declined: ${rma.declineReason}`} /> : null}
+      {rma.status === S.DECLINED ? <Alert type="error" showIcon style={{ marginBottom: 14 }} title={`Declined: ${rma.declineReason}`} /> : null}
       {rma.erpHandoff && !rma.erpHandoff.processed ? (
         <Alert type="warning" showIcon style={{ marginBottom: 14 }}
-          message={`${rma.erpHandoff.type} hand-off - repair not possible`}
+          title={`${rma.erpHandoff.type} hand-off - repair not possible`}
           description={`Process the ${rma.erpHandoff.type.toLowerCase()} in the ERP. This is a manual step in the MVP; SAP Business One automation (Automated Financial Processing) is Phase 2.`}
           action={!readOnly ? <Button type="primary" onClick={() => { processHandoff(rma.id); message.success('Marked as processed in the ERP'); }}>Mark processed in ERP</Button> : null} />
       ) : null}
       {rma.erpHandoff?.processed ? (
-        <Alert type="success" showIcon style={{ marginBottom: 14 }} message={`${rma.erpHandoff.type} processed in the ERP by ${rma.erpHandoff.processedBy || 'admin'} (ref ${rma.sapRef})`} />
+        <Alert type="success" showIcon style={{ marginBottom: 14 }} title={`${rma.erpHandoff.type} processed in the ERP by ${rma.erpHandoff.processedBy || 'admin'} (ref ${rma.sapRef})`} />
       ) : null}
 
       <Card style={{ marginBottom: 16 }}>

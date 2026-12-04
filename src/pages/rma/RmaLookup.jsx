@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Card, Input, Select, Segmented, DatePicker, Row, Col, Button, Space, Alert } from 'antd';
 import { SearchOutlined, PlusCircleOutlined, CloudUploadOutlined, HistoryOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -103,7 +103,7 @@ export default function RmaLookup() {
           style={{ marginBottom: 16 }}
           type={history.length > 1 ? 'warning' : 'info'}
           showIcon icon={<HistoryOutlined />}
-          message={<span>Serial <SerialText serial={q.trim()} hover={!isB2B} />: {history.length} RMA(s) for this unit{history.length > 1 ? ' - recurring fault?' : ''}</span>}
+          title={<span>Serial <SerialText serial={q.trim()} hover={!isB2B} />: {history.length} RMA(s) for this unit{history.length > 1 ? ' - recurring fault?' : ''}</span>}
           description={<Space wrap>{history.map((r) => <Button key={r.id} size="small" onClick={() => nav(`/rmas/${r.id}`)}>{r.rmaNo || r.reqNo} · {r.workOrder} · {STATUS[r.status].label}</Button>)}</Space>}
         />
       ) : null}

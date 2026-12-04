@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Card, Table, Button, Modal, Form, Input, Select, Row, Col, Segmented, Tag, App as AntdApp, Alert } from 'antd';
 import { UserAddOutlined, PlusCircleOutlined, InfoCircleOutlined, StarOutlined, UserOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -52,7 +52,7 @@ export default function Proforma() {
                   title: 'Contact', key: 'n',
                   render: (_, p) => (
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                      <span className="avatar-initials" style={p.kind === 'Artist' ? { background: '#FFF0AA', color: G.ink } : undefined}>{initials(p.name)}</span>
+                      <span className="avatar-initials" style={p.kind === 'Artist' ? { background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink } : undefined}>{initials(p.name)}</span>
                       <div>
                         <div style={{ fontWeight: 700 }}>{p.name}</div>
                         <div className="muted small">{p.id} · {p.email}</div>
@@ -62,7 +62,7 @@ export default function Proforma() {
                 },
                 {
                   title: 'Type', key: 'k',
-                  render: (_, p) => <Tag style={{ border: 'none', background: p.kind === 'Artist' ? '#FFF0AA' : '#F0F0FA', color: G.ink }}>{p.kind === 'Artist' ? <StarOutlined /> : <UserOutlined />} {p.kind}</Tag>,
+                  render: (_, p) => <Tag style={{ border: 'none', background: p.kind === 'Artist' ? 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))' : 'var(--ant-color-fill-tertiary)', color: G.ink }}>{p.kind === 'Artist' ? <StarOutlined /> : <UserOutlined />} {p.kind}</Tag>,
                 },
                 { title: 'Country', dataIndex: 'country', key: 'c' },
                 { title: 'RMAs', dataIndex: 'rmaCount', key: 'r', render: (v) => <b>{v}</b> },
@@ -93,7 +93,7 @@ export default function Proforma() {
       </Row>
 
       <Modal open={open} onCancel={() => setOpen(false)} onOk={save} okText="Create contact" title="New PROFORMA contact" width={640}>
-        <Alert type="info" showIcon style={{ marginBottom: 14 }} message="Use this when an end user or artist cannot return the unit through the store they bought it from." />
+        <Alert type="info" showIcon style={{ marginBottom: 14 }} title="Use this when an end user or artist cannot return the unit through the store they bought it from." />
         <Form form={form} layout="vertical" initialValues={{ kind: 'End user', country: 'US' }}>
           <Form.Item name="kind" label="Contact type">
             <Segmented options={['End user', 'Artist']} />

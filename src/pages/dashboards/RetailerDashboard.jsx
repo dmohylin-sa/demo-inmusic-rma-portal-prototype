@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Button, Space, Empty } from 'antd';
 import {
   UnorderedListOutlined, ClockCircleOutlined, CarOutlined, CheckCircleOutlined, PlusCircleOutlined,
@@ -82,7 +82,7 @@ export default function RetailerDashboard() {
         <Col xs={24} lg={9}>
           <Card title={<span><BellOutlined /> Latest updates</span>} style={{ height: '100%' }}>
             {notes.length ? notes.map((n) => (
-              <div key={n.id} style={{ padding: '8px 0', borderBottom: '1px solid #F0F0FA', cursor: n.rmaId ? 'pointer' : 'default' }} onClick={() => n.rmaId && nav(`/rmas/${n.rmaId}`)}>
+              <div key={n.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--ant-color-fill-tertiary)', cursor: n.rmaId ? 'pointer' : 'default' }} onClick={() => n.rmaId && nav(`/rmas/${n.rmaId}`)}>
                 <div style={{ fontWeight: 700, fontSize: 13 }}>{n.title}</div>
                 <div className="small" style={{ color: G.ink2 }}>{n.text}</div>
                 <div className="muted small">{fmtAgo(n.at)}</div>

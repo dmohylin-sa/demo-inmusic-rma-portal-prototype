@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Card, Tabs, Button, Space, Tag, Empty, Modal, Input, App as AntdApp, Row, Col, Alert } from 'antd';
 import { AlertOutlined, SwapOutlined, MessageOutlined, SendOutlined, CheckOutlined, ApiOutlined, CheckCircleFilled } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -62,7 +62,7 @@ export default function Alerts() {
         <Col xs={24} lg={15}>
           <RmaHead rma={rma} />
           <ul style={{ margin: '10px 0 0', paddingLeft: 18 }}>
-            {rma.received.discrepancies.map((d) => <li key={d} style={{ color: '#B91C1C', fontWeight: 600 }}>{d}</li>)}
+            {rma.received.discrepancies.map((d) => <li key={d} style={{ color: 'var(--ant-color-error-text)', fontWeight: 600 }}>{d}</li>)}
           </ul>
           <div className="muted small" style={{ marginTop: 6 }}>Found by {rma.received.by || rma.receivedBy} · {fmtAgo(rma.received.at || rma.dateReceived)}{done ? ` · reviewed by ${rma.received.reviewedBy}` : ''}</div>
         </Col>
@@ -72,7 +72,7 @@ export default function Alerts() {
               <Button icon={<SendOutlined />} onClick={() => openNote(rma)}>Post public note to customer</Button>
               <Button type="primary" icon={<CheckOutlined />} onClick={() => markReviewed(rma)}>Mark reviewed</Button>
             </Space>
-          ) : <Tag style={{ border: 'none', background: '#A7F3D0', color: '#065F46' }}><CheckCircleFilled /> Reviewed</Tag>}
+          ) : <Tag style={{ border: 'none', background: 'var(--ant-color-success-bg)', color: 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' }}><CheckCircleFilled /> Reviewed</Tag>}
         </Col>
       </Row>
     </Card>
@@ -84,7 +84,7 @@ export default function Alerts() {
         <Col xs={24} lg={15}>
           <RmaHead rma={rma} />
           <div style={{ marginTop: 8 }}>
-            <Tag style={{ border: 'none', background: rma.erpHandoff.type === 'Credit' ? '#FECACA' : '#FED7AA', color: rma.erpHandoff.type === 'Credit' ? '#B91C1C' : '#27273D', fontSize: 13 }}>{rma.erpHandoff.type}</Tag>
+            <Tag style={{ border: 'none', background: rma.erpHandoff.type === 'Credit' ? 'var(--ant-color-error-bg)' : 'var(--ant-color-warning-bg)', color: rma.erpHandoff.type === 'Credit' ? 'var(--ant-color-error-text)' : 'var(--ant-color-text-heading)', fontSize: 13 }}>{rma.erpHandoff.type}</Tag>
             <span className="small" style={{ color: G.ink2 }}>{rma.erpHandoff.reason || rma.service?.externalNotes || 'Repair not possible - technician switched the work order.'}</span>
           </div>
           <div className="muted small" style={{ marginTop: 6 }}>
@@ -92,7 +92,7 @@ export default function Alerts() {
           </div>
         </Col>
         <Col xs={24} lg={9} style={{ textAlign: 'right' }}>
-          {!done ? <Button type="primary" onClick={() => process(rma)}>Mark processed in ERP</Button> : <Tag style={{ border: 'none', background: '#A7F3D0', color: '#065F46' }}><CheckCircleFilled /> Processed</Tag>}
+          {!done ? <Button type="primary" onClick={() => process(rma)}>Mark processed in ERP</Button> : <Tag style={{ border: 'none', background: 'var(--ant-color-success-bg)', color: 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' }}><CheckCircleFilled /> Processed</Tag>}
         </Col>
       </Row>
     </Card>
@@ -109,10 +109,10 @@ export default function Alerts() {
         items={[
           {
             key: 'disc',
-            label: <span><AlertOutlined /> Goods-in discrepancies {openDisc.length ? <Tag style={{ marginLeft: 4, border: 'none', background: '#FECACA', color: '#B91C1C' }}>{openDisc.length}</Tag> : null}</span>,
+            label: <span><AlertOutlined /> Goods-in discrepancies {openDisc.length ? <Tag style={{ marginLeft: 4, border: 'none', background: 'var(--ant-color-error-bg)', color: 'var(--ant-color-error-text)' }}>{openDisc.length}</Tag> : null}</span>,
             children: (
               <div>
-                <Alert type="info" showIcon style={{ marginBottom: 12 }} message="Raised automatically when the condition or accessories recorded at goods-in differ from what the customer stated. An internal note is posted to the Freshdesk ticket." />
+                <Alert type="info" showIcon style={{ marginBottom: 12 }} title="Raised automatically when the condition or accessories recorded at goods-in differ from what the customer stated. An internal note is posted to the Freshdesk ticket." />
                 {openDisc.length ? openDisc.map((r) => discCard(r, false)) : <Card><Empty description="No open discrepancies" /></Card>}
                 {reviewedDisc.length ? <><h3 style={{ fontSize: 14, color: G.ink3, margin: '18px 0 8px' }}>Reviewed</h3>{reviewedDisc.map((r) => discCard(r, true))}</> : null}
               </div>
@@ -120,11 +120,11 @@ export default function Alerts() {
           },
           {
             key: 'hand',
-            label: <span><SwapOutlined /> Replace / credit hand-offs {openHand.length ? <Tag style={{ marginLeft: 4, border: 'none', background: '#FED7AA', color: '#27273D' }}>{openHand.length}</Tag> : null}</span>,
+            label: <span><SwapOutlined /> Replace / credit hand-offs {openHand.length ? <Tag style={{ marginLeft: 4, border: 'none', background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)' }}>{openHand.length}</Tag> : null}</span>,
             children: (
               <div>
                 <Alert type="warning" showIcon style={{ marginBottom: 12 }}
-                  message={<span>Manual ERP step in the MVP. <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /> SAP Business One creates the replacement or credit automatically (Automated Financial Processing).</span>} />
+                  title={<span>Manual ERP step in the MVP. <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /> SAP Business One creates the replacement or credit automatically (Automated Financial Processing).</span>} />
                 {openHand.length ? openHand.map((r) => handCard(r, false)) : <Card><Empty description="No open hand-offs" /></Card>}
                 {doneHand.length ? <><h3 style={{ fontSize: 14, color: G.ink3, margin: '18px 0 8px' }}>Processed</h3>{doneHand.map((r) => handCard(r, true))}</> : null}
               </div>
@@ -132,12 +132,12 @@ export default function Alerts() {
           },
           {
             key: 'msg',
-            label: <span><MessageOutlined /> Customer messages {messages.length ? <Tag style={{ marginLeft: 4, border: 'none', background: '#D6D6FF', color: G.accentPressed }}>{messages.length}</Tag> : null}</span>,
+            label: <span><MessageOutlined /> Customer messages {messages.length ? <Tag style={{ marginLeft: 4, border: 'none', background: 'var(--ant-color-primary-bg)', color: G.accentPressed }}>{messages.length}</Tag> : null}</span>,
             children: messages.length ? (
               <Card>
                 {messages.map((n, i) => (
                   <div key={n.id} onClick={() => { markRead(n.id); if (n.rmaId) nav(`/rmas/${n.rmaId}`); }}
-                    style={{ display: 'flex', gap: 10, padding: '10px 0', borderTop: i ? '1px solid #F0F0FA' : 'none', cursor: 'pointer' }}>
+                    style={{ display: 'flex', gap: 10, padding: '10px 0', borderTop: i ? '1px solid var(--ant-color-fill-tertiary)' : 'none', cursor: 'pointer' }}>
                     <span style={{ color: G.accent, fontSize: 16 }}><MessageOutlined /></span>
                     <div>
                       <div style={{ fontWeight: 700 }}>{n.text}</div>

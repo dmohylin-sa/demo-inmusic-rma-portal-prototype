@@ -19,18 +19,18 @@ const MATRIX = [
 ];
 
 const CELL = {
-  Full: { bg: '#695EFE', fg: '#FFFFFF', tip: 'Full access' },
-  Limited: { bg: '#D6D6FF', fg: '#4C3EFE', tip: 'Limited - own account, own centre or a subset of fields' },
-  'Own area': { bg: '#DFDEF4', fg: '#27273D', tip: 'Own department area only (Phase 2)' },
-  '-': { bg: 'transparent', fg: '#AEAECA', tip: 'No access' },
-  '?': { bg: '#FED7AA', fg: '#27273D', tip: 'Not specified in the scope document or the WBS - to confirm' },
+  Full: { bg: 'var(--ant-color-primary)', fg: 'var(--ds-on-primary, #fff)', tip: 'Full access' },
+  Limited: { bg: 'var(--ant-color-primary-bg)', fg: 'var(--ant-color-link)', tip: 'Limited - own account, own centre or a subset of fields' },
+  'Own area': { bg: 'var(--ant-color-fill-secondary)', fg: 'var(--ant-color-text-heading)', tip: 'Own department area only (Phase 2)' },
+  '-': { bg: 'transparent', fg: 'var(--ant-color-text-quaternary)', tip: 'No access' },
+  '?': { bg: 'var(--ant-color-warning-bg)', fg: 'var(--ant-color-text-heading)', tip: 'Not specified in the scope document or the WBS - to confirm' },
 };
 
 function Cell({ v }) {
   const c = CELL[v];
   return (
     <Tooltip title={c.tip}>
-      <span style={{ display: 'inline-block', minWidth: 62, textAlign: 'center', padding: '3px 8px', borderRadius: 999, fontWeight: 700, fontSize: 12, background: c.bg, color: c.fg, border: v === '-' ? '1px dashed #DFDEF4' : 'none' }}>{v}</span>
+      <span style={{ display: 'inline-block', minWidth: 62, textAlign: 'center', padding: '3px 8px', borderRadius: 999, fontWeight: 700, fontSize: 12, background: c.bg, color: c.fg, border: v === '-' ? '1px dashed var(--ant-color-border-secondary)' : 'none' }}>{v}</span>
     </Tooltip>
   );
 }
@@ -53,10 +53,10 @@ export default function Roles() {
         title="Roles & permissions"
         desc="What each role can see and change, module by module. Read from the scoping document's role list and the WBS acceptance criteria."
         wbs={['superAdmin', 'deptAdmin', 'cxAccess', 'goodsInAccess', 'techAccess', 'partnerAccess']}
-        extra={readOnly ? <Tag style={{ border: 'none', background: '#F0F0FA' }}>Read-only for your role</Tag> : null}
+        extra={readOnly ? <Tag style={{ border: 'none', background: 'var(--ant-color-fill-tertiary)' }}>Read-only for your role</Tag> : null}
       />
       <Alert type="info" showIcon style={{ marginBottom: 14 }}
-        message="The client calls these roles 'initial thoughts' and welcomes best-practice recommendations. Orange '?' cells are open points to confirm in discovery." />
+        title="The client calls these roles 'initial thoughts' and welcomes best-practice recommendations. The highlighted '?' cells are open points to confirm in discovery." />
 
       <Card styles={{ body: { padding: 0 } }}>
         <Table
@@ -69,7 +69,7 @@ export default function Roles() {
               title: 'Role', key: 'role', fixed: 'left', width: 220,
               render: (_, r) => (
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <span className="icon-chip" style={{ width: 32, height: 32, fontSize: 15, borderRadius: 9, background: '#F0F0FA', color: G.accentPressed }}>{r.icon}</span>
+                  <span className="icon-chip" style={{ width: 32, height: 32, fontSize: 15, borderRadius: 9, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
                   <div>
                     <div style={{ fontWeight: 800 }}>{r.role}</div>
                     {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}
@@ -92,7 +92,7 @@ export default function Roles() {
               <Col xs={24} md={12} key={r.key}>
                 <Card size="small" style={{ height: '100%' }}>
                   <Space align="start">
-                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: '#F0F0FA', color: G.accentPressed }}>{r.icon}</span>
+                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
                     <div>
                       <div style={{ fontWeight: 800 }}>{r.role} {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}</div>
                       <div className="small" style={{ color: G.ink2 }}>{r.desc}</div>

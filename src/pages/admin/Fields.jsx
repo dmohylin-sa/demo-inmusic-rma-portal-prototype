@@ -46,8 +46,8 @@ export default function Fields() {
           pagination={false}
           scroll={{ x: 820 }}
           columns={[
-            { title: 'Field', key: 'l', render: (_, f) => <div><b>{f.label}</b>{f.custom ? <Tag style={{ marginLeft: 8, border: 'none', background: '#FFF0AA', color: G.ink }}>Custom</Tag> : null}<div className="muted small mono">{f.key}</div></div> },
-            { title: 'Group', dataIndex: 'group', key: 'g', render: (v) => <Tag style={{ border: 'none', background: '#F0F0FA' }}>{v}</Tag> },
+            { title: 'Field', key: 'l', render: (_, f) => <div><b>{f.label}</b>{f.custom ? <Tag style={{ marginLeft: 8, border: 'none', background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink }}>Custom</Tag> : null}<div className="muted small mono">{f.key}</div></div> },
+            { title: 'Group', dataIndex: 'group', key: 'g', render: (v) => <Tag style={{ border: 'none', background: 'var(--ant-color-fill-tertiary)' }}>{v}</Tag> },
             { title: 'Type', dataIndex: 'type', key: 't' },
             { title: 'Required', dataIndex: 'required', key: 'r', render: (v) => (v ? <b style={{ color: G.accentPressed }}>Yes</b> : <span className="muted">No</span>) },
             { title: 'Written by', dataIndex: 'writers', key: 'w', render: (v) => <span className="small">{v}</span> },

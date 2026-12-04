@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Table, Button, Empty, Space } from 'antd';
 import { InboxOutlined, CheckCircleOutlined, UserSwitchOutlined, AlertOutlined, ScanOutlined, LockOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';

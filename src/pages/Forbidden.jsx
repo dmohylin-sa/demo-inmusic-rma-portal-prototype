@@ -1,6 +1,6 @@
 import { Result, Button, Card } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useStore } from '../store/StoreContext.jsx';
 import { ROLES, DENY_REASON } from '../data/constants.js';
 import { WbsChips } from '../components/common.jsx';
@@ -21,9 +21,9 @@ export default function Forbidden({ path }) {
   return (
     <Card>
       <Result
-        icon={<LockOutlined style={{ color: '#695EFE' }} />}
+        icon={<LockOutlined style={{ color: 'var(--ant-color-primary)' }} />}
         title={`${name} is not available to the ${ROLES[me.role].label} role`}
-        subTitle={<span style={{ maxWidth: 640, display: 'inline-block', color: '#3A3A5A' }}>{DENY_REASON[me.role]}</span>}
+        subTitle={<span style={{ maxWidth: 640, display: 'inline-block', color: 'var(--ant-color-text-secondary)' }}>{DENY_REASON[me.role]}</span>}
         extra={[
           <Button type="primary" key="d" onClick={() => nav('/dashboard')}>Back to my dashboard</Button>,
           <Button key="b" onClick={() => nav(-1)}>Go back</Button>,

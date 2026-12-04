@@ -55,7 +55,7 @@ export default function Centres() {
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>Add service centre</Button>}
       />
       <Alert type="warning" showIcon style={{ marginBottom: 14 }}
-        message={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The goods-in flow needs a pre-configured location list, but no WBS story says who maintains it. Shown here under the Super Admin.</span>} />
+        title={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The goods-in flow needs a pre-configured location list, but no WBS story says who maintains it. Shown here under the Super Admin.</span>} />
 
       <Card size="small" style={{ marginBottom: 16 }} title={<span><BranchesOutlined /> Routing - ship-to centre is set automatically from the return country</span>}>
         <Space wrap>
@@ -80,16 +80,16 @@ export default function Centres() {
                     <div style={{ fontWeight: 800, fontSize: 15.5 }}>{c.name}</div>
                     <div className="muted small">{c.id}</div>
                   </div>
-                  <Tag style={{ border: 'none', height: 'fit-content', background: c.type === 'Internal' ? '#D6D6FF' : '#FFF0AA', color: c.type === 'Internal' ? G.accentPressed : G.ink }}>
+                  <Tag style={{ border: 'none', height: 'fit-content', background: c.type === 'Internal' ? 'var(--ant-color-primary-bg)' : 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: c.type === 'Internal' ? G.accentPressed : G.ink }}>
                     {c.type === 'Internal' ? <ShopOutlined /> : <ToolOutlined />} {c.type === 'Internal' ? 'Internal' : '3P partner'}
                   </Tag>
                 </div>
                 <div className="small" style={{ marginTop: 10, color: G.ink2 }}><EnvironmentOutlined /> {c.address}</div>
                 <div className="small" style={{ marginTop: 4, color: G.ink2 }}><CarOutlined /> Courier: {c.courier} · {openCount} open unit(s)</div>
                 <div className="small" style={{ marginTop: 10, fontWeight: 700, color: G.ink3 }}>Regions supported</div>
-                <Space wrap size={4}>{c.regions.map((r) => <Tag key={r} style={{ border: 'none', background: '#F0F0FA' }}>{r}</Tag>)}</Space>
+                <Space wrap size={4}>{c.regions.map((r) => <Tag key={r} style={{ border: 'none', background: 'var(--ant-color-fill-tertiary)' }}>{r}</Tag>)}</Space>
                 <div className="small" style={{ marginTop: 10, fontWeight: 700, color: G.ink3 }}>Locations ({c.locations.length})</div>
-                <Space wrap size={4}>{c.locations.map((l) => <Tag key={l} className="mono" style={{ border: '1px solid #DFDEF4', background: '#fff' }}>{l}</Tag>)}</Space>
+                <Space wrap size={4}>{c.locations.map((l) => <Tag key={l} className="mono" style={{ border: '1px solid var(--ant-color-border-secondary)', background: 'var(--ant-color-bg-container)' }}>{l}</Tag>)}</Space>
                 <AddLocation centre={c} />
                 <div className="small" style={{ marginTop: 12, fontWeight: 700, color: G.ink3 }}>Service technicians</div>
                 {techs.length ? (

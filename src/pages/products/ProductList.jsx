@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Card, Row, Col, Input, Select, Button, Tag, Space, Segmented, Table, Modal, Form, InputNumber, Alert, Empty, App as AntdApp } from 'antd';
 import { SearchOutlined, PlusOutlined, CloudUploadOutlined, AppstoreOutlined, UnorderedListOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -15,7 +15,7 @@ export function ProductTags({ product, staff, isEmbargoed }) {
   return (
     <Space size={[4, 4]} wrap>
       {product.recall?.active ? <Tag style={{ background: G.negMuted, color: G.negPressed, border: 'none' }}>Recall</Tag> : null}
-      {staff && dnr.length ? <Tag style={{ background: G.warnMuted, color: '#27273D', border: 'none' }}>DNR: {dnr.join(', ')}</Tag> : null}
+      {staff && dnr.length ? <Tag style={{ background: G.warnMuted, color: 'var(--ant-color-text-heading)', border: 'none' }}>DNR: {dnr.join(', ')}</Tag> : null}
       {product.eol ? <Tag style={{ background: G.bgMuted, color: G.ink2, border: 'none' }}>EOL</Tag> : null}
       {staff && isEmbargoed(product) ? <Tag style={{ background: G.yellowMuted, color: G.ink, border: 'none' }}><EyeInvisibleOutlined /> Embargoed until {fmtDate(product.embargoDate)}</Tag> : null}
     </Space>
@@ -89,7 +89,7 @@ export default function ProductList() {
 
       {partner ? (
         <Alert style={{ marginBottom: 16 }} type="info" showIcon icon={<EyeInvisibleOutlined />}
-          message="Embargoed products are hidden until their embargo date"
+          title="Embargoed products are hidden until their embargo date"
           description={me.role === 'retailer'
             ? `Showing products for the brands inMusic supplies to ${acc?.name}. Unreleased products and their documents appear automatically on the launch date.`
             : 'Unreleased products and their documents appear automatically on the embargo date, so nothing leaks before launch.'} />

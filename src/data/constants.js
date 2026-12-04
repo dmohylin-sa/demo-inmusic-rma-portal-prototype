@@ -25,16 +25,16 @@ export const S = {
 };
 
 export const STATUS = {
-  PENDING: { label: 'Pending Approval', bg: '#FED7AA', fg: '#27273D' },
-  APPROVED: { label: 'RMA Approved - Awaiting Delivery', b2b: 'Approved - Awaiting Delivery', bg: '#D6D6FF', fg: '#4C3EFE' },
-  DECLINED: { label: 'Declined', bg: '#FECACA', fg: '#B91C1C' },
-  RECEIVED: { label: 'Received', bg: '#DFDEF4', fg: '#27273D' },
-  WITH_TECH: { label: 'With Technician', bg: '#695EFE', fg: '#FFFFFF' },
-  ISO_SPARES: { label: 'In Isolation - Awaiting Spares', b2b: 'In Isolation - Awaiting Parts', bg: '#FFF0AA', fg: '#27273D' },
-  ISO_INFO: { label: 'In Isolation - Awaiting More Information', bg: '#FFF0AA', fg: '#27273D' },
-  ESTIMATE: { label: 'Estimate Sent', bg: '#FFDD2C', fg: '#27273D' },
-  AWAIT_CUST: { label: 'Awaiting Customer', bg: '#FED7AA', fg: '#27273D' },
-  COMPLETE: { label: 'Complete', bg: '#A7F3D0', fg: '#065F46' },
+  PENDING: { label: 'Pending Approval', bg: 'var(--ant-color-warning-bg)', fg: 'var(--ant-color-text-heading)' },
+  APPROVED: { label: 'RMA Approved - Awaiting Delivery', b2b: 'Approved - Awaiting Delivery', bg: 'var(--ant-color-primary-bg)', fg: 'var(--ant-color-link)' },
+  DECLINED: { label: 'Declined', bg: 'var(--ant-color-error-bg)', fg: 'var(--ant-color-error-text)' },
+  RECEIVED: { label: 'Received', bg: 'var(--ant-color-fill-secondary)', fg: 'var(--ant-color-text-heading)' },
+  WITH_TECH: { label: 'With Technician', bg: 'var(--ant-color-primary)', fg: 'var(--ds-on-primary, #fff)' },
+  ISO_SPARES: { label: 'In Isolation - Awaiting Spares', b2b: 'In Isolation - Awaiting Parts', bg: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', fg: 'var(--ant-color-text-heading)' },
+  ISO_INFO: { label: 'In Isolation - Awaiting More Information', bg: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', fg: 'var(--ant-color-text-heading)' },
+  ESTIMATE: { label: 'Estimate Sent', bg: 'var(--ds-cat-3)', fg: 'var(--ant-color-text-heading)' },
+  AWAIT_CUST: { label: 'Awaiting Customer', bg: 'var(--ant-color-warning-bg)', fg: 'var(--ant-color-text-heading)' },
+  COMPLETE: { label: 'Complete', bg: 'var(--ant-color-success-bg)', fg: 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' },
 };
 
 export const OPEN_STATUSES = [S.PENDING, S.APPROVED, S.RECEIVED, S.WITH_TECH, S.ISO_SPARES, S.ISO_INFO, S.ESTIMATE, S.AWAIT_CUST];

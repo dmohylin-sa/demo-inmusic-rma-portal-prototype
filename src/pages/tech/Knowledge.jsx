@@ -58,7 +58,7 @@ export default function Knowledge() {
       title: 'Document', key: 'name',
       render: (_, d) => (
         <Space size={10}>
-          <span className="icon-chip" style={{ width: 34, height: 34, fontSize: 16, borderRadius: 10, background: '#F0F0FA', color: G.accentPressed }}>{ICON(d.type)}</span>
+          <span className="icon-chip" style={{ width: 34, height: 34, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{ICON(d.type)}</span>
           <div style={{ lineHeight: 1.3 }}>
             <div style={{ fontWeight: 700 }}>{d.name}</div>
             <div className="muted small">
@@ -95,7 +95,7 @@ export default function Knowledge() {
               <>
                 {embargoedCount ? (
                   <Alert type="info" showIcon style={{ marginBottom: 14 }}
-                    message={`${embargoedCount} technical document(s) belong to products under embargo. Technicians can see them before launch; partners cannot, and marketing assets stay hidden from technicians.`} />
+                    title={`${embargoedCount} technical document(s) belong to products under embargo. Technicians can see them before launch; partners cannot, and marketing assets stay hidden from technicians.`} />
                 ) : null}
                 <Row gutter={[10, 10]} style={{ marginBottom: 14 }}>
                   <Col xs={24} md={9}><Input allowClear prefix={<SearchOutlined />} placeholder="Search manuals, ECNs, videos..." value={q} onChange={(e) => setQ(e.target.value)} /></Col>
@@ -114,18 +114,18 @@ export default function Knowledge() {
             children: (
               <>
                 <Alert type="warning" showIcon style={{ marginBottom: 14 }}
-                  message="Preview - Phase 2 in the WBS (Engineering Knowledge Base (Wiki))"
+                  title="Preview - Phase 2 in the WBS (Engineering Knowledge Base (Wiki))"
                   description="A searchable Wiki of global repair standards with video content and guided procedures. Shown here so the team can see where it would sit." />
                 {WIKI.map((w) => (
                   <div className="file-row" key={w.id}>
-                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 17, background: '#F0F0FA', color: G.accentPressed, borderRadius: 10 }}>
+                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 17, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed, borderRadius: 10 }}>
                       {w.kind === 'video' ? <PlayCircleOutlined /> : <FileTextOutlined />}
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700 }}>{w.title}</div>
                       <div className="muted small">Updated {fmtDate(w.updated)}</div>
                     </div>
-                    <Space wrap size={4}>{w.tags.map((t) => <Tag key={t} style={{ background: '#DFDEF4', color: G.ink2, border: 'none' }}>{t}</Tag>)}</Space>
+                    <Space wrap size={4}>{w.tags.map((t) => <Tag key={t} style={{ background: 'var(--ant-color-fill-secondary)', color: G.ink2, border: 'none' }}>{t}</Tag>)}</Space>
                   </div>
                 ))}
               </>

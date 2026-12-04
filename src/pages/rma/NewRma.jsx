@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import {
   Row, Col, Card, Input, Select, Button, Checkbox, Radio, Segmented, DatePicker, Upload, Tabs, Modal, Space, Alert, Switch, Tag, Tooltip, App as AntdApp,
 } from 'antd';
@@ -199,7 +199,7 @@ export default function NewRma() {
   };
 
   const outcome = evaluation.decision === 'denied' ? 'denied' : evaluation.approved ? 'approved' : 'pending';
-  const checkIcon = (pass) => (pass === true ? <CheckCircleFilled style={{ color: G.pos }} /> : pass === 'flag' ? <WarningFilled style={{ color: G.warn }} /> : <CloseCircleFilled style={{ color: G.neg }} />);
+  const checkIcon = (pass) => (pass === true ? <CheckCircleFilled style={{ color: G.posText }} /> : pass === 'flag' ? <WarningFilled style={{ color: G.warnPressed }} /> : <CloseCircleFilled style={{ color: G.neg }} />);
 
   return (
     <div>
@@ -258,7 +258,7 @@ export default function NewRma() {
                   <div className="muted small" style={{ marginTop: 4 }}>Left empty, a new ticket is created and populated.</div>
                 </Col>
               </Row>
-              {pf ? <Alert style={{ marginTop: 12 }} type="info" showIcon message="PROFORMA contact: repair or like-for-like replacement only - credit is not offered to end users." /> : null}
+              {pf ? <Alert style={{ marginTop: 12 }} type="info" showIcon title="PROFORMA contact: repair or like-for-like replacement only - credit is not offered to end users." /> : null}
             </Card>
           )}
 
@@ -375,7 +375,7 @@ export default function NewRma() {
                     <Button icon={<UploadOutlined />} danger={!!errors.popFile}>Upload POP</Button>
                   </Upload>
                   <Button type="link" style={{ padding: 0 }} onClick={() => set({ popFile: `Invoice-${d.customerRef || 'HMS-0000'}.pdf` })}>Use sample POP</Button>
-                  {d.popFile ? <Tag closable onClose={() => set({ popFile: null })} style={{ background: '#D6D6FF', color: G.accentPressed, border: 'none' }}><FilePdfOutlined /> {d.popFile}</Tag> : null}
+                  {d.popFile ? <Tag closable onClose={() => set({ popFile: null })} style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, border: 'none' }}><FilePdfOutlined /> {d.popFile}</Tag> : null}
                 </Space>
                 {err('popFile')}
               </Col>
@@ -455,8 +455,8 @@ export default function NewRma() {
           <div style={{ position: 'sticky', top: 84 }}>
             <Card title={<span><ThunderboltOutlined /> Live rules check</span>} extra={<PhaseTag phase="Auto" />}>
               <div className="panel" style={{
-                background: outcome === 'approved' ? '#A7F3D0' : outcome === 'denied' ? '#FECACA' : '#FED7AA',
-                color: outcome === 'approved' ? '#065F46' : outcome === 'denied' ? G.negPressed : '#27273D', marginBottom: 12,
+                background: outcome === 'approved' ? 'var(--ant-color-success-bg)' : outcome === 'denied' ? 'var(--ant-color-error-bg)' : 'var(--ant-color-warning-bg)',
+                color: outcome === 'approved' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : outcome === 'denied' ? G.negPressed : 'var(--ant-color-text-heading)', marginBottom: 12,
               }}>
                 <div style={{ fontWeight: 900, fontSize: 15 }}>
                   {outcome === 'approved' ? <><CheckCircleFilled /> Will be auto-approved</> : outcome === 'denied' ? <><StopOutlined /> Request denied</> : <><ClockCircleOutlined /> Goes to Pending Approval</>}
@@ -474,7 +474,7 @@ export default function NewRma() {
                   </div>
                 </div>
               ))}
-              <div className="small" style={{ borderTop: '1px solid #F0F0FA', paddingTop: 10, marginTop: 4, color: G.ink2 }}>
+              <div className="small" style={{ borderTop: '1px solid var(--ant-color-fill-tertiary)', paddingTop: 10, marginTop: 4, color: G.ink2 }}>
                 <div><b>Warranty status:</b> {evaluation.warranty || '-'}</div>
                 <div><b>Ship-to:</b> {shipTo?.name}</div>
               </div>
@@ -512,13 +512,13 @@ export default function NewRma() {
         {results?.out.map(({ draft, rma, evaluation: ev }) => {
           const acc = rma?.accountId ? accountById(rma.accountId) : null;
           if (!rma) {
-            return <Alert key={draft.key} type="error" showIcon message="Request denied" description={ev.reasons.join('; ')} style={{ marginBottom: 10 }} />;
+            return <Alert key={draft.key} type="error" showIcon title="Request denied" description={ev.reasons.join('; ')} style={{ marginBottom: 10 }} />;
           }
           if (rma.rmaNo) {
             return (
               <div key={draft.key} className="panel" style={{ marginBottom: 10, background: G.bg2, border: `1px solid ${G.posMuted}` }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <CheckCircleFilled style={{ color: G.pos, fontSize: 22 }} />
+                  <CheckCircleFilled style={{ color: G.posText, fontSize: 22 }} />
                   <div style={{ flex: 1, minWidth: 200 }}>
                     <div style={{ fontWeight: 900, fontSize: 17, color: G.accentPressed }}>{rma.rmaNo}</div>
                     <div className="small">{rma.productName} · auto-approved · ship to {centreById(rma.serviceCentreId)?.name}</div>
@@ -539,7 +539,7 @@ export default function NewRma() {
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <ClockCircleOutlined style={{ color: G.warnPressed, fontSize: 22 }} />
                 <div>
-                  <div style={{ fontWeight: 900, fontSize: 17 }}>{rma.reqNo} <span className="small" style={{ fontWeight: 700, color: '#27273D' }}>Pending Approval</span></div>
+                  <div style={{ fontWeight: 900, fontSize: 17 }}>{rma.reqNo} <span className="small" style={{ fontWeight: 700, color: 'var(--ant-color-text-heading)' }}>Pending Approval</span></div>
                   <div className="small">{rma.productName} · Freshdesk ticket #{rma.ticketNo}</div>
                 </div>
               </div>

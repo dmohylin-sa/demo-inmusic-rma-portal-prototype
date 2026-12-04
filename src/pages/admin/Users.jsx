@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Card, Table, Button, Input, Select, Switch, Modal, Form, Row, Col, Tag, Alert, App as AntdApp, Space } from 'antd';
 import { UserAddOutlined, LoginOutlined, SearchOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -9,9 +9,9 @@ import { fmtAgo, initials } from '../../lib/format.js';
 import { G } from '../../theme.js';
 
 const ROLE_COLORS = {
-  admin: { bg: '#27273D', fg: '#FFFFFF' }, cx: { bg: '#D6D6FF', fg: '#4C3EFE' }, goodsin: { bg: '#DFDEF4', fg: '#27273D' },
-  tech: { bg: '#695EFE', fg: '#FFFFFF' }, retailer: { bg: '#FFF0AA', fg: '#27273D' }, distributor: { bg: '#FED7AA', fg: '#27273D' },
-  manager: { bg: '#F0F0FA', fg: '#3A3A5A' },
+  admin: { bg: 'var(--ant-color-text-heading)', fg: 'var(--ant-color-bg-container)' }, cx: { bg: 'var(--ant-color-primary-bg)', fg: 'var(--ant-color-link)' }, goodsin: { bg: 'var(--ant-color-fill-secondary)', fg: 'var(--ant-color-text-heading)' },
+  tech: { bg: 'var(--ant-color-primary)', fg: 'var(--ds-on-primary, #fff)' }, retailer: { bg: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', fg: 'var(--ant-color-text-heading)' }, distributor: { bg: 'var(--ant-color-warning-bg)', fg: 'var(--ant-color-text-heading)' },
+  manager: { bg: 'var(--ant-color-fill-tertiary)', fg: 'var(--ant-color-text-secondary)' },
 };
 
 export function RoleTag({ role, thirdParty }) {
@@ -109,7 +109,7 @@ export default function Users() {
         />
       </Card>
       <Alert style={{ marginTop: 14 }} type="info" showIcon
-        message="Try it: sign out and sign in as old.contact@es-service.example (password demo1234). The account is deactivated, so sign-in is refused and the failed attempt appears in the login audit log." />
+        title="Try it: sign out and sign in as old.contact@es-service.example (password demo1234). The account is deactivated, so sign-in is refused and the failed attempt appears in the login audit log." />
 
       <Modal open={open} onCancel={() => setOpen(false)} onOk={save} okText="Create user" title="Create user" width={640}>
         <Form form={form} layout="vertical" initialValues={{ role: 'cx' }}>

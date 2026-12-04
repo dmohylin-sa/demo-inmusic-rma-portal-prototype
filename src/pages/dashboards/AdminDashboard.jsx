@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Button, Space, Table, Tag } from 'antd';
 import {
   TeamOutlined, InboxOutlined, AuditOutlined, ToolOutlined, FieldTimeOutlined, ApiOutlined, CarOutlined,
@@ -96,11 +96,11 @@ export default function AdminDashboard() {
           <Col xs={24} sm={12} lg={8} xl={i.name === 'Freshdesk' ? 8 : 4} key={i.name}>
             <Card style={{ height: '100%' }} styles={{ body: { padding: 16 } }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                <span className="icon-chip" style={{ width: 38, height: 38, fontSize: 18, borderRadius: 11, background: i.state === 'Connected' ? '#A7F3D0' : '#F0F0FA', color: i.state === 'Connected' ? '#065F46' : G.accentPressed }}>{i.icon}</span>
+                <span className="icon-chip" style={{ width: 38, height: 38, fontSize: 18, borderRadius: 11, background: i.state === 'Connected' ? 'var(--ant-color-success-bg)' : 'var(--ant-color-fill-tertiary)', color: i.state === 'Connected' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : G.accentPressed }}>{i.icon}</span>
                 <PhaseTag phase={i.phase} />
               </div>
               <div style={{ fontWeight: 800, marginTop: 10 }}>{i.name}</div>
-              <div className="small" style={{ fontWeight: 700, color: i.state === 'Connected' ? G.pos : G.ink3 }}>
+              <div className="small" style={{ fontWeight: 700, color: i.state === 'Connected' ? G.posText : G.ink3 }}>
                 {i.state === 'Connected' ? <CheckCircleFilled /> : null} {i.state}{i.state === 'Connected' ? ` · last sync ${fmtAgo(rmas[0]?.lastUpdated)}` : ''}
               </div>
               <div className="small" style={{ color: G.ink2, marginTop: 6 }}>{i.detail}</div>
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
                 { title: 'When', key: 'at', render: (_, a) => <span className="small">{fmtDateTime(a.at)}</span> },
                 { title: 'User', dataIndex: 'who', key: 'who', render: (v) => <b>{v}</b> },
                 { title: 'IP', dataIndex: 'ip', key: 'ip', render: (v) => <span className="mono">{v}</span> },
-                { title: 'Result', key: 'ok', render: (_, a) => <Tag style={{ border: 'none', background: a.ok ? '#A7F3D0' : '#FECACA', color: a.ok ? '#065F46' : '#B91C1C' }}>{a.ok ? 'Success' : 'Fail'}</Tag> },
+                { title: 'Result', key: 'ok', render: (_, a) => <Tag style={{ border: 'none', background: a.ok ? 'var(--ant-color-success-bg)' : 'var(--ant-color-error-bg)', color: a.ok ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : 'var(--ant-color-error-text)' }}>{a.ok ? 'Success' : 'Fail'}</Tag> },
               ]}
             />
           </Card>
@@ -137,7 +137,7 @@ export default function AdminDashboard() {
               { icon: <SafetyCertificateOutlined />, t: 'Roles and permissions', s: 'Who can see and change what', to: '/admin/roles' },
             ].map((c) => (
               <div key={c.to} onClick={() => nav(c.to)} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '9px 6px', borderRadius: 12, cursor: 'pointer' }}>
-                <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: '#F0F0FA', color: G.accentPressed }}>{c.icon}</span>
+                <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{c.icon}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 700 }}>{c.t}</div>
                   <div className="muted small">{c.s}</div>

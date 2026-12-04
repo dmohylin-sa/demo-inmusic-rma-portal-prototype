@@ -1,27 +1,27 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { HashRouter } from 'react-router-dom';
-import { ConfigProvider, App as AntdApp } from 'antd';
+import { HashRouter } from 'react-router';
+import { ConfigProvider } from 'antd';
 import enGB from 'antd/locale/en_GB';
+// Order matters: antd reset, then the design base, then the style (loaded by design.config),
+// then the app's own page CSS.
 import 'antd/dist/reset.css';
-import '@fontsource/raleway/latin-400.css';
-import '@fontsource/raleway/latin-500.css';
-import '@fontsource/raleway/latin-600.css';
-import '@fontsource/raleway/latin-700.css';
-import '@fontsource/raleway/latin-800.css';
-import '@fontsource/raleway/latin-900.css';
-import { antdTheme } from './theme.js';
+import './design/base/styles.css';
+import { design } from './design/design.config';
+import { DesignProvider } from './design/base/components/DesignProvider';
 import './styles.css';
 import App from './App.jsx';
 import { StoreProvider } from './store/StoreContext.jsx';
 import { UiProvider } from './components/UiContext.jsx';
 import { DemoLoginGate } from './demo-login/DemoLoginGate.jsx';
 
+// The DesignProvider sits outside the demo gate, so the fonts and --ds-* variables
+// are already set on the gate's sign-in screen.
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <DemoLoginGate>
-      <ConfigProvider theme={antdTheme} locale={enGB}>
-        <AntdApp>
+    <ConfigProvider locale={enGB}>
+      <DesignProvider config={design}>
+        <DemoLoginGate>
           <StoreProvider>
             <UiProvider>
               <HashRouter>
@@ -29,8 +29,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               </HashRouter>
             </UiProvider>
           </StoreProvider>
-        </AntdApp>
-      </ConfigProvider>
-    </DemoLoginGate>
+        </DemoLoginGate>
+      </DesignProvider>
+    </ConfigProvider>
   </React.StrictMode>,
 );

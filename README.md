@@ -38,6 +38,14 @@ State is shared across roles and kept in this browser; **Reset demo data** (user
 
 ## Stack
 
-Vite + React 18 + Ant Design 5, Geniusee design tokens (`src/theme.js`), HashRouter, single-file build via
-`vite-plugin-singlefile`. Key folders: `src/data` (roles, statuses, WBS map, sample data), `src/lib` (serial
+Vite 8 + React 19 + Ant Design 6, `react-router` (HashRouter), single-file build via `vite-plugin-singlefile`.
+
+The look comes from the design layer in `src/design` (installed by the global-demo-app-creation skill): the
+**Flat 2.0** style (Balanced effects, Neutral grey, 8px gap, radius step 3) with the Geniusee brand (accent
+#695EFE, chart palette, Raleway). Settings, brand and the default mode live in `src/design/design.config.ts`;
+the sun / moon button in the header switches light and dark. Pages never hardcode colours: `src/theme.js` maps
+colour roles (`G.ink`, `G.accent`, `G.posText`, ...) to CSS variables, and `src/styles.css` holds only the
+prototype's own classes. Do not edit `src/design/base` or `src/design/styles` for one screen.
+
+Key folders: `src/data` (roles, statuses, WBS map, sample data), `src/lib` (serial
 decoder, rules engine, CSV, barcode), `src/store` (shared state and actions), `src/pages` (one folder per area).

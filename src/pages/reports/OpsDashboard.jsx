@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Select, Alert, Segmented, Table, Tooltip, Empty, Button, Space } from 'antd';
 import { InboxOutlined, HistoryOutlined, FieldTimeOutlined, ClockCircleOutlined, CheckCircleOutlined, ReloadOutlined, ExportOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -120,7 +120,7 @@ export default function OpsDashboard() {
         extra={[<Button key="e" icon={<ExportOutlined />} onClick={() => nav('/reports/export')}>Custom export</Button>]}
       />
       <Alert type="warning" showIcon style={{ marginBottom: 16 }}
-        message={<span><b>Service Center Operational Dashboard - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
+        title={<span><b>Service Center Operational Dashboard - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
         description="At MVP go-live there are no dashboards or report exports. This preview runs on the prototype's live sample data, so it reacts to anything you do in the other roles." />
 
       <Card size="small" style={{ marginBottom: 16 }}>

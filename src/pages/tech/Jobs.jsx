@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Row, Col, Card, Table, Segmented, Button, Select, Modal, Form, Input, Radio, Tooltip, Alert, Space, Empty, App as AntdApp } from 'antd';
 import {
   ToolOutlined, InboxOutlined, PauseCircleOutlined, CheckCircleOutlined, ClockCircleOutlined, PlusOutlined,
@@ -169,7 +169,7 @@ export default function Jobs() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message={<span><b>3P service centre view</b> - only RMAs routed to {centre?.name} are visible. <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
+          title={<span><b>3P service centre view</b> - only RMAs routed to {centre?.name} are visible. <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
           description="The WBS does not yet say whether 3P technicians are limited to their own centre's RMAs. The prototype assumes they are; to confirm with inMusic."
         />
       ) : null}

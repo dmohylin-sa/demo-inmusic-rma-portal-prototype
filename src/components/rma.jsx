@@ -29,7 +29,7 @@ export function QrImg({ value, size = 120 }) {
     QRCode.toDataURL(value, { margin: 1, width: size * 2, color: { dark: '#161626', light: '#FFFFFF' } }).then((u) => alive && setSrc(u)).catch(() => {});
     return () => { alive = false; };
   }, [value, size]);
-  return src ? <img src={src} width={size} height={size} alt={`QR code ${value}`} /> : <div style={{ width: size, height: size, background: '#F0F0FA' }} />;
+  return src ? <img src={src} width={size} height={size} alt={`QR code ${value}`} /> : <div style={{ width: size, height: size, background: 'var(--ant-color-fill-tertiary)' }} />;
 }
 
 /** RMA paperwork (PDF mock-up) or courier label. kind: 'rma' | 'label'. */
@@ -44,7 +44,7 @@ export function RmaDocumentModal({ rma, open, onClose, kind = 'rma' }) {
     if (!el) return;
     const w = window.open('', '_blank', 'width=820,height=1000');
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${rma.rmaNo}</title><style>body{font-family:Raleway,Helvetica,Arial,sans-serif;color:#27273D;margin:24px} td{padding:4px 8px;vertical-align:top} .k{color:#7E7EA6;font-weight:700;font-size:12px;width:160px}</style></head><body>${el.innerHTML}</body></html>`);
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${rma.rmaNo}</title><style>:root{--ant-color-text-heading:#27273D;--ant-color-text-tertiary:#7E7EA6;--ant-color-link:#4C3EFE;--ant-color-fill-tertiary:#F0F0FA;--ant-color-bg-container:#FFFFFF;--ant-color-border-secondary:#DFDEF4} body{font-family:Raleway,Helvetica,Arial,sans-serif;color:#27273D;margin:24px} td{padding:4px 8px;vertical-align:top} .k{color:#7E7EA6;font-weight:700;font-size:12px;width:160px} .muted{color:#7E7EA6} .small{font-size:12.5px} .panel{background:#F0F0FA;border-radius:8px;padding:12px 14px} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}</style></head><body>${el.innerHTML}</body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 300);
   };
@@ -78,7 +78,7 @@ export function RmaDocumentModal({ rma, open, onClose, kind = 'rma' }) {
                   ['Accessories sent', (rma.accessories || []).join(', ') || '-'],
                   ['Work order', rma.workOrder],
                 ].map(([k, v]) => (
-                  <tr key={k} style={{ borderTop: '1px solid #F0F0FA' }}><td className="k" style={{ color: G.ink3, fontWeight: 700, fontSize: 12, width: 150, padding: '6px 8px' }}>{k}</td><td style={{ whiteSpace: 'pre-line', padding: '6px 8px' }}>{v}</td></tr>
+                  <tr key={k} style={{ borderTop: '1px solid var(--ant-color-fill-tertiary)' }}><td className="k" style={{ color: G.ink3, fontWeight: 700, fontSize: 12, width: 150, padding: '6px 8px' }}>{k}</td><td style={{ whiteSpace: 'pre-line', padding: '6px 8px' }}>{v}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -88,7 +88,7 @@ export function RmaDocumentModal({ rma, open, onClose, kind = 'rma' }) {
             </div>
           </div>
         ) : (
-          <div className="doc-sheet" style={{ maxWidth: 420, margin: '0 auto', border: '2px solid #27273D' }}>
+          <div className="doc-sheet" style={{ maxWidth: 420, margin: '0 auto', border: '2px solid var(--ant-color-text-heading)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900 }}><span>{centre?.courier} · RETURN</span><span>PREPAID</span></div>
             <div className="small" style={{ marginTop: 10 }}><b>FROM</b><br />{rma.accountName}<br />{rma.returnAddress}</div>
             <div style={{ marginTop: 10, fontSize: 15 }}><b>TO</b><br />{centre?.name}<br />{centre?.address}</div>
@@ -117,14 +117,14 @@ export function ActivityFeed({ rma, audience = 'internal', max }) {
   return (
     <Timeline
       items={items.map((a) => ({
-        color: ACT_COLOR[a.type] || G.accent,
-        dot: <span style={{ color: ACT_COLOR[a.type] || G.accent, fontSize: 14 }}>{ACT_ICON[a.type] || <CheckCircleOutlined />}</span>,
-        children: (
+        key: a.id,
+        icon: <span style={{ color: ACT_COLOR[a.type] || G.accent, fontSize: 14 }}>{ACT_ICON[a.type] || <CheckCircleOutlined />}</span>,
+        content: (
           <div>
             <div style={{ fontWeight: 600, fontSize: 13.5 }}>{a.text}</div>
             <div className="muted small">
               {a.who} · {fmtDateTime(a.at)}
-              {a.visibility === 'internal' && audience !== 'public' ? <Tag style={{ marginLeft: 8, background: '#F0F0FA', color: G.ink2, border: 'none' }}><LockOutlined /> internal</Tag> : null}
+              {a.visibility === 'internal' && audience !== 'public' ? <Tag style={{ marginLeft: 8, background: 'var(--ant-color-fill-tertiary)', color: G.ink2, border: 'none' }}><LockOutlined /> internal</Tag> : null}
             </div>
           </div>
         ),
@@ -155,11 +155,11 @@ export function NotesPanel({ rma, mode = 'staff', readOnly = false }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
           {thread.map((n) => (
             <div key={n.id} style={{ display: 'flex', gap: 10 }}>
-              <span className="avatar-initials" style={n.role === 'retailer' ? { background: '#FFF0AA', color: G.ink } : undefined}>{initials(n.who)}</span>
-              <div className="panel" style={{ flex: 1, background: n.visibility === 'internal' ? '#F0F0FA' : '#F0F0FA', border: n.visibility === 'internal' ? '1px dashed #C7C6EC' : 'none' }}>
+              <span className="avatar-initials" style={n.role === 'retailer' ? { background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink } : undefined}>{initials(n.who)}</span>
+              <div className="panel" style={{ flex: 1, background: n.visibility === 'internal' ? 'var(--ant-color-fill-tertiary)' : 'var(--ant-color-fill-tertiary)', border: n.visibility === 'internal' ? '1px dashed var(--ant-color-border)' : 'none' }}>
                 <div className="small" style={{ fontWeight: 700 }}>
                   {n.who} <span className="muted">· {fmtAgo(n.at)}</span>
-                  {n.visibility === 'internal' ? <Tag style={{ marginLeft: 8, border: 'none', background: '#DFDEF4' }}><LockOutlined /> Internal</Tag> : <Tag style={{ marginLeft: 8, border: 'none', background: '#D6D6FF', color: G.accentPressed }}><GlobalOutlined /> Public · Freshdesk</Tag>}
+                  {n.visibility === 'internal' ? <Tag style={{ marginLeft: 8, border: 'none', background: 'var(--ant-color-fill-secondary)' }}><LockOutlined /> Internal</Tag> : <Tag style={{ marginLeft: 8, border: 'none', background: 'var(--ant-color-primary-bg)', color: G.accentPressed }}><GlobalOutlined /> Public · Freshdesk</Tag>}
                 </div>
                 <div style={{ marginTop: 4 }}>{n.text}</div>
               </div>
