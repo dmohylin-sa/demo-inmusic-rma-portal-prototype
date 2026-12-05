@@ -214,7 +214,7 @@ export function RmaTable({ rows, audience = 'agent', onOpen, pageSize = 8, extra
     audience !== 'b2b' && { title: 'Account', key: 'acc', width: 180, render: (_, r) => <div><div style={{ fontWeight: 600 }}>{r.accountName}</div><div className="muted small">{r.storeLocation !== '-' ? r.storeLocation : r.customerName}</div></div> },
     audience === 'b2b' && { title: 'Customer ref', dataIndex: 'customerRef', key: 'cref' },
     { title: 'Serial', key: 'serial', width: 150, render: (_, r) => <SerialText serial={r.serial} hover={audience !== 'b2b'} /> },
-    { title: 'Status', key: 'status', width: 170, render: (_, r) => <StatusTag status={r.status} b2b={audience === 'b2b'} /> },
+    { title: 'Status', key: 'status', width: 290, render: (_, r) => <StatusTag status={r.status} b2b={audience === 'b2b'} /> },
     audience !== 'tech' && { title: 'Service centre', key: 'centre', width: 140, render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
     audience === 'tech' && { title: 'Location', dataIndex: 'location', key: 'loc' },
     { title: 'Raised', key: 'created', width: 115, render: (_, r) => <span className="small">{fmtDate(r.createdAt)}</span>, sorter: (a, b) => (a.createdAt < b.createdAt ? -1 : 1), defaultSortOrder: 'descend' },
@@ -234,7 +234,7 @@ export function RmaTable({ rows, audience = 'agent', onOpen, pageSize = 8, extra
       dataSource={rows}
       pagination={rows.length > pageSize ? { pageSize, showSizeChanger: false } : false}
       onRow={(r) => ({ onClick: () => onOpen && onOpen(r) })}
-      scroll={{ x: audience === 'agent' ? 1360 : 1100 }}
+      scroll={{ x: audience === 'agent' ? 1480 : 1220 }}
     />
   );
 }

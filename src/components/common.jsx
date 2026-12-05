@@ -11,12 +11,19 @@ import { daysSince } from '../lib/format.js';
 import { useUi } from './UiContext.jsx';
 import { G } from '../theme.js';
 
-/** Status pill with Geniusee token colors. b2b=true uses the B2B wording from the scope. */
+/**
+ * Status pill with Geniusee token colors. b2b=true uses the B2B wording from the scope.
+ * A status pill never wraps (references/ux-layout.md UX5): the style gives tags a fixed height, so a
+ * wrapped label would spill out of the pill. It stays on one line; in a spot too tight for it, the
+ * label ends in an ellipsis and the full text shows as a tooltip.
+ */
 export function StatusTag({ status, b2b = false, style }) {
   const s = STATUS[status] || { label: status, bg: 'var(--ant-color-fill-tertiary)', fg: G.ink };
+  const label = b2b && s.b2b ? s.b2b : s.label;
   return (
-    <Tag style={{ background: s.bg, color: s.fg, border: 'none', marginInlineEnd: 0, fontWeight: 700, whiteSpace: 'normal', lineHeight: '18px', paddingBlock: 1, ...style }}>
-      {b2b && s.b2b ? s.b2b : s.label}
+    <Tag title={typeof label === 'string' ? label : undefined}
+      style={{ background: s.bg, color: s.fg, border: 'none', marginInlineEnd: 0, fontWeight: 700, whiteSpace: 'nowrap', maxWidth: '100%', ...style }}>
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
     </Tag>
   );
 }

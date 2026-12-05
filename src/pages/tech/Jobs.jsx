@@ -106,7 +106,7 @@ export default function Jobs() {
       ),
     },
     {
-      title: 'Product', key: 'product',
+      title: 'Product', key: 'product', width: 210,
       render: (_, r) => {
         const p = productById(r.productId);
         const terr = territoryOf(r.country);
@@ -127,12 +127,13 @@ export default function Jobs() {
       },
     },
     { title: 'Fault', dataIndex: 'faultDescription', key: 'fault', ellipsis: true, width: 260, render: (v) => <span className="small">{v}</span> },
-    { title: 'Status', key: 'status', render: (_, r) => <StatusTag status={r.status} /> },
-    (isAdmin || view === 'unassigned') && { title: 'Technician', key: 'tech', render: (_, r) => <span className="small">{userById(r.techId)?.name || 'Unassigned'}</span> },
-    isAdmin && { title: 'Centre', key: 'centre', render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
-    { title: 'Location', dataIndex: 'location', key: 'loc', render: (v) => <span className="small">{v || '-'}</span> },
+    // fixed widths: the table lays out fixed (the Fault column ellipsis), so unsized columns would split the rest evenly
+    { title: 'Status', key: 'status', width: 290, render: (_, r) => <StatusTag status={r.status} /> },
+    (isAdmin || view === 'unassigned') && { title: 'Technician', key: 'tech', width: 130, render: (_, r) => <span className="small">{userById(r.techId)?.name || 'Unassigned'}</span> },
+    isAdmin && { title: 'Centre', key: 'centre', width: 170, render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
+    { title: 'Location', dataIndex: 'location', key: 'loc', width: 100, render: (v) => <span className="small">{v || '-'}</span> },
     {
-      title: 'Days', key: 'days',
+      title: 'Days', key: 'days', width: 140,
       render: (_, r) => (r.status === S.COMPLETE ? <span className="muted small">{dayjs(r.dateCompleted).format('DD MMM')}</span> : <HeatDays from={r.dateReceived || r.createdAt} />),
     },
     view === 'unassigned' && !isAdmin && {
@@ -206,7 +207,7 @@ export default function Jobs() {
             dataSource={rows}
             pagination={rows.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
             onRow={(r) => ({ onClick: () => nav(`/jobs/${r.id}`) })}
-            scroll={{ x: 960 }}
+            scroll={{ x: 1480 }}
             locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No jobs in this list" /> }}
           />
         </Card>
