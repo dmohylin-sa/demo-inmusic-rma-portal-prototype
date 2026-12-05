@@ -221,6 +221,9 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
   .hero h1 { font-size: 26px; }
 }
 
+/* A count badge at the end of a menu label keeps its whole outline ring: the label box clips its overflow. */
+.ant-menu-title-content .ant-badge { margin-inline-end: 2px; }
+
 /* A table never widens the flex box or card around it: a wide one scrolls inside its own box (UX4). */
 .ant-table-wrapper { min-width: 0; max-width: 100%; }
 
