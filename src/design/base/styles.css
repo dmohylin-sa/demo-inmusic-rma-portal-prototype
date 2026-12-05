@@ -19,6 +19,9 @@ html, body, #root { margin: 0; padding: 0; min-height: 100%; }
 body {
   background: var(--ds-page-bg, #F4F5F7);
   font-family: var(--ds-font-body);
+  /* Lining digits in every font: old-style ones (Raleway's default) drop 3, 4, 5, 7, 9 below the line, so a
+     badge number sits low. A feature setting, so a later font-variant-numeric: tabular-nums keeps it. */
+  font-feature-settings: "lnum";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
