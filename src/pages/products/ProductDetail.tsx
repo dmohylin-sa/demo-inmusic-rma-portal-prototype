@@ -159,7 +159,6 @@ function OverviewTab({ p, internal }: { p: Product; internal: boolean }) {
           size="small"
           pagination={false}
           dataSource={SAP_REGIONS.map((region) => ({ region }))}
-          style={{ maxWidth: 640 }}
           columns={[
             { title: 'Region', key: 'region', width: 160, render: (_, r) => REGION_LABEL[r.region] },
             { title: 'SAP SKU', key: 'sku', width: 220, render: (_, r) => <span className="mono">{p.sapSkus[r.region] || '-'}</span> },
@@ -187,7 +186,7 @@ function DnrTab({ p }: { p: Product }) {
         credit instead of a repair.
         {seesCosts(me) ? <> The repair cost against the trade price is in <Button type="link" size="small" style={{ padding: 0 }} onClick={() => nav('/reports/margin')}>Repair or credit</Button>.</> : null}
       </p>
-      <div style={{ maxWidth: 560 }}>
+      <div>
         {TERRITORIES.map((t) => (
           <Flex key={t} justify="space-between" align="center" gap={12}
             style={{ padding: '10px 0', borderTop: `1px solid ${token.colorBorderSecondary}` }}>
@@ -260,7 +259,7 @@ function ComplianceTab({ p }: { p: Product }) {
           aria-label="Embargo date"
         />
         <div className="muted small" style={{ marginTop: 6 }}>Partners cannot see this product or its files until then.</div>
-        <Flex gap={8} justify="flex-end" style={{ maxWidth: 560, marginTop: 12 }}>
+        <Flex gap={8} justify="flex-end" style={{ marginTop: 12 }}>
           <Tooltip title={embargoed ? undefined : 'No embargo is set'}>
             <span><Button disabled={!embargoed} onClick={clearEmbargo}>Clear embargo</Button></span>
           </Tooltip>

@@ -145,6 +145,11 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 .metric-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--ant-color-text-secondary); }
 .metric-value { font-size: 27px; font-weight: 700; line-height: 1.1; margin-top: 7px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ant-color-text-heading); }
 .metric-sub { font-size: 12px; margin-top: 5px; color: var(--ant-color-text-secondary); }
+/* Tiles in one row keep one height (UX18): one-line label and sub line ending in "...", the tile fills its column. */
+.metric-card, .status-count { height: 100%; }
+.metric-label, .metric-sub { display: block; max-width: 100%; }
+.metric-label.ant-typography, .metric-sub.ant-typography { color: inherit; }
+.metric-sub.ant-typography { color: var(--ant-color-text-secondary); }
 .metric-chip {
   width: 42px; height: 42px; border-radius: 13px; flex: none;
   display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
@@ -226,6 +231,10 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 
 /* A table never widens the flex box or card around it: a wide one scrolls inside its own box (UX4). */
 .ant-table-wrapper { min-width: 0; max-width: 100%; }
+/* A table fills its card: scroll={{ x: 'max-content' }} would leave a narrow table short of the card's edge (UX19). */
+.ant-table-content > table, .ant-table-body > table, .ant-table-header > table { min-width: 100%; }
+/* Cards that share a row are as tall as the tallest one (UX18). */
+.ant-row > .ant-col > .ant-card { height: 100%; }
 
 /* ---- Phone: popups and controls fit the screen (references/ux-layout.md UX16, UX17) ---- */
 /* The open phone nav dims the page behind it; a tap on the dimmed page closes it. */
