@@ -37,8 +37,10 @@ export type ClientBrand = {
   fontFamily?: string;
   /** Display / heading font family name. */
   headingFontFamily?: string;
-  /** Logo URL, for example '/logo.svg' from public/. */
+  /** Logo URL, for example '/logo.svg' from public/. It is the favicon too. */
   logo?: string;
+  /** One to three letters for the brand mark when there is no logo (default: the first letter of the name). */
+  mark?: string;
 };
 
 /** What a style lets a client brand change. */
@@ -69,6 +71,8 @@ export type BrandPolicy = {
 export type ResolvedBrand = {
   name?: string;
   logo?: string;
+  /** Letters of the brand mark, shown when there is no logo, and on the generated favicon. */
+  mark: string;
   /** Final accent colour (antd default #1677FF when there is no client primary or the style refuses it). */
   primary: string;
   /** Label colour on a primary fill: white, or the ink for a pastel primary. */
@@ -97,11 +101,6 @@ export type StyleModule = {
   name: string;
   variants: readonly VariantSetting[];
   brandPolicy: BrandPolicy | ((variants: Record<string, string>) => BrandPolicy);
-  /**
-   * 'dark': keep the base dark header bar (header controls use the dark header theme).
-   * 'surface': the style paints the header itself; header controls use the page theme.
-   */
-  header: 'dark' | 'surface';
   /** Font families of the style (may depend on the variants). A client font replaces one only when the policy allows it. */
   fonts?: StyleFonts | ((variants: Record<string, string>) => StyleFonts);
   /**

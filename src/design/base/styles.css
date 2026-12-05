@@ -6,12 +6,12 @@
    Colours read Ant Design CSS variables (var(--ant-...), defined inside antd's <App>)
    or the design variables (var(--ds-...), set on <html> by DesignProvider).
    Style modules restyle the hooks below under :root[data-design-style="<id>"]:
-     shell   .app-header .brand .brand-mark .brand-name .app-sider .content-wrap
+     shell   .app-sider .sider-brand .app-header .brand .brand-mark .brand-name .content-wrap
      blocks  .hero .eyebrow .section-title .section-desc .icon-chip .avatar-initials
      data    .metric-card .metric-label .metric-value .metric-sub .metric-chip .rail* .bar-list-bar
              .status-count .status-count-top .status-count-label .status-count-value .status-count-bar
      nav     :root[data-nav="pinned"] (dense nav, references/ux-layout.md UX8): a style that floats
-             .app-sider must attach it to the screen edge at full height under this attribute
+             .app-sider must attach it to the screen edge, top to bottom, under this attribute
      antd    .ant-card .ant-btn .ant-input .ant-select .ant-table .ant-tag .ant-menu ...
    ============================================================================ */
 
@@ -32,16 +32,18 @@ h1, h2, h3, h4, h5,
 }
 code, kbd, pre, samp, .mono { font-family: var(--ds-font-mono); }
 
-/* ---- Layout shell ---- */
+/* ---- Layout shell (references/ux-layout.md UX8): the sider runs the full height from the top and
+   carries the brand in .sider-brand, one header height tall, so the brand lines up with the header;
+   the header sits right of the sider and holds only tools. On a phone the brand moves into the header. ---- */
 .app-header {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 16px;
   line-height: normal; /* cancel the Header's tall line-height that mis-centres inline items */
-  border-bottom: 3px solid var(--ant-color-primary);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  border-bottom: 1px solid var(--ant-color-border-secondary);
 }
 .app-header .spacer { flex: 1; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--ant-color-text-heading); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-name { overflow: hidden; text-overflow: ellipsis; }
 .brand-mark {
   width: 30px; height: 30px; border-radius: 8px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
@@ -49,11 +51,19 @@ code, kbd, pre, samp, .mono { font-family: var(--ds-font-mono); }
 }
 .brand-logo { height: 28px; width: auto; display: block; }
 
-/* Sticky sider; its children scroll. On a phone it opens from the header menu button (SKILL.md shell). */
-.app-sider { position: sticky; top: var(--ds-header-h, 60px); height: calc(100vh - var(--ds-header-h, 60px)); z-index: 5; }
-.app-sider > .ant-layout-sider-children { overflow: auto; }
+/* Sticky, full height; the brand stays on top and the menu scrolls under it. On a phone the sider opens
+   under the header from its menu button (SKILL.md shell). It stacks above the header, so a header band never
+   clips the sider's shadow. */
+.app-sider { position: sticky; top: 0; height: 100vh; z-index: 11; }
+.app-sider > .ant-layout-sider-children { display: flex; flex-direction: column; }
+.app-sider .ant-menu-root { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; }
+.sider-brand {
+  flex: none; display: flex; align-items: center; box-sizing: border-box;
+  height: var(--ds-header-h, 60px); padding-inline: 20px;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
 .app-sider.ant-layout-sider-light:not(.ant-layout-sider-zero-width) { border-inline-end: 1px solid var(--ant-color-border-secondary); }
-.app-sider.ant-layout-sider-below { position: fixed; inset-inline-start: 0; top: var(--ds-header-h, 60px); z-index: 20; }
+.app-sider.ant-layout-sider-below { position: fixed; inset-inline-start: 0; top: var(--ds-header-h, 60px); height: calc(100vh - var(--ds-header-h, 60px)); z-index: 20; }
 .app-sider.ant-layout-sider-below:not(.ant-layout-sider-zero-width) { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); }
 .app-sider .ant-menu-root { font-weight: 500; }
 /* Menu rows switch fill, label and icon colour at once: a gradient fill cannot animate */

@@ -8,7 +8,6 @@ avoid_for: strictly minimal brands (use Flat), reading-first or print-like pages
 variants: effects (balanced | bright | vivid); grey (neutral | brand); gap (s | m | l); radius (1-7, default 3)
 fonts: Geist, Geist Mono
 fonts_files: geist, geist-mono
-header: surface
 source: g-agent-kit shadcn-studio-design/guidelines/flat-2.md, tokens/flat-2.css, tokens/variants/flat-2-vivid.css
 ---
 
@@ -22,7 +21,7 @@ glows and shadows. The effects change the look, never the interaction model. Whe
 - One loud accent gradient (135deg, in oklab, with a 1px lit top edge) on exactly three kinds: the page primary button, the active nav item and the checked chip (`CheckableTag`, for example inside the Filter drawer). Only the primary button and the active nav item glow.
 - Place rule: a control on the canvas is a raised white plate (sm shadow); the same control on a card, in a dialog or in the sidebar is a flat grey plate.
 - Hover is EITHER a lift (1px up + one shadow step) for controls and cards, OR a cool brand tint for rows, menu items, tabs and fields in a card. Never both.
-- The sidebar floats as a card (radius 24, `md` shadow) 24px from the edge. A dense nav (`nav: 'pinned'`) makes it a full-height panel on the screen edge in the sidebar tone with the `sm` shadow. The header sits on the canvas with no bar.
+- The sidebar floats as a card (radius 24, `md` shadow) 16px from the top and 24px from the edge, with the brand on top. A dense nav (`nav: 'pinned'`) makes it a panel on the screen edge, top to bottom, in the sidebar tone with the `sm` shadow. The header sits on the canvas with no bar.
 - Dark mode: a charcoal ladder (page < card < inset), cards on a 1px top light plus a contact shadow, menus and dialogs lifted one tone, glows that read as light.
 
 ## Settings

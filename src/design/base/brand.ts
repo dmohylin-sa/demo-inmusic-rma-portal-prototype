@@ -115,7 +115,20 @@ export function resolveBrand(
     else notes.push(`${styleName} keeps its own heading font; "${b.headingFontFamily}" is not used.`);
   }
 
-  return { name: b.name, logo: b.logo, primary, onPrimary, secondary, palette, bodyFont, headingFont, notes };
+  const mark = (b.mark?.trim() || (b.name?.trim() || 'Product')[0].toUpperCase()).slice(0, 3);
+  return { name: b.name, logo: b.logo, mark, primary, onPrimary, secondary, palette, bodyFont, headingFont, notes };
+}
+
+/** The app's favicon: the brand logo, or the brand mark drawn as an SVG (the mark's letters on the primary). */
+export function faviconHref(brand: ResolvedBrand): string {
+  if (brand.logo) return brand.logo;
+  const text = brand.mark.replace(/[<>&"']/g, '');
+  const size = text.length > 2 ? 11 : text.length > 1 ? 14 : 18;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${brand.primary}"/>` +
+    `<text x="16" y="16" dy="0.35em" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" ` +
+    `font-size="${size}" font-weight="700" fill="${brand.onPrimary}">${text}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 function dedupe(list: string[]): string[] {

@@ -13,6 +13,7 @@ export const design: DesignConfig = {
   variants: {"effects":"balanced","grey":"neutral","gap":"s","radius":"3"},
   brand: {
     "name": "inMusic Service Portal",
+    "mark": "iM",
     "primary": "#695EFE",
     "secondary": "#FF6AF8",
     "palette": [

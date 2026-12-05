@@ -908,7 +908,6 @@ const style: StyleModule = {
     pastel: 'ink-label',
     minAccentContrast: 3,
   },
-  header: 'surface',
   fonts: { body: 'Geist Variable', mono: 'Geist Mono Variable' },
   theme: (ctx) => themeOf(ctx, derive(ctx)),
   cssVars: (ctx) => varsOf(derive(ctx)),

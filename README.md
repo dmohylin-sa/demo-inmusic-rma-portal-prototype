@@ -50,9 +50,10 @@ live in `src/design/design.config.ts`;
 colour roles (`G.ink`, `G.accent`, `G.posText`, ...) to CSS variables, and `src/styles.css` holds only the
 prototype's own classes. Do not edit `src/design/base` or `src/design/styles` for one screen.
 
-Layout follows the designer's readability standard (`references/ux-layout.md` in the skill): three header controls
-(Demo, notifications, account; on a phone a menu button opens the sidebar), a sidebar pinned to the screen edge
-(`nav: 'pinned'`, as every role's menu is grouped), one kind of block per row with different kinds stacked, the
+Layout follows the designer's readability standard (`references/ux-layout.md` in the skill): a sidebar pinned to the
+screen edge from the top to the bottom with the logo in its top row (`nav: 'pinned'`, as every role's menu is grouped;
+the logo is also the favicon), three header controls right of it (Demo, notifications, account; on a phone a menu
+button opens the sidebar and the logo moves into the header), one kind of block per row with different kinds stacked, the
 primary chart at full width and one colour per chart, every status count as a two-tier tile (label and number on
 top, colour bar below) with measures in their own row, one accent per tile row, tables that fit their card on a
 1440 px screen (secondary columns appear from 1600 px), queue reasons as text lines rather than tags, list filters

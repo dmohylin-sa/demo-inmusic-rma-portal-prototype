@@ -1,11 +1,13 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { App as AntdApp, ConfigProvider, type ThemeConfig } from 'antd';
+import { App as AntdApp, ConfigProvider } from 'antd';
 import { buildDesign } from '../theme';
+import { faviconHref } from '../brand';
 import type { DesignConfig, NavMode, ResolvedBrand, ThemeMode } from '../types';
 
 // Wraps the app in antd's ConfigProvider + <App>, owns the light / dark mode and applies
 // the design: <html data-theme data-design-style data-design-variants data-nav> and the --ds-* CSS
-// variables that base/styles.css and the active style's style.css read.
+// variables that base/styles.css and the active style's style.css read. It also sets the favicon
+// to the brand logo, or to the brand mark when there is no logo.
 
 const STORAGE_KEY = 'ui-theme-mode';
 const VARS_ID = 'ds-design-vars';
@@ -17,8 +19,6 @@ type DesignValue = {
   /** Active style id ('default' when there is no style module). */
   styleId: string;
   variants: Record<string, string>;
-  /** Put header controls inside <ConfigProvider theme={headerTheme}>. */
-  headerTheme: ThemeConfig;
   brand: ResolvedBrand;
   /** Space between cards in px, for Row gutter / Flex gap. */
   gap: number;
@@ -79,6 +79,18 @@ export function DesignProvider({ config, children }: { config: DesignConfig; chi
     tag.textContent = `:root{${Object.entries(built.cssVars).map(([k, v]) => `${k}:${v};`).join('')}}`;
   }, [mode, built, nav]);
 
+  const icon = faviconHref(built.brand);
+  useEffect(() => {
+    let link = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.type = icon.startsWith('data:image/svg') ? 'image/svg+xml' : '';
+    link.href = icon;
+  }, [icon]);
+
   useEffect(() => {
     if (notesShown || !built.brand.notes.length) return;
     notesShown = true;
@@ -92,7 +104,6 @@ export function DesignProvider({ config, children }: { config: DesignConfig; chi
       toggleMode,
       styleId: built.styleId,
       variants: built.variants,
-      headerTheme: built.headerTheme,
       brand: built.brand,
       gap: built.gap,
       nav,

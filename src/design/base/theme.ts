@@ -10,9 +10,6 @@ import { resolveBrand } from './brand';
 import { gapOf, radiusOf, radiusVars } from './scales';
 import { ensureContrast } from './color';
 
-/** Near-black header bar of the base look, the same in both modes. */
-export const HEADER_BG = '#16171A';
-
 export const BASE_FONT =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 export const BASE_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
@@ -54,8 +51,9 @@ export function baseTheme(ctx: StyleContext, bodyFont: string): ThemeConfig {
     },
     components: {
       Layout: {
-        headerBg: HEADER_BG,
-        headerColor: '#FFFFFF',
+        // The header sits right of the full-height sider, in the sider's surface (references/ux-layout.md UX8).
+        headerBg: dark ? '#141414' : '#FFFFFF',
+        headerColor: dark ? 'rgba(255, 255, 255, 0.88)' : 'rgba(0, 0, 0, 0.88)',
         headerHeight: 60,
         headerPadding: '0 20px',
         // No siderBg: <Sider theme="light"> follows colorBgContainer in both modes.
@@ -102,8 +100,6 @@ export function mergeTheme<T extends object>(base: T, over: object | undefined):
 
 export type BuiltDesign = {
   theme: ThemeConfig;
-  /** Theme for controls inside the header bar (always dark for a dark header). */
-  headerTheme: ThemeConfig;
   cssVars: Record<string, string>;
   brand: ResolvedBrand;
   variants: Record<string, string>;
@@ -132,9 +128,6 @@ function compose(cfg: DesignConfig, mode: ThemeMode) {
 
 export function buildDesign(cfg: DesignConfig, mode: ThemeMode): BuiltDesign {
   const { style, variants, brand, ctx, bodyFont, fonts, theme } = compose(cfg, mode);
-  const headerDark = !style || style.header === 'dark';
-  const headerTheme: ThemeConfig = headerDark ? { ...compose(cfg, 'dark').theme, inherit: false } : theme;
-
   const hasRadius = style?.variants.some((v) => v.key === 'radius');
   const radius = hasRadius ? radiusOf(variants) : { card: 16, panel: 12, control: 10, small: 8 };
   const styleGap = typeof style?.gap === 'function' ? style.gap(variants) : style?.gap;
@@ -152,7 +145,6 @@ export function buildDesign(cfg: DesignConfig, mode: ThemeMode): BuiltDesign {
       return heading && heading !== body ? fontStack(heading, bodyFont) : bodyFont;
     })(),
     '--ds-font-mono': fontStack(fonts?.mono, BASE_MONO),
-    '--ds-header-bg': HEADER_BG,
     '--ds-page-bg': pageBg,
     '--ds-header-h': `${Number(theme.components?.Layout?.headerHeight ?? 60)}px`,
     ...radiusVars(radius, gap),
@@ -162,7 +154,6 @@ export function buildDesign(cfg: DesignConfig, mode: ThemeMode): BuiltDesign {
 
   return {
     theme,
-    headerTheme,
     cssVars,
     brand,
     variants,

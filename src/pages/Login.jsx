@@ -31,7 +31,7 @@ export default function Login() {
   const [error, setError] = useState(null);
   const [forgot, setForgot] = useState(false);
   const demoUsers = state.users.filter((u) => u.demo);
-  const { gap } = useDesign();
+  const { gap, brand } = useDesign();
 
   const pick = (u) => {
     setPicked(u.id);
@@ -49,9 +49,9 @@ export default function Login() {
     <div className="login-bg">
       <div className="hero login-hero">
         <div className="login-brand">
-          <span className="login-mark">iM</span>
+          <span className="login-mark">{brand.mark}</span>
           <div>
-            <div className="login-brand-name">inMusic Service Portal</div>
+            <div className="login-brand-name">{brand.name}</div>
             <div className="login-brand-sub">RMA &amp; Support · Concept prototype</div>
           </div>
         </div>

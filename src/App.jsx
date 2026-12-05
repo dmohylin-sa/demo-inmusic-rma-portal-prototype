@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { Layout, Menu, Badge, Button, Dropdown, Popover, Switch, Empty, App as AntdApp, ConfigProvider, Tag } from 'antd';
+import { Layout, Menu, Badge, Button, Dropdown, Popover, Switch, Empty, App as AntdApp, Tag } from 'antd';
 import {
   BellOutlined, SwapOutlined, LogoutOutlined, ReloadOutlined, CompassOutlined, UserOutlined, DownOutlined,
   TagsOutlined, MoonOutlined, MenuOutlined,
@@ -108,7 +108,7 @@ function Shell() {
   const { modal, message } = AntdApp.useApp();
   const nav = useNavigate();
   const loc = useLocation();
-  const { headerTheme, mode, toggleMode } = useDesign();
+  const { brand, mode, toggleMode } = useDesign();
   const [guide, setGuide] = useState(false);
   const [below, setBelow] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -213,24 +213,43 @@ function Shell() {
   const account = me.accountId ? state.accounts.find((a) => a.id === me.accountId) : null;
   const centre = me.centreId ? state.centres.find((c) => c.id === me.centreId) : null;
 
+  // The logo: the top row of the full-height sider; on a phone it moves into the header (references/ux-layout.md UX8).
+  const logo = (
+    <a className="brand" href="#/dashboard">
+      <span className="brand-mark">{brand.mark}</span>
+      <span className="brand-text">
+        <span className="brand-name">{brand.name}</span>
+        <span className="brand-sub">RMA &amp; Support · Prototype</span>
+      </span>
+    </a>
+  );
+
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Header className="app-header">
-        {/* Phone: the sider opens from this button; antd's own tab is off (trigger={null}), it floats over the page. */}
-        {below ? (
-          <ConfigProvider theme={headerTheme}>
-            <Button type="text" icon={<MenuOutlined />} aria-label="Menu" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)} />
-          </ConfigProvider>
-        ) : null}
-        <a className="brand" onClick={() => nav('/dashboard')} style={{ cursor: 'pointer' }}>
-          <span className="brand-mark">iM</span>
-          <span className="brand-text">
-            <span className="brand-name">inMusic Service Portal</span>
-            <span className="brand-sub">RMA &amp; Support · Concept prototype</span>
-          </span>
-        </a>
-        <span className="spacer" />
-        <ConfigProvider theme={headerTheme}>
+      <Sider
+        theme="light"
+        width={288}
+        className="app-sider"
+        breakpoint="lg"
+        collapsedWidth={0}
+        trigger={null}
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        onBreakpoint={(broken) => { setBelow(broken); setCollapsed(broken); }}
+      >
+        {below ? null : <div className="sider-brand">{logo}</div>}
+        {menu}
+      </Sider>
+      <Layout>
+        <Header className="app-header">
+          {/* Phone: the sider opens from this button; antd's own tab is off (trigger={null}), it floats over the page. */}
+          {below ? (
+            <>
+              <Button type="text" icon={<MenuOutlined />} aria-label="Menu" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)} />
+              {logo}
+            </>
+          ) : null}
+          <span className="spacer" />
           <div className="header-tools">
             <Dropdown menu={demoMenu} trigger={['click']} open={demoOpen} onOpenChange={setDemoOpen}>
               <Button icon={<CompassOutlined />} aria-label="Demo tools">
@@ -257,22 +276,7 @@ function Shell() {
               <button type="button" className="avatar-initials avatar-button" aria-label={`Account menu for ${me.name}`}>{initials(me.name)}</button>
             </Dropdown>
           </div>
-        </ConfigProvider>
-      </Header>
-      <Layout>
-        <Sider
-          theme="light"
-          width={288}
-          className="app-sider"
-          breakpoint="lg"
-          collapsedWidth={0}
-          trigger={null}
-          collapsed={collapsed}
-          onCollapse={setCollapsed}
-          onBreakpoint={(broken) => { setBelow(broken); setCollapsed(broken); }}
-        >
-          {menu}
-        </Sider>
+        </Header>
         <Content>
           <div className="content-wrap">
             <div className="demo-ribbon">

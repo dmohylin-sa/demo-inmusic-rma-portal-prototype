@@ -67,28 +67,30 @@
   box-shadow: var(--ds-f2-hl);
 }
 
-/* S5 floating sidebar: the nav sits in a card that floats on the canvas (24 from the edge, md shadow, hugs its content) */
-:root[data-design-style="flat-2"] .app-sider { top: 80px; height: calc(100vh - 80px); background: transparent; }
+/* S5 floating sidebar: the brand and the nav sit in a card that floats on the canvas (16 from the top, 24 from
+   the edge, md shadow, hugs its content); the brand row is centred on the header */
+:root[data-design-style="flat-2"] .app-sider { background: transparent; }
+:root[data-design-style="flat-2"] .sider-brand { padding-inline: 8px; border-bottom: 0; }
 :root[data-design-style="flat-2"] .app-sider.ant-layout-sider-light:not(.ant-layout-sider-zero-width) { border-inline-end: 0; }
 :root[data-design-style="flat-2"]:not([data-nav="pinned"]) .app-sider:not(.ant-layout-sider-below):not(.ant-layout-sider-zero-width) > .ant-layout-sider-children {
-  height: auto; max-height: calc(100% - 24px);
-  margin-inline-start: 24px; padding: 16px; box-sizing: border-box;
+  height: auto; max-height: calc(100% - 32px);
+  margin: 16px 0 0 24px; padding: 0 16px 16px; box-sizing: border-box;
   border-radius: var(--ds-radius-card);
   background: var(--ds-f2-sidebar-fill);
   -webkit-backdrop-filter: var(--ds-f2-blur); backdrop-filter: var(--ds-f2-blur);
   box-shadow: var(--ds-f2-sh-md);
 }
-/* S5 pinned (dense nav): a full-height panel on the screen edge, sm shadow */
+:root[data-design-style="flat-2"]:not([data-nav="pinned"]) .sider-brand { height: calc(var(--ds-header-h) - 32px); }
+/* S5 pinned (dense nav): a full-height panel on the screen edge, top to bottom, sm shadow */
 :root[data-design-style="flat-2"][data-nav="pinned"] .app-sider:not(.ant-layout-sider-below):not(.ant-layout-sider-zero-width) {
   background: var(--ds-f2-sidebar-fill);
   -webkit-backdrop-filter: var(--ds-f2-blur); backdrop-filter: var(--ds-f2-blur);
   box-shadow: var(--ds-f2-sh-sm);
 }
 :root[data-design-style="flat-2"][data-nav="pinned"] .app-sider:not(.ant-layout-sider-below):not(.ant-layout-sider-zero-width) > .ant-layout-sider-children {
-  padding: 16px; box-sizing: border-box;
+  padding: 0 16px 16px; box-sizing: border-box;
 }
 /* below the breakpoint the sidebar is a docked drawer on the lg step */
-:root[data-design-style="flat-2"] .app-sider.ant-layout-sider-below { top: 80px; height: calc(100vh - 80px); }
 :root[data-design-style="flat-2"] .app-sider.ant-layout-sider-below:not(.ant-layout-sider-zero-width) {
   background: var(--ds-f2-sidebar); box-shadow: var(--ds-f2-sh-lg);
 }
@@ -560,7 +562,6 @@
 @media (max-width: 640px) {
   :root[data-design-style="flat-2"] { --ds-header-h: 64px; }
   :root[data-design-style="flat-2"] .app-header { height: var(--ds-header-h); padding-inline: 12px; }
-  :root[data-design-style="flat-2"] :is(.app-sider, .app-sider.ant-layout-sider-below) { top: var(--ds-header-h); height: calc(100vh - var(--ds-header-h)); }
   :root[data-design-style="flat-2"] .content-wrap { padding: 0 16px 48px; }
   :root[data-design-style="flat-2"] .ant-card .ant-card-head { padding: 16px 16px 0; }
   :root[data-design-style="flat-2"] .ant-card:not(.status-count) .ant-card-body { padding: 16px; }

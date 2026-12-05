@@ -14,14 +14,14 @@
 .small { font-size: 12.5px; }
 .mono { font-family: var(--ds-font-mono); font-size: 12.5px; }
 
-/* ---- Header (Flat 2.0 paints the band; these lay out the brand block and the tools) ---- */
+/* ---- Logo (top of the sider; in the header on a phone) and the header tools ---- */
 .brand { text-decoration: none; min-width: 0; }
 .brand:hover { color: inherit; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .brand-name { white-space: nowrap; }
 .brand-sub {
   font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
-  color: var(--ant-color-text-tertiary);
+  overflow: hidden; text-overflow: ellipsis; color: var(--ant-color-text-tertiary);
 }
 .header-tools { display: flex; align-items: center; gap: 8px; }
 /* a switch inside a dropdown row (Demo menu, account menu): label left, switch right */
