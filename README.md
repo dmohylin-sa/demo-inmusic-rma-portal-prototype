@@ -23,9 +23,10 @@ fictional sample data. Integrations (Freshdesk, couriers, SAP Business One) are 
 | Super Admin | Daniel Brooks | Users, roles, product database with costs and DNR, centres, rules, fields, login audit |
 | Department Admin / Manager (Phase 2) | Priya Shah | Operations dashboard, custom export, repair-vs-credit margin |
 
-Use **Switch role** in the header to jump between people, and **Demo guide** for a step-by-step walkthrough, the
-role matrix and the WBS coverage table. **WBS notes** toggles the story chips shown on every screen.
-State is shared across roles and kept in this browser; **Reset demo data** (user menu or sign-in page) restores it.
+The **Demo** menu in the header holds the demo tools: **Switch role** to jump between people (also on the "Signed in
+as" line of every screen), **Demo guide** for a step-by-step walkthrough, the role matrix and the WBS coverage table,
+and **WBS notes on screens**, which toggles the story chips. State is shared across roles and kept in this browser;
+**Reset demo data** (Demo menu or sign-in page) restores it.
 
 ## End-to-end walkthrough
 
@@ -43,9 +44,15 @@ Vite 8 + React 19 + Ant Design 6, `react-router` (HashRouter), single-file build
 The look comes from the design layer in `src/design` (installed by the global-demo-app-creation skill): the
 **Flat 2.0** style (Balanced effects, Neutral grey, 8px gap, radius step 3) with the Geniusee brand (accent
 #695EFE, chart palette, Raleway). Settings, brand and the default mode live in `src/design/design.config.ts`;
-the sun / moon button in the header switches light and dark. Pages never hardcode colours: `src/theme.js` maps
+**Dark mode** in the account menu switches light and dark. Pages never hardcode colours: `src/theme.js` maps
 colour roles (`G.ink`, `G.accent`, `G.posText`, ...) to CSS variables, and `src/styles.css` holds only the
 prototype's own classes. Do not edit `src/design/base` or `src/design/styles` for one screen.
+
+Layout follows the designer's readability standard (`references/ux-layout.md` in the skill): three header controls
+(Demo, notifications, account), a sidebar pinned to the screen edge (`nav: 'pinned'`, as every role's menu is
+grouped), one kind of block per row with different kinds stacked, the primary chart at full width, status counts as
+two-tier tiles, list filters behind one Filter button, and detail pages with the record first and its activity,
+files and notes below it.
 
 Key folders: `src/data` (roles, statuses, WBS map, sample data), `src/lib` (serial
 decoder, rules engine, CSV, barcode), `src/store` (shared state and actions), `src/pages` (one folder per area).

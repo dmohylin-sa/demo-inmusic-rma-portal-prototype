@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router';
-import { Layout, Menu, Badge, Button, Dropdown, Popover, Switch, Tooltip, Empty, App as AntdApp, ConfigProvider, Tag } from 'antd';
+import { Layout, Menu, Badge, Button, Dropdown, Popover, Switch, Empty, App as AntdApp, ConfigProvider, Tag } from 'antd';
 import {
-  BellOutlined, SwapOutlined, LogoutOutlined, ReloadOutlined, CompassOutlined, UserOutlined,
+  BellOutlined, SwapOutlined, LogoutOutlined, ReloadOutlined, CompassOutlined, UserOutlined, DownOutlined,
+  TagsOutlined, MoonOutlined,
 } from '@ant-design/icons';
 import { useStore } from './store/StoreContext.jsx';
 import { useUi } from './components/UiContext.jsx';
@@ -11,7 +12,6 @@ import { ROLES, S } from './data/constants.js';
 import { fmtAgo, initials } from './lib/format.js';
 import { G } from './theme.js';
 import { useDesign } from './design/base/components/DesignProvider';
-import ThemeToggle from './design/base/components/ThemeToggle';
 import Login from './pages/Login.jsx';
 import Forbidden from './pages/Forbidden.jsx';
 import DemoGuide from './pages/DemoGuide.jsx';
@@ -108,10 +108,13 @@ function Shell() {
   const { modal, message } = AntdApp.useApp();
   const nav = useNavigate();
   const loc = useLocation();
-  const { headerTheme } = useDesign();
+  const { headerTheme, mode, toggleMode } = useDesign();
   const [guide, setGuide] = useState(false);
   const [below, setBelow] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  // The two role menus (Demo menu, ribbon) are controlled, so they close when the person changes.
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [ribbonOpen, setRibbonOpen] = useState(false);
 
   // New screen or new person: start at the top of the page.
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname, me.id]);
@@ -168,6 +171,41 @@ function Shell() {
     ),
   }));
 
+  const switchRole = (id) => {
+    setDemoOpen(false);
+    setRibbonOpen(false);
+    loginAs(id);
+    nav('/dashboard');
+    message.success(`Signed in as ${state.users.find((u) => u.id === id)?.name}`);
+  };
+  const resetData = () => modal.confirm({
+    title: 'Reset demo data?',
+    content: 'All RMAs, notes and changes made in this browser go back to the sample data.',
+    okText: 'Reset',
+    onOk: () => { resetDemo(); message.success('Demo data reset'); },
+  });
+  // A switch shown inside a menu row: the row's click toggles it, so the switch itself takes no clicks.
+  const menuSwitch = (label, on) => (
+    <span className="menu-switch">{label}<Switch size="small" checked={on} tabIndex={-1} style={{ pointerEvents: 'none' }} /></span>
+  );
+
+  // Header budget (references/ux-layout.md UX9): 3 controls - the Demo menu, notifications and the account menu.
+  const demoMenu = {
+    items: [
+      { key: 'guide', icon: <CompassOutlined />, label: 'Demo guide' },
+      { key: 'role', icon: <SwapOutlined />, label: 'Switch role', children: switchItems },
+      { key: 'wbs', icon: <TagsOutlined />, label: menuSwitch('WBS notes on screens', showWbs) },
+      { type: 'divider' },
+      { key: 'reset', icon: <ReloadOutlined />, label: 'Reset demo data' },
+    ],
+    onClick: ({ key, keyPath }) => {
+      if (keyPath[keyPath.length - 1] === 'role') switchRole(key);
+      else if (key === 'guide') setGuide(true);
+      else if (key === 'wbs') setShowWbs(!showWbs);
+      else if (key === 'reset') resetData();
+    },
+  };
+
   const menu = (
     <Menu mode="inline" items={items} selectedKeys={[selected]} onClick={({ key }) => { nav(key); if (below) setCollapsed(true); }} />
   );
@@ -188,31 +226,25 @@ function Shell() {
         <span className="spacer" />
         <ConfigProvider theme={headerTheme}>
           <div className="header-tools">
-            <Tooltip title="Show which WBS user story each screen implements">
-              <label className="wbs-toggle">
-                <span>WBS notes</span> <Switch size="small" checked={showWbs} onChange={setShowWbs} />
-              </label>
-            </Tooltip>
-            <Button icon={<CompassOutlined />} onClick={() => setGuide(true)} aria-label="Demo guide">
-              <span className="hide-sm">Demo guide</span>
-            </Button>
-            <Dropdown menu={{ items: switchItems, onClick: ({ key }) => { loginAs(key); nav('/dashboard'); message.success(`Signed in as ${state.users.find((u) => u.id === key)?.name}`); } }} trigger={['click']}>
-              <Button icon={<SwapOutlined />} aria-label="Switch role"><span className="hide-sm">Switch role</span></Button>
+            <Dropdown menu={demoMenu} trigger={['click']} open={demoOpen} onOpenChange={setDemoOpen}>
+              <Button icon={<CompassOutlined />} aria-label="Demo tools">
+                <span className="hide-sm">Demo</span> <DownOutlined className="hide-sm" style={{ fontSize: 10 }} />
+              </Button>
             </Dropdown>
             <NotificationsBell />
-            <ThemeToggle />
             <Dropdown
               trigger={['click']}
               menu={{
                 items: [
                   { key: 'who', disabled: true, label: <div style={{ lineHeight: 1.3, color: G.ink }}><b>{me.name}</b><div className="small muted">{me.email}</div><div className="small">{ROLES[me.role].label}</div></div>, icon: <UserOutlined /> },
                   { type: 'divider' },
-                  { key: 'reset', icon: <ReloadOutlined />, label: 'Reset demo data' },
+                  { key: 'theme', icon: <MoonOutlined />, label: menuSwitch('Dark mode', mode === 'dark') },
+                  { type: 'divider' },
                   { key: 'out', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
                 ],
                 onClick: ({ key }) => {
                   if (key === 'out') { logout(); nav('/login'); }
-                  if (key === 'reset') modal.confirm({ title: 'Reset demo data?', content: 'All RMAs, notes and changes made in this browser go back to the sample data.', okText: 'Reset', onOk: () => { resetDemo(); message.success('Demo data reset'); } });
+                  if (key === 'theme') toggleMode();
                 },
               }}
             >
@@ -239,6 +271,9 @@ function Shell() {
             <div className="demo-ribbon">
               <Tag className="demo-pill">Demo</Tag>
               <span><b>Signed in as {ROLES[me.role].label}{me.thirdParty ? ' (3P service centre)' : ''}</b> · {me.name}{account ? ` · ${account.name}` : ''}{centre ? ` · ${centre.name}` : ''}</span>
+              <Dropdown menu={{ items: switchItems, onClick: ({ key }) => switchRole(key) }} trigger={['click']} open={ribbonOpen} onOpenChange={setRibbonOpen}>
+                <Button type="link" size="small" icon={<SwapOutlined />} className="demo-ribbon-switch">Switch role</Button>
+              </Dropdown>
               <span className="demo-ribbon-note">Concept prototype by Geniusee · all data is fictional sample data</span>
             </div>
             <Routes>

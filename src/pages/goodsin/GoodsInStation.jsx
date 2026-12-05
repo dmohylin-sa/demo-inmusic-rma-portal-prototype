@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
-  Row, Col, Card, Input, Button, Alert, Select, Radio, Checkbox, Upload, Space, Tag, Result, Empty, App as AntdApp, Tooltip,
+  Row, Col, Card, Input, Button, Alert, Select, Radio, Checkbox, Upload, Space, Flex, Tag, Result, Empty, App as AntdApp, Tooltip,
 } from 'antd';
 import {
   ScanOutlined, CheckCircleOutlined, CameraOutlined, EnvironmentOutlined, UserSwitchOutlined, WarningOutlined,
@@ -9,7 +9,7 @@ import {
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { S, CONDITIONS, RETURN_ACCESSORIES, STATUS } from '../../data/constants.js';
-import { PageHeader, StatusTag, SerialText, ProductThumb, Kv } from '../../components/common.jsx';
+import { PageHeader, StatusTag, SerialText, ProductThumb, KvColumns } from '../../components/common.jsx';
 import StageRail from '../../components/StageRail.jsx';
 import { decodeSerial } from '../../lib/serial.js';
 import { dayjs, fmtDateTime } from '../../lib/format.js';
@@ -169,185 +169,69 @@ export default function GoodsInStation() {
         ] : null}
       />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={rma ? 15 : 24}>
-          {!rma || step === 3 ? null : (
-            <Card style={{ marginBottom: 16 }} styles={{ body: { padding: '14px 18px 10px' } }}>
-              <StageRail stages={STEPS} current={step} />
-            </Card>
-          )}
-
-          {!rma && (
-            <div className="scan-box">
-              <span className="icon-chip" style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, width: 64, height: 64, fontSize: 30, marginBottom: 12 }}><BarcodeOutlined /></span>
-              <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 4 }}>Scan the parcel&apos;s RMA label</div>
-              <div className="muted" style={{ marginBottom: 16 }}>A USB or camera scanner types into this box. You can also type the RMA number.</div>
-              <Space.Compact style={{ width: '100%', maxWidth: 560 }}>
-                <Input
-                  ref={inputRef}
-                  autoFocus
-                  size="large"
-                  prefix={<ScanOutlined />}
-                  placeholder="Scan QR / barcode or type RMA number"
-                  value={scan}
-                  onChange={(e) => setScan(e.target.value)}
-                  onPressEnter={() => doScan(scan)}
-                />
-                <Button size="large" type="primary" onClick={() => doScan(scan)}>Scan</Button>
-              </Space.Compact>
-              {error ? <Alert type="error" showIcon title={error} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
-              {info ? <Alert type="info" showIcon title={info} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
-              <div style={{ marginTop: 20 }}>
-                <div className="muted small" style={{ fontWeight: 700, marginBottom: 8 }}>Simulate a scan - parcels expected at this site</div>
-                {expected.length ? (
-                  <Space wrap style={{ justifyContent: 'center' }}>
-                    {expected.map((r) => (
-                      <Tag key={r.id} onClick={() => { setScan(r.rmaNo); doScan(`${r.rmaNo}|${r.serial}`); }}
-                        style={{ cursor: 'pointer', background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed, border: `1px solid ${G.bg3}`, padding: '4px 12px', fontSize: 13 }}>
-                        <ScanOutlined /> {r.rmaNo} · {r.productName}
-                      </Tag>
-                    ))}
-                  </Space>
-                ) : <span className="muted small">No parcels expected. Approve an RMA as a CX agent to create one.</span>}
-              </div>
+      <Flex vertical gap={24}>
+        {!rma && (
+          <div className="scan-box">
+            <span className="icon-chip" style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, width: 64, height: 64, fontSize: 30, marginBottom: 12 }}><BarcodeOutlined /></span>
+            <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 4 }}>Scan the parcel&apos;s RMA label</div>
+            <div className="muted" style={{ marginBottom: 16 }}>A USB or camera scanner types into this box. You can also type the RMA number.</div>
+            <Space.Compact style={{ width: '100%', maxWidth: 560 }}>
+              <Input
+                ref={inputRef}
+                autoFocus
+                size="large"
+                prefix={<ScanOutlined />}
+                placeholder="Scan QR / barcode or type RMA number"
+                value={scan}
+                onChange={(e) => setScan(e.target.value)}
+                onPressEnter={() => doScan(scan)}
+              />
+              <Button size="large" type="primary" onClick={() => doScan(scan)}>Scan</Button>
+            </Space.Compact>
+            {error ? <Alert type="error" showIcon title={error} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
+            {info ? <Alert type="info" showIcon title={info} style={{ marginTop: 16, textAlign: 'left', maxWidth: 560, marginInline: 'auto' }} /> : null}
+            <div style={{ marginTop: 20 }}>
+              <div className="muted small" style={{ fontWeight: 700, marginBottom: 8 }}>Simulate a scan - parcels expected at this site</div>
+              {expected.length ? (
+                <Space wrap style={{ justifyContent: 'center' }}>
+                  {expected.map((r) => (
+                    <Tag key={r.id} onClick={() => { setScan(r.rmaNo); doScan(`${r.rmaNo}|${r.serial}`); }}
+                      style={{ cursor: 'pointer', background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed, border: `1px solid ${G.bg3}`, padding: '4px 12px', fontSize: 13 }}>
+                      <ScanOutlined /> {r.rmaNo} · {r.productName}
+                    </Tag>
+                  ))}
+                </Space>
+              ) : <span className="muted small">No parcels expected. Approve an RMA as a CX agent to create one.</span>}
             </div>
-          )}
+          </div>
+        )}
 
-          {rma && step >= 1 && step < 3 && (
+        {rma && step >= 1 && step < 3 ? (
+          <Flex vertical gap={12}>
             <Alert
               type="success"
               showIcon
               icon={<CheckCircleOutlined />}
-              style={{ marginBottom: 16 }}
               title={<b>{rma.rmaNo} received</b>}
               description={<span>Date Received stamped {fmtDateTime(rma.dateReceived)} by {rma.receivedBy}. <ApiOutlined /> Freshdesk ticket #{rma.ticketNo} updated and the customer notified.</span>}
             />
-          )}
-          {info && rma && step < 3 ? <Alert type="info" showIcon title={info} style={{ marginBottom: 16 }} closable onClose={() => setInfo(null)} /> : null}
+            {info ? <Alert type="info" showIcon title={info} closable onClose={() => setInfo(null)} /> : null}
+          </Flex>
+        ) : null}
 
-          {rma && step === 1 && (
-            <Card title="Step 2 - Verify the unit against the request">
-              <Row gutter={[16, 12]}>
-                <Col xs={24} md={12}>
-                  <div className="small muted" style={{ fontWeight: 700 }}>Serial on the request</div>
-                  <div style={{ margin: '4px 0 10px' }}><SerialText serial={rma.serial} /></div>
-                  <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Serial on the unit</div>
-                  <Input value={vSerial} onChange={(e) => setVSerial(e.target.value)} prefix={<BarcodeOutlined />} placeholder="Scan or type the serial, or TBA" />
-                  <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.ink3 }}>
-                    {decoded?.valid ? decoded.label : decoded?.tba ? 'Serial unknown (TBA)' : vSerial ? 'Not in the inMusic format' : ''}
-                    {vSerial && vSerial !== rma.serial ? <b style={{ color: G.warnPressed }}> · differs from the request</b> : null}
-                  </div>
-                </Col>
-                <Col xs={24} md={12}>
-                  <div className="small muted" style={{ fontWeight: 700 }}>Product on the request</div>
-                  <div style={{ margin: '4px 0 10px', fontWeight: 700 }}>{rma.brand} {rma.productName}</div>
-                  <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Product received</div>
-                  <Select value={vProduct} onChange={setVProduct} options={productOptions} showSearch optionFilterProp="label" style={{ width: '100%' }} />
-                  {vProduct !== rma.productId ? <div className="small" style={{ color: G.warnPressed, fontWeight: 700, marginTop: 4 }}>Differs from the request</div> : null}
-                </Col>
-                <Col xs={24}>
-                  <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>
-                    Physical condition <span className="muted">(customer said: {rma.condition})</span>
-                  </div>
-                  <Radio.Group value={vCondition} onChange={(e) => setVCondition(e.target.value)} optionType="button" buttonStyle="solid"
-                    options={CONDITIONS.map((c) => ({ value: c, label: c }))} style={{ flexWrap: 'wrap', display: 'flex', gap: 4 }} />
-                  <Input.TextArea rows={2} style={{ marginTop: 8 }} value={vComment} onChange={(e) => setVComment(e.target.value)}
-                    placeholder={vCondition === 'Like New' ? 'Optional comment' : 'Required: describe marks, damage or wear'} />
-                </Col>
-                <Col xs={24}>
-                  <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Accessories physically received</div>
-                  <Checkbox.Group value={vAcc} onChange={setVAcc} style={{ width: '100%' }}>
-                    <Row gutter={[8, 6]}>
-                      {RETURN_ACCESSORIES.map((a) => (
-                        <Col xs={24} sm={12} key={a}>
-                          <Checkbox value={a}>
-                            {a}{' '}
-                            {requested.includes(a) ? <Tag style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, border: 'none', fontSize: 10.5 }}>on request</Tag> : null}
-                          </Checkbox>
-                        </Col>
-                      ))}
-                    </Row>
-                  </Checkbox.Group>
-                  <div className="muted small" style={{ marginTop: 6 }}>Untick anything listed on the request that is not in the box.</div>
-                </Col>
-                <Col xs={24}>
-                  <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Photos of the unit</div>
-                  <Space wrap>
-                    <Upload multiple listType="text" fileList={photos} beforeUpload={() => false} onChange={({ fileList }) => setPhotos(fileList)} accept="image/*,video/*">
-                      <Button icon={<CameraOutlined />}>Add photos</Button>
-                    </Upload>
-                    <Button type="link" onClick={() => setPhotos((p) => [...p, { uid: `s${Date.now()}`, name: `Goods-in photo ${p.length + 1}.jpg`, status: 'done' }])}>Take sample photo</Button>
-                  </Space>
-                </Col>
-              </Row>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
-                <Button onClick={reset}>Cancel</Button>
-                <Button type="primary" icon={<CheckCircleOutlined />} onClick={confirmVerify}>Confirm verification</Button>
-              </div>
-            </Card>
-          )}
-
-          {rma && step === 2 && (
-            <>
-              {discrepancies && discrepancies.length ? (
-                <Alert type="warning" showIcon icon={<WarningOutlined />} style={{ marginBottom: 16 }}
-                  title={<b>CX agent notified - {discrepancies.length} discrepancy(ies)</b>}
-                  description={<ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{discrepancies.map((d) => <li key={d}>{d}</li>)}</ul>} />
-              ) : discrepancies ? (
-                <Alert type="success" showIcon style={{ marginBottom: 16 }} title="Unit matches the request - no follow-up needed" />
-              ) : null}
-              <Card title="Step 3 - Book a location and assign a technician">
-                <Row gutter={[16, 12]}>
-                  <Col xs={24} md={12}>
-                    <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}><EnvironmentOutlined /> Warehouse location</div>
-                    <Select value={location} onChange={setLocation} placeholder="Pick a location" style={{ width: '100%' }}
-                      options={(centre?.locations || []).map((l) => ({ value: l, label: l }))} />
-                    <div className="muted small" style={{ marginTop: 4 }}>Locations are set up per service centre by the Super Admin.</div>
-                  </Col>
-                  <Col xs={24} md={12}>
-                    <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}><UserSwitchOutlined /> Service technician</div>
-                    <Select value={techId} onChange={setTechId} placeholder="Pick a technician" style={{ width: '100%' }}
-                      options={techs.map((t) => ({ value: t.id, label: `${t.name} - ${openJobs(t.id)} open job(s)` }))}
-                      notFoundContent="No technicians set up for this centre" />
-                    <div className="muted small" style={{ marginTop: 4 }}>Date Assigned is stamped and the job appears in the technician&apos;s Jobs Waiting list.</div>
-                  </Col>
-                </Row>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-                  <Button onClick={() => setStep(1)}>Back to verification</Button>
-                  <Button type="primary" icon={<CheckCircleOutlined />} onClick={confirmAssign}>Book &amp; assign</Button>
-                </div>
-              </Card>
-            </>
-          )}
-
-          {rma && step === 3 && (
-            <Card>
-              <Result
-                status="success"
-                title={`Job is now in ${assigned?.tech || userById(rma.techId)?.name}'s Jobs Waiting list`}
-                subTitle={`${rma.rmaNo} booked to location ${assigned?.location || rma.location} at ${centre?.name}.`}
-                extra={[
-                  <Button key="n" type="primary" icon={<ReloadOutlined />} onClick={reset}>Scan next parcel</Button>,
-                  <Button key="p" icon={<PrinterOutlined />} onClick={() => message.info('Location label sent to the goods-in printer (simulated)')}>Print location label</Button>,
-                ]}
-              >
-                <StageRail stages={STEPS} current={3} />
-              </Result>
-            </Card>
-          )}
-        </Col>
-
+        {/* The unit being received: identity, status and the receiving rail, before the step form. */}
         {rma ? (
-          <Col xs={24} lg={9}>
-            <Card title="Parcel" extra={<StatusTag status={rma.status} />}>
-              <Space size={12} style={{ marginBottom: 14 }}>
+          <Card title="Parcel" extra={<StatusTag status={rma.status} />}>
+            <Flex vertical gap={16}>
+              <Space size={12}>
                 <ProductThumb product={product} size={48} />
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 16, color: G.accentPressed }}>{rma.rmaNo}</div>
                   <div style={{ fontWeight: 700 }}>{rma.brand} {rma.productName}</div>
                 </div>
               </Space>
-              <Kv rows={[
+              {step < 3 ? <StageRail stages={STEPS} current={step} /> : null}
+              <KvColumns rows={[
                 ['Account', rma.accountName],
                 ['Customer', rma.customerName],
                 ['Serial', <SerialText key="s" serial={rma.serial} hover={false} />],
@@ -355,36 +239,147 @@ export default function GoodsInStation() {
                 ['Accessories stated', requested.length ? requested.join(', ') : 'None listed'],
                 ['Consignment', rma.consignmentNo || '-'],
               ]} />
-              <div className="panel small" style={{ marginTop: 14 }}>
+              <div className="panel small">
                 Goods-in sees only what is needed to receive the unit. Fault details, repair records, costs and the product database are hidden for this role.
               </div>
-            </Card>
-          </Col>
+            </Flex>
+          </Card>
         ) : null}
-      </Row>
 
-      <Card title={`Today's receipts at ${centre?.name?.replace('inMusic ', '') || 'this site'}`} style={{ marginTop: 16 }}
-        extra={<span className="muted small">{todays.length} unit(s)</span>}>
-        {todays.length ? todays.map((r) => (
-          <div className="file-row" key={r.id}>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontWeight: 700 }}>{r.rmaNo} · {r.brand} {r.productName}</div>
-              <div className="muted small">
-                {dayjs(r.dateReceived).format('HH:mm')} · {r.receivedBy}
-                {r.location ? ` · ${r.location}` : ' · no location yet'}
-                {r.techId ? ` · ${userById(r.techId)?.name}` : ''}
-                {r.received?.discrepancies?.length ? ' · discrepancy flagged' : ''}
-              </div>
+        {rma && step === 1 && (
+          <Card title="Step 2 - Verify the unit against the request">
+            <Row gutter={[16, 12]}>
+              <Col xs={24} md={12}>
+                <div className="small muted" style={{ fontWeight: 700 }}>Serial on the request</div>
+                <div style={{ margin: '4px 0 10px' }}><SerialText serial={rma.serial} /></div>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Serial on the unit</div>
+                <Input value={vSerial} onChange={(e) => setVSerial(e.target.value)} prefix={<BarcodeOutlined />} placeholder="Scan or type the serial, or TBA" />
+                <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.ink3 }}>
+                  {decoded?.valid ? decoded.label : decoded?.tba ? 'Serial unknown (TBA)' : vSerial ? 'Not in the inMusic format' : ''}
+                  {vSerial && vSerial !== rma.serial ? <b style={{ color: G.warnPressed }}> · differs from the request</b> : null}
+                </div>
+              </Col>
+              <Col xs={24} md={12}>
+                <div className="small muted" style={{ fontWeight: 700 }}>Product on the request</div>
+                <div style={{ margin: '4px 0 10px', fontWeight: 700 }}>{rma.brand} {rma.productName}</div>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Product received</div>
+                <Select value={vProduct} onChange={setVProduct} options={productOptions} showSearch optionFilterProp="label" style={{ width: '100%' }} />
+                {vProduct !== rma.productId ? <div className="small" style={{ color: G.warnPressed, fontWeight: 700, marginTop: 4 }}>Differs from the request</div> : null}
+              </Col>
+              <Col xs={24}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>
+                  Physical condition <span className="muted">(customer said: {rma.condition})</span>
+                </div>
+                <Radio.Group value={vCondition} onChange={(e) => setVCondition(e.target.value)} optionType="button" buttonStyle="solid"
+                  options={CONDITIONS.map((c) => ({ value: c, label: c }))} style={{ flexWrap: 'wrap', display: 'flex', gap: 4 }} />
+                <Input.TextArea rows={2} style={{ marginTop: 8 }} value={vComment} onChange={(e) => setVComment(e.target.value)}
+                  placeholder={vCondition === 'Like New' ? 'Optional comment' : 'Required: describe marks, damage or wear'} />
+              </Col>
+              <Col xs={24}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Accessories physically received</div>
+                <Checkbox.Group value={vAcc} onChange={setVAcc} style={{ width: '100%' }}>
+                  <Row gutter={[8, 6]}>
+                    {RETURN_ACCESSORIES.map((a) => (
+                      <Col xs={24} sm={12} key={a}>
+                        <Checkbox value={a}>
+                          {a}{' '}
+                          {requested.includes(a) ? <Tag style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, border: 'none', fontSize: 10.5 }}>on request</Tag> : null}
+                        </Checkbox>
+                      </Col>
+                    ))}
+                  </Row>
+                </Checkbox.Group>
+                <div className="muted small" style={{ marginTop: 6 }}>Untick anything listed on the request that is not in the box.</div>
+              </Col>
+              <Col xs={24}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Photos of the unit</div>
+                <Space wrap>
+                  <Upload multiple listType="text" fileList={photos} beforeUpload={() => false} onChange={({ fileList }) => setPhotos(fileList)} accept="image/*,video/*">
+                    <Button icon={<CameraOutlined />}>Add photos</Button>
+                  </Upload>
+                  <Button type="link" onClick={() => setPhotos((p) => [...p, { uid: `s${Date.now()}`, name: `Goods-in photo ${p.length + 1}.jpg`, status: 'done' }])}>Take sample photo</Button>
+                </Space>
+              </Col>
+            </Row>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+              <Button onClick={reset}>Cancel</Button>
+              <Button type="primary" icon={<CheckCircleOutlined />} onClick={confirmVerify}>Confirm verification</Button>
             </div>
-            <StatusTag status={r.status} />
-            {r.status === S.RECEIVED && !r.techId ? (
-              <Tooltip title="Finish verification and assignment">
-                <Button size="small" onClick={() => open(r, true)}>Continue</Button>
-              </Tooltip>
+          </Card>
+        )}
+
+        {rma && step === 2 && (
+          <Flex vertical gap={24}>
+            {discrepancies && discrepancies.length ? (
+              <Alert type="warning" showIcon icon={<WarningOutlined />}
+                title={<b>CX agent notified - {discrepancies.length} discrepancy(ies)</b>}
+                description={<ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{discrepancies.map((d) => <li key={d}>{d}</li>)}</ul>} />
+            ) : discrepancies ? (
+              <Alert type="success" showIcon title="Unit matches the request - no follow-up needed" />
             ) : null}
-          </div>
-        )) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing received yet today" />}
-      </Card>
+            <Card title="Step 3 - Book a location and assign a technician">
+              <Row gutter={[16, 12]}>
+                <Col xs={24} md={12}>
+                  <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}><EnvironmentOutlined /> Warehouse location</div>
+                  <Select value={location} onChange={setLocation} placeholder="Pick a location" style={{ width: '100%' }}
+                    options={(centre?.locations || []).map((l) => ({ value: l, label: l }))} />
+                  <div className="muted small" style={{ marginTop: 4 }}>Locations are set up per service centre by the Super Admin.</div>
+                </Col>
+                <Col xs={24} md={12}>
+                  <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}><UserSwitchOutlined /> Service technician</div>
+                  <Select value={techId} onChange={setTechId} placeholder="Pick a technician" style={{ width: '100%' }}
+                    options={techs.map((t) => ({ value: t.id, label: `${t.name} - ${openJobs(t.id)} open job(s)` }))}
+                    notFoundContent="No technicians set up for this centre" />
+                  <div className="muted small" style={{ marginTop: 4 }}>Date Assigned is stamped and the job appears in the technician&apos;s Jobs Waiting list.</div>
+                </Col>
+              </Row>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+                <Button onClick={() => setStep(1)}>Back to verification</Button>
+                <Button type="primary" icon={<CheckCircleOutlined />} onClick={confirmAssign}>Book &amp; assign</Button>
+              </div>
+            </Card>
+          </Flex>
+        )}
+
+        {rma && step === 3 && (
+          <Card>
+            <Result
+              status="success"
+              title={`Job is now in ${assigned?.tech || userById(rma.techId)?.name}'s Jobs Waiting list`}
+              subTitle={`${rma.rmaNo} booked to location ${assigned?.location || rma.location} at ${centre?.name}.`}
+              extra={[
+                <Button key="n" type="primary" icon={<ReloadOutlined />} onClick={reset}>Scan next parcel</Button>,
+                <Button key="p" icon={<PrinterOutlined />} onClick={() => message.info('Location label sent to the goods-in printer (simulated)')}>Print location label</Button>,
+              ]}
+            >
+              <StageRail stages={STEPS} current={3} />
+            </Result>
+          </Card>
+        )}
+
+        <Card title={`Today's receipts at ${centre?.name?.replace('inMusic ', '') || 'this site'}`}
+          extra={<span className="muted small">{todays.length} unit(s)</span>}>
+          {todays.length ? todays.map((r) => (
+            <div className="file-row" key={r.id}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontWeight: 700 }}>{r.rmaNo} · {r.brand} {r.productName}</div>
+                <div className="muted small">
+                  {dayjs(r.dateReceived).format('HH:mm')} · {r.receivedBy}
+                  {r.location ? ` · ${r.location}` : ' · no location yet'}
+                  {r.techId ? ` · ${userById(r.techId)?.name}` : ''}
+                  {r.received?.discrepancies?.length ? ' · discrepancy flagged' : ''}
+                </div>
+              </div>
+              <StatusTag status={r.status} />
+              {r.status === S.RECEIVED && !r.techId ? (
+                <Tooltip title="Finish verification and assignment">
+                  <Button size="small" onClick={() => open(r, true)}>Continue</Button>
+                </Tooltip>
+              ) : null}
+            </div>
+          )) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing received yet today" />}
+        </Card>
+      </Flex>
     </div>
   );
 }

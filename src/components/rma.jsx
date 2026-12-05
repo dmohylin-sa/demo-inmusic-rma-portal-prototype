@@ -1,13 +1,13 @@
 // RMA building blocks shared by the retailer, CX, goods-in, technician and admin views.
 import { useEffect, useState } from 'react';
-import { Modal, Button, Timeline, Input, Segmented, Space, Table, Tag, Empty, App as AntdApp, Tooltip } from 'antd';
+import { Modal, Button, Timeline, Input, Segmented, Table, Tag, Empty, App as AntdApp, Tooltip, Grid } from 'antd';
 import { PrinterOutlined, LockOutlined, GlobalOutlined, SendOutlined, ApiOutlined, MailOutlined, AlertOutlined, EditOutlined, CheckCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import QRCode from 'qrcode';
 import { useStore } from '../store/StoreContext.jsx';
 import { code39Bars } from '../lib/barcode.js';
 import { fmtDate, fmtDateTime, fmtAgo, initials } from '../lib/format.js';
 import { prettySerial } from '../lib/serial.js';
-import { StatusTag, HeatDays, ProductCell, SerialText } from './common.jsx';
+import { StatusTag, HeatDays, ProductCell, SerialText, Kv } from './common.jsx';
 import { STAGES, stageIndex, S } from '../data/constants.js';
 import StageRail from './StageRail.jsx';
 import { G } from '../theme.js';
@@ -140,6 +140,8 @@ export function ActivityFeed({ rma, audience = 'internal', max }) {
 export function NotesPanel({ rma, mode = 'staff', readOnly = false }) {
   const { addNote } = useStore();
   const { message } = AntdApp.useApp();
+  // The two visibility options do not fit side by side on a phone: stack them there.
+  const screens = Grid.useBreakpoint();
   const [text, setText] = useState('');
   const [vis, setVis] = useState(mode === 'retailer' ? 'public' : 'internal');
   const thread = (rma.notesThread || []).filter((n) => (mode === 'retailer' ? n.visibility === 'public' : true));
@@ -170,7 +172,7 @@ export function NotesPanel({ rma, mode = 'staff', readOnly = false }) {
       {!readOnly && (
         <div>
           {mode !== 'retailer' && (
-            <Segmented size="small" value={vis} onChange={setVis} style={{ marginBottom: 8 }}
+            <Segmented size="small" value={vis} onChange={setVis} style={{ marginBottom: 8 }} orientation={screens.sm === false ? 'vertical' : 'horizontal'}
               options={[{ value: 'internal', label: <span><LockOutlined /> Internal note (staff and 3P only)</span> }, { value: 'public', label: <span><GlobalOutlined /> Public note (emails customer)</span> }]} />
           )}
           <Input.TextArea rows={3} value={text} onChange={(e) => setText(e.target.value)}

@@ -1,10 +1,10 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { App as AntdApp, ConfigProvider, type ThemeConfig } from 'antd';
 import { buildDesign } from '../theme';
-import type { DesignConfig, ResolvedBrand, ThemeMode } from '../types';
+import type { DesignConfig, NavMode, ResolvedBrand, ThemeMode } from '../types';
 
 // Wraps the app in antd's ConfigProvider + <App>, owns the light / dark mode and applies
-// the design: <html data-theme data-design-style data-design-variants> and the --ds-* CSS
+// the design: <html data-theme data-design-style data-design-variants data-nav> and the --ds-* CSS
 // variables that base/styles.css and the active style's style.css read.
 
 const STORAGE_KEY = 'ui-theme-mode';
@@ -22,6 +22,8 @@ type DesignValue = {
   brand: ResolvedBrand;
   /** Space between cards in px, for Row gutter / Flex gap. */
   gap: number;
+  /** Sidebar placement from design.config.ts: 'pinned' to the screen edge, or 'floating' where the style floats it. */
+  nav: NavMode;
 };
 
 const DesignContext = createContext<DesignValue | null>(null);
@@ -46,6 +48,7 @@ export function DesignProvider({ config, children }: { config: DesignConfig; chi
     () => readSavedMode() ?? (defaultMode === 'system' ? systemMode() : defaultMode),
   );
   const built = useMemo(() => buildDesign(config, mode), [config, mode]);
+  const nav: NavMode = config.nav === 'pinned' ? 'pinned' : 'floating';
 
   const setMode = useCallback((next: ThemeMode) => {
     setModeState(next);
@@ -62,6 +65,7 @@ export function DesignProvider({ config, children }: { config: DesignConfig; chi
     root.dataset.theme = mode;
     root.dataset.designStyle = built.styleId;
     root.dataset.designVariants = built.variantWords;
+    root.dataset.nav = nav;
     root.style.colorScheme = mode;
     // The --ds-* variables go into one <style> rule on :root (not inline on <html>), so a style's
     // own @supports / @media rules (:root[data-design-style=...]) can still override them, and a
@@ -73,7 +77,7 @@ export function DesignProvider({ config, children }: { config: DesignConfig; chi
       document.head.appendChild(tag);
     }
     tag.textContent = `:root{${Object.entries(built.cssVars).map(([k, v]) => `${k}:${v};`).join('')}}`;
-  }, [mode, built]);
+  }, [mode, built, nav]);
 
   useEffect(() => {
     if (notesShown || !built.brand.notes.length) return;
@@ -91,8 +95,9 @@ export function DesignProvider({ config, children }: { config: DesignConfig; chi
       headerTheme: built.headerTheme,
       brand: built.brand,
       gap: built.gap,
+      nav,
     }),
-    [mode, setMode, toggleMode, built],
+    [mode, setMode, toggleMode, built, nav],
   );
 
   return (

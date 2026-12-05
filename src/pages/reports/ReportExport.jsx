@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Row, Col, Card, Checkbox, Select, DatePicker, Button, Table, Alert, Space, Segmented, App as AntdApp } from 'antd';
+import { Row, Col, Card, Checkbox, Select, DatePicker, Button, Table, Alert, Space, Segmented, Flex, App as AntdApp } from 'antd';
 import { DownloadOutlined, ThunderboltOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { S, STATUS } from '../../data/constants.js';
@@ -106,64 +106,64 @@ export default function ReportExport() {
           <Button key="r" icon={<ReloadOutlined />} onClick={resetAll}>Reset</Button>,
         ]}
       />
-      <Alert type="warning" showIcon style={{ marginBottom: 16 }}
-        title={<span><b>Custom Report Export - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
-        description="Partners would get the same tool limited to their own account (Partner Performance Portal, also Phase 2)." />
-      {preset ? <Alert type="info" showIcon closable onClose={() => setPreset(null)} style={{ marginBottom: 16 }} title={`Preset: completed repairs at ${preset}, by completion date, with parts, labour and fault categories - match these against the partner's invoice lines.`} /> : null}
+      <Flex vertical gap={24}>
+        <Alert type="warning" showIcon
+          title={<span><b>Custom Report Export - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
+          description="Partners would get the same tool limited to their own account (Partner Performance Portal, also Phase 2)." />
+        {preset ? <Alert type="info" showIcon closable onClose={() => setPreset(null)} title={`Preset: completed repairs at ${preset}, by completion date, with parts, labour and fault categories - match these against the partner's invoice lines.`} /> : null}
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={8}>
-          <Card title="Fields" extra={<Space size={4}><Button size="small" type="link" onClick={() => setFields(FIELDS.map((f) => f.key))}>All</Button><Button size="small" type="link" onClick={() => setFields([])}>None</Button></Space>}>
-            <Checkbox.Group value={fields} onChange={setFields} style={{ width: '100%', display: 'block' }}>
+        <Card title="Fields" extra={<Space size={4}><Button size="small" type="link" onClick={() => setFields(FIELDS.map((f) => f.key))}>All</Button><Button size="small" type="link" onClick={() => setFields([])}>None</Button></Space>}>
+          <Checkbox.Group value={fields} onChange={setFields} style={{ width: '100%', display: 'block' }}>
+            <Row gutter={[24, 16]}>
               {groups.map((g) => (
-                <div key={g} style={{ marginBottom: 12 }}>
+                <Col xs={24} md={12} xl={8} key={g}>
                   <div className="eyebrow" style={{ color: G.accentPressed, marginBottom: 6 }}>{g}</div>
                   <Row gutter={[6, 4]}>
                     {FIELDS.filter((f) => f.group === g).map((f) => (
-                      <Col xs={12} key={f.key}><Checkbox value={f.key}><span className="small">{f.label}</span></Checkbox></Col>
+                      <Col xs={12} md={24} key={f.key}><Checkbox value={f.key}><span className="small">{f.label}</span></Checkbox></Col>
                     ))}
                   </Row>
-                </div>
+                </Col>
               ))}
-            </Checkbox.Group>
-          </Card>
-        </Col>
-        <Col xs={24} lg={16}>
-          <Card title="Criteria" style={{ marginBottom: 16 }}>
-            <Row gutter={[10, 10]}>
-              <Col xs={24} md={10}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Date</div>
-                <Segmented size="small" value={basis} onChange={setBasis} style={{ marginBottom: 6 }}
-                  options={[{ value: 'createdAt', label: 'Raised' }, { value: 'dateReceived', label: 'Received' }, { value: 'dateCompleted', label: 'Completed' }]} />
-                <DatePicker.RangePicker value={range} onChange={setRange} style={{ width: '100%' }} format="DD MMM YYYY" />
-              </Col>
-              <Col xs={24} md={14}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Service centre</div>
-                <Select mode="multiple" allowClear placeholder="All centres" value={centres} onChange={setCentres} style={{ width: '100%' }}
-                  options={state.centres.map((c) => ({ value: c.id, label: c.name }))} />
-              </Col>
-              <Col xs={24} md={14}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Status</div>
-                <Select mode="multiple" allowClear placeholder="All statuses" value={statuses} onChange={setStatuses} style={{ width: '100%' }}
-                  options={Object.entries(STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
-              </Col>
-              <Col xs={24} md={10}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Brand</div>
-                <Select allowClear placeholder="All brands" value={brand} onChange={setBrand} style={{ width: '100%' }}
-                  options={[...new Set(state.products.map((p) => p.brand))].map((b) => ({ value: b, label: b }))} />
-              </Col>
             </Row>
-          </Card>
-          <Card title={`Preview - ${rows.length} row(s), ${cols.length} column(s)`}
-            extra={<Button type="primary" icon={<DownloadOutlined />} onClick={exportCsv} disabled={!rows.length || !cols.length}>Export CSV</Button>}>
-            <Table size="small" rowKey="id" dataSource={rows} pagination={rows.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
-              scroll={{ x: Math.max(600, cols.length * 140) }}
-              locale={{ emptyText: 'No RMAs match these criteria' }}
-              columns={cols.map((c) => ({ title: c.label, key: c.key, render: (_, r) => <span className="small">{c.get(r)}</span> }))} />
-            <div className="muted small" style={{ marginTop: 8 }}>Excel-compatible CSV (UTF-8). Opens directly in Excel or Google Sheets.</div>
-          </Card>
-        </Col>
-      </Row>
+          </Checkbox.Group>
+        </Card>
+
+        <Card title="Criteria">
+          <Row gutter={[10, 10]}>
+            <Col xs={24} md={10}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Date</div>
+              <Segmented size="small" value={basis} onChange={setBasis} style={{ marginBottom: 6 }}
+                options={[{ value: 'createdAt', label: 'Raised' }, { value: 'dateReceived', label: 'Received' }, { value: 'dateCompleted', label: 'Completed' }]} />
+              <DatePicker.RangePicker value={range} onChange={setRange} style={{ width: '100%' }} format="DD MMM YYYY" />
+            </Col>
+            <Col xs={24} md={14}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Service centre</div>
+              <Select mode="multiple" allowClear placeholder="All centres" value={centres} onChange={setCentres} style={{ width: '100%' }}
+                options={state.centres.map((c) => ({ value: c.id, label: c.name }))} />
+            </Col>
+            <Col xs={24} md={14}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Status</div>
+              <Select mode="multiple" allowClear placeholder="All statuses" value={statuses} onChange={setStatuses} style={{ width: '100%' }}
+                options={Object.entries(STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
+            </Col>
+            <Col xs={24} md={10}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Brand</div>
+              <Select allowClear placeholder="All brands" value={brand} onChange={setBrand} style={{ width: '100%' }}
+                options={[...new Set(state.products.map((p) => p.brand))].map((b) => ({ value: b, label: b }))} />
+            </Col>
+          </Row>
+        </Card>
+
+        <Card title={`Preview - ${rows.length} row(s), ${cols.length} column(s)`}
+          extra={<Button type="primary" icon={<DownloadOutlined />} onClick={exportCsv} disabled={!rows.length || !cols.length}>Export CSV</Button>}>
+          <Table size="small" rowKey="id" dataSource={rows} pagination={rows.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
+            scroll={{ x: Math.max(600, cols.length * 140) }}
+            locale={{ emptyText: 'No RMAs match these criteria' }}
+            columns={cols.map((c) => ({ title: c.label, key: c.key, render: (_, r) => <span className="small">{c.get(r)}</span> }))} />
+          <div className="muted small" style={{ marginTop: 8 }}>Excel-compatible CSV (UTF-8). Opens directly in Excel or Google Sheets.</div>
+        </Card>
+      </Flex>
     </div>
   );
 }

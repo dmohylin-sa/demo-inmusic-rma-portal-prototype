@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Card, Row, Col, Input, Select, Button, Tag, Space, Segmented, Table, Modal, Form, InputNumber, Alert, Empty, App as AntdApp } from 'antd';
+import { Card, Row, Col, Input, Select, Button, Tag, Space, Segmented, Table, Modal, Form, InputNumber, Alert, Empty, Flex, App as AntdApp } from 'antd';
 import { SearchOutlined, PlusOutlined, CloudUploadOutlined, AppstoreOutlined, UnorderedListOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader, ProductThumb } from '../../components/common.jsx';
+import { useDesign } from '../../design/base/components/DesignProvider';
+import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { PRODUCT_CATEGORIES } from '../../data/constants.js';
 import { fmtDate } from '../../lib/format.js';
 import { G } from '../../theme.js';
@@ -26,6 +28,7 @@ export default function ProductList() {
   const { state, me, visibleProducts, isEmbargoed, createProduct, accountById } = useStore();
   const { message } = AntdApp.useApp();
   const nav = useNavigate();
+  const { gap } = useDesign();
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState(null);
   const [cat, setCat] = useState(null);
@@ -46,6 +49,8 @@ export default function ProductList() {
   }), [products, brand, cat, q, staff]);
 
   const brands = [...new Set(products.map((p) => p.brand))].sort();
+  const activeFilters = (brand ? 1 : 0) + (cat ? 1 : 0);
+  const resetFilters = () => { setBrand(null); setCat(null); };
   const title = partner ? 'Product library' : 'Product database';
   const desc = {
     retailer: 'Marketing and sales material for the products inMusic supplies to you - images, sales decks and spec sheets to download.',
@@ -87,64 +92,74 @@ export default function ProductList() {
         ] : null}
       />
 
-      {partner ? (
-        <Alert style={{ marginBottom: 16 }} type="info" showIcon icon={<EyeInvisibleOutlined />}
-          title="Embargoed products are hidden until their embargo date"
-          description={me.role === 'retailer'
-            ? `Showing products for the brands inMusic supplies to ${acc?.name}. Unreleased products and their documents appear automatically on the launch date.`
-            : 'Unreleased products and their documents appear automatically on the embargo date, so nothing leaks before launch.'} />
-      ) : null}
+      <Flex vertical gap={24}>
+        {partner ? (
+          <Alert type="info" showIcon icon={<EyeInvisibleOutlined />}
+            title="Embargoed products are hidden until their embargo date"
+            description={me.role === 'retailer'
+              ? `Showing products for the brands inMusic supplies to ${acc?.name}. Unreleased products and their documents appear automatically on the launch date.`
+              : 'Unreleased products and their documents appear automatically on the embargo date, so nothing leaks before launch.'} />
+        ) : null}
 
-      <Card style={{ marginBottom: 16 }}>
-        <Row gutter={[12, 12]} align="middle">
-          <Col xs={24} md={10}><Input allowClear size="large" prefix={<SearchOutlined />} placeholder="Name, brand, SKU, EAN" value={q} onChange={(e) => setQ(e.target.value)} /></Col>
-          <Col xs={12} md={5}><Select allowClear style={{ width: '100%' }} placeholder="Brand" value={brand} onChange={setBrand} options={brands.map((b) => ({ value: b, label: b }))} /></Col>
-          <Col xs={12} md={5}><Select allowClear style={{ width: '100%' }} placeholder="Category" value={cat} onChange={setCat} options={PRODUCT_CATEGORIES.map((c) => ({ value: c, label: c }))} /></Col>
-          <Col xs={24} md={4} style={{ textAlign: 'right' }}>
-            <Segmented value={view} onChange={setView} options={[{ value: 'grid', icon: <AppstoreOutlined /> }, { value: 'table', icon: <UnorderedListOutlined /> }]} />
-          </Col>
-        </Row>
-      </Card>
-
-      {!rows.length ? <Card><Empty description="No products match" /></Card> : view === 'grid' ? (
-        <Row gutter={[14, 14]}>
-          {rows.map((p) => (
-            <Col xs={24} sm={12} lg={8} key={p.id}>
-              <Card hoverable onClick={() => nav(`/products/${p.id}`)} style={{ height: '100%' }} styles={{ body: { padding: 16 } }}>
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <ProductThumb product={p} size={52} />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontWeight: 800, fontSize: 15 }}>{p.name}</div>
-                    <div className="muted small" style={{ fontWeight: 600 }}>{p.brand} · {p.category}</div>
-                    <div style={{ marginTop: 8 }}><ProductTags product={p} staff={staff} isEmbargoed={isEmbargoed} /></div>
-                  </div>
+        <Card>
+          <Flex justify="space-between" align="center" gap={12} wrap>
+            <Input allowClear size="large" prefix={<SearchOutlined />} placeholder="Name, brand, SKU, EAN" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: '1 1 260px', maxWidth: 420 }} />
+            <Flex gap={8} align="center">
+              <FilterDrawer activeCount={activeFilters} onReset={resetFilters}>
+                <div>
+                  <div className="small muted" style={{ fontWeight: 700, marginBottom: 4 }}>Brand</div>
+                  <Select allowClear style={{ width: '100%' }} placeholder="All brands" value={brand} onChange={setBrand} options={brands.map((b) => ({ value: b, label: b }))} />
                 </div>
-                <div className="small" style={{ marginTop: 12, color: G.ink2, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                  {me.role !== 'tech' ? <span>{p.files?.marketing?.length || 0} marketing</span> : null}
-                  {me.role !== 'retailer' ? <span>{p.files?.compliance?.length || 0} compliance</span> : null}
-                  {['tech', 'admin', 'cx', 'distributor'].includes(me.role) ? <span>{p.files?.service?.length || 0} service docs</span> : null}
-                  {me.role === 'admin' ? <span className="mono">{p.sku}</span> : null}
+                <div>
+                  <div className="small muted" style={{ fontWeight: 700, marginBottom: 4 }}>Category</div>
+                  <Select allowClear style={{ width: '100%' }} placeholder="All categories" value={cat} onChange={setCat} options={PRODUCT_CATEGORIES.map((c) => ({ value: c, label: c }))} />
                 </div>
-              </Card>
-            </Col>
-          ))}
-        </Row>
-      ) : (
-        <Card styles={{ body: { padding: 0 } }}>
-          <Table
-            className="clickable-rows" rowKey="id" dataSource={rows} pagination={false} scroll={{ x: 820 }}
-            onRow={(p) => ({ onClick: () => nav(`/products/${p.id}`) })}
-            columns={[
-              { title: 'Product', key: 'p', render: (_, p) => <Space><ProductThumb product={p} size={34} /><div><b>{p.name}</b><div className="muted small">{p.brand}</div></div></Space> },
-              { title: 'Category', dataIndex: 'category' },
-              staff ? { title: 'Parent SKU', dataIndex: 'sku', render: (v) => <span className="mono">{v}</span> } : null,
-              { title: 'EAN', dataIndex: 'ean', render: (v) => <span className="mono">{v}</span> },
-              me.role === 'admin' ? { title: 'Cost (US)', key: 'c', render: (_, p) => `$${p.cost?.USA ?? '-'}` } : null,
-              { title: 'Flags', key: 'f', render: (_, p) => <ProductTags product={p} staff={staff} isEmbargoed={isEmbargoed} /> },
-            ].filter(Boolean)}
-          />
+              </FilterDrawer>
+              <Segmented value={view} onChange={setView} options={[{ value: 'grid', icon: <AppstoreOutlined /> }, { value: 'table', icon: <UnorderedListOutlined /> }]} />
+            </Flex>
+          </Flex>
         </Card>
-      )}
+
+        {!rows.length ? <Card><Empty description="No products match" /></Card> : view === 'grid' ? (
+          <Row gutter={[gap, gap]}>
+            {rows.map((p) => (
+              <Col xs={24} md={12} xl={8} key={p.id}>
+                <Card hoverable onClick={() => nav(`/products/${p.id}`)} style={{ height: '100%' }} styles={{ body: { padding: 16 } }}>
+                  <div style={{ display: 'flex', gap: 12 }}>
+                    <ProductThumb product={p} size={52} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontWeight: 800, fontSize: 15 }}>{p.name}</div>
+                      <div className="muted small" style={{ fontWeight: 600 }}>{p.brand} · {p.category}</div>
+                      <div style={{ marginTop: 8 }}><ProductTags product={p} staff={staff} isEmbargoed={isEmbargoed} /></div>
+                    </div>
+                  </div>
+                  <div className="small" style={{ marginTop: 12, color: G.ink2, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                    {me.role !== 'tech' ? <span>{p.files?.marketing?.length || 0} marketing</span> : null}
+                    {me.role !== 'retailer' ? <span>{p.files?.compliance?.length || 0} compliance</span> : null}
+                    {['tech', 'admin', 'cx', 'distributor'].includes(me.role) ? <span>{p.files?.service?.length || 0} service docs</span> : null}
+                    {me.role === 'admin' ? <span className="mono">{p.sku}</span> : null}
+                  </div>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        ) : (
+          <Card styles={{ body: { padding: 0 } }}>
+            <Table
+              className="clickable-rows" rowKey="id" dataSource={rows} pagination={false} scroll={{ x: 820 }}
+              onRow={(p) => ({ onClick: () => nav(`/products/${p.id}`) })}
+              columns={[
+                { title: 'Product', key: 'p', render: (_, p) => <Space><ProductThumb product={p} size={34} /><div><b>{p.name}</b><div className="muted small">{p.brand}</div></div></Space> },
+                { title: 'Category', dataIndex: 'category' },
+                staff ? { title: 'Parent SKU', dataIndex: 'sku', render: (v) => <span className="mono">{v}</span> } : null,
+                { title: 'EAN', dataIndex: 'ean', render: (v) => <span className="mono">{v}</span> },
+                me.role === 'admin' ? { title: 'Cost (US)', key: 'c', render: (_, p) => `$${p.cost?.USA ?? '-'}` } : null,
+                { title: 'Flags', key: 'f', render: (_, p) => <ProductTags product={p} staff={staff} isEmbargoed={isEmbargoed} /> },
+              ].filter(Boolean)}
+            />
+          </Card>
+        )}
+      </Flex>
 
       <Modal open={adding} onCancel={() => setAdding(false)} title="Add a parent product" okText="Create product" onOk={() => form.submit()} width={620}>
         <p className="small" style={{ color: G.ink2 }}>Creates the parent SKU. Regional SAP SKUs, B-Stock materials and files can be completed on the product page (or imported by CSV).</p>

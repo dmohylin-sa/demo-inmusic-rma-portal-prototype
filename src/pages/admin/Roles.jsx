@@ -1,9 +1,10 @@
-import { Card, Table, Row, Col, Alert, Tag, Space, Tooltip } from 'antd';
+import { Card, Table, Row, Col, Alert, Tag, Space, Tooltip, Flex } from 'antd';
 import {
   CrownOutlined, ApartmentOutlined, CustomerServiceOutlined, InboxOutlined, ToolOutlined, GlobalOutlined, ShopOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader, PhaseTag } from '../../components/common.jsx';
+import { useDesign } from '../../design/base/components/DesignProvider';
 import { G } from '../../theme.js';
 
 // From the "Roles and access" diagram page: client's initial role list, access read from the scope and the WBS.
@@ -46,6 +47,7 @@ const RULES_ENFORCED = [
 
 export default function Roles() {
   const { me } = useStore();
+  const { gap } = useDesign();
   const readOnly = me.role !== 'admin';
   return (
     <div>
@@ -55,63 +57,64 @@ export default function Roles() {
         wbs={['superAdmin', 'deptAdmin', 'cxAccess', 'goodsInAccess', 'techAccess', 'partnerAccess']}
         extra={readOnly ? <Tag style={{ border: 'none', background: 'var(--ant-color-fill-tertiary)' }}>Read-only for your role</Tag> : null}
       />
-      <Alert type="info" showIcon style={{ marginBottom: 14 }}
-        title="The client calls these roles 'initial thoughts' and welcomes best-practice recommendations. The highlighted '?' cells are open points to confirm in discovery." />
+      <Flex vertical gap={24}>
+        <Alert type="info" showIcon
+          title="The client calls these roles 'initial thoughts' and welcomes best-practice recommendations. The highlighted '?' cells are open points to confirm in discovery." />
 
-      <Card styles={{ body: { padding: 0 } }}>
-        <Table
-          rowKey="key"
-          dataSource={MATRIX}
-          pagination={false}
-          scroll={{ x: 1560 }}
-          columns={[
-            {
-              title: 'Role', key: 'role', fixed: 'left', width: 220,
-              render: (_, r) => (
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  <span className="icon-chip" style={{ width: 32, height: 32, fontSize: 15, borderRadius: 9, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
-                  <div>
-                    <div style={{ fontWeight: 800 }}>{r.role}</div>
-                    {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}
-                  </div>
-                </div>
-              ),
-            },
-            ...MODULES.map((m, i) => ({ title: <span style={{ letterSpacing: '0.02em', wordBreak: 'normal', display: 'inline-block', lineHeight: 1.3 }}>{m}</span>, key: m, width: 110, align: 'center', render: (_, r) => <Cell v={r.cells[i]} /> })),
-          ]}
-        />
-      </Card>
-      <Space wrap style={{ marginTop: 10 }}>
-        {Object.keys(CELL).map((k) => <span key={k} className="small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Cell v={k} /> {CELL[k].tip}</span>)}
-      </Space>
-
-      <Row gutter={[16, 16]} style={{ marginTop: 18 }}>
-        <Col xs={24} lg={14}>
-          <Row gutter={[12, 12]}>
-            {MATRIX.map((r) => (
-              <Col xs={24} md={12} key={r.key}>
-                <Card size="small" style={{ height: '100%' }}>
-                  <Space align="start">
-                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
-                    <div>
-                      <div style={{ fontWeight: 800 }}>{r.role} {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}</div>
-                      <div className="small" style={{ color: G.ink2 }}>{r.desc}</div>
+        {/* Roles x permissions is a true comparison table (UX13): kept as a table, with its legend under it. */}
+        <Flex vertical gap={10}>
+          <Card styles={{ body: { padding: 0 } }}>
+            <Table
+              rowKey="key"
+              dataSource={MATRIX}
+              pagination={false}
+              scroll={{ x: 1560 }}
+              columns={[
+                {
+                  title: 'Role', key: 'role', fixed: 'left', width: 220,
+                  render: (_, r) => (
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                      <span className="icon-chip" style={{ width: 32, height: 32, fontSize: 15, borderRadius: 9, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
+                      <div>
+                        <div style={{ fontWeight: 800 }}>{r.role}</div>
+                        {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}
+                      </div>
                     </div>
-                  </Space>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </Col>
-        <Col xs={24} lg={10}>
-          <Card title="Rules the WBS already enforces" style={{ height: '100%' }}>
-            <ul style={{ paddingLeft: 18, margin: 0, display: 'grid', gap: 8, color: G.ink2 }}>
-              {RULES_ENFORCED.map((r) => <li key={r}>{r}</li>)}
-            </ul>
-            {!readOnly ? <div className="muted small" style={{ marginTop: 12 }}>A role editor screen is not in the WBS: the Super Admin story covers creating fields and users. Fine-grained permission editing is a point to confirm.</div> : null}
+                  ),
+                },
+                ...MODULES.map((m, i) => ({ title: <span style={{ letterSpacing: '0.02em', wordBreak: 'normal', display: 'inline-block', lineHeight: 1.3 }}>{m}</span>, key: m, width: 110, align: 'center', render: (_, r) => <Cell v={r.cells[i]} /> })),
+              ]}
+            />
           </Card>
-        </Col>
-      </Row>
+          <Space wrap>
+            {Object.keys(CELL).map((k) => <span key={k} className="small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Cell v={k} /> {CELL[k].tip}</span>)}
+          </Space>
+        </Flex>
+
+        {/* Role summaries are one kind of card: up to 3 per row. The rules list is a different block, so it sits below. */}
+        <Row gutter={[gap, gap]}>
+          {MATRIX.map((r) => (
+            <Col xs={24} md={12} xl={8} key={r.key}>
+              <Card size="small" style={{ height: '100%' }}>
+                <Space align="start">
+                  <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
+                  <div>
+                    <div style={{ fontWeight: 800 }}>{r.role} {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}</div>
+                    <div className="small" style={{ color: G.ink2 }}>{r.desc}</div>
+                  </div>
+                </Space>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+
+        <Card title="Rules the WBS already enforces">
+          <ul style={{ paddingLeft: 18, margin: 0, display: 'grid', gap: 8, color: G.ink2, maxWidth: '75ch' }}>
+            {RULES_ENFORCED.map((r) => <li key={r}>{r}</li>)}
+          </ul>
+          {!readOnly ? <div className="muted small" style={{ marginTop: 12 }}>A role editor screen is not in the WBS: the Super Admin story covers creating fields and users. Fine-grained permission editing is a point to confirm.</div> : null}
+        </Card>
+      </Flex>
     </div>
   );
 }

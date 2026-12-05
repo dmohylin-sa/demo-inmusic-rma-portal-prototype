@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Card, Table, Button, Input, Select, Switch, Modal, Form, Row, Col, Tag, Alert, App as AntdApp, Space } from 'antd';
+import { Card, Table, Button, Input, Select, Switch, Modal, Form, Row, Col, Tag, Alert, Flex, App as AntdApp, Space } from 'antd';
 import { UserAddOutlined, LoginOutlined, SearchOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader } from '../../components/common.jsx';
+import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { ROLES } from '../../data/constants.js';
 import { fmtAgo, initials } from '../../lib/format.js';
 import { G } from '../../theme.js';
@@ -67,49 +68,56 @@ export default function Users() {
         wbs={['superAdmin', 'access']}
         extra={<Button type="primary" icon={<UserAddOutlined />} onClick={() => setOpen(true)}>Create user</Button>}
       />
-      <Card styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: 14, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Input prefix={<SearchOutlined />} placeholder="Search name, email or title" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 320 }} allowClear />
-          <Select value={role} onChange={setRole} style={{ width: 220 }}
-            options={[{ value: 'all', label: 'All roles' }, ...Object.values(ROLES).map((r) => ({ value: r.key, label: r.label }))]} />
-          <span className="muted small" style={{ alignSelf: 'center' }}>{rows.length} user(s)</span>
-        </div>
-        <Table
-          rowKey="id"
-          dataSource={rows}
-          pagination={{ pageSize: 10, showSizeChanger: false }}
-          scroll={{ x: 980 }}
-          columns={[
-            {
-              title: 'User', key: 'u',
-              render: (_, u) => (
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', opacity: u.active ? 1 : 0.55 }}>
-                  <span className="avatar-initials">{initials(u.name)}</span>
-                  <div><div style={{ fontWeight: 700 }}>{u.name}{u.id === me.id ? <span className="muted small"> (you)</span> : null}</div><div className="muted small">{u.email}</div></div>
-                </div>
-              ),
-            },
-            { title: 'Role', key: 'r', render: (_, u) => <RoleTag role={u.role} thirdParty={u.thirdParty} />, sorter: (a, b) => a.role.localeCompare(b.role) },
-            { title: 'Scope', key: 's', render: (_, u) => <span className="small">{scopeOf(u)}</span> },
-            { title: 'Last sign-in', key: 'l', render: (_, u) => <span className="small">{lastLogin[u.id] ? fmtAgo(lastLogin[u.id]) : '-'}</span> },
-            {
-              title: 'Active', key: 'a',
-              render: (_, u) => (
-                <Switch checked={u.active} disabled={u.id === me.id}
-                  onChange={(v) => { setUserActive(u.id, v); message.success(`${u.name} ${v ? 'reactivated' : 'deactivated - can no longer sign in'}`); }} />
-              ),
-            },
-            {
-              title: '', key: 'x', width: 120,
-              render: (_, u) => (u.active && u.id !== me.id ? (
-                <Button size="small" icon={<LoginOutlined />} onClick={() => { loginAs(u.id); nav('/dashboard'); message.success(`Signed in as ${u.name}`); }}>Sign in as</Button>
-              ) : null),
-            },
-          ]}
-        />
-      </Card>
-      <Alert style={{ marginTop: 14 }} type="info" showIcon
-        title="Try it: sign out and sign in as old.contact@es-service.example (password demo1234). The account is deactivated, so sign-in is refused and the failed attempt appears in the login audit log." />
+      <Flex vertical gap={24}>
+        <Card styles={{ body: { padding: 0 } }}>
+          <Flex style={{ padding: 14 }} gap={10} align="center" wrap>
+            <Input prefix={<SearchOutlined />} placeholder="Search name, email or title" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: '1 1 220px', maxWidth: 320 }} allowClear />
+            <FilterDrawer activeCount={role !== 'all' ? 1 : 0} onReset={() => setRole('all')}>
+              <div>
+                <div className="small muted" style={{ fontWeight: 700, marginBottom: 4 }}>Role</div>
+                <Select value={role} onChange={setRole} style={{ width: '100%' }}
+                  options={[{ value: 'all', label: 'All roles' }, ...Object.values(ROLES).map((r) => ({ value: r.key, label: r.label }))]} />
+              </div>
+            </FilterDrawer>
+            <span className="muted small">{rows.length} user(s)</span>
+          </Flex>
+          <Table
+            rowKey="id"
+            dataSource={rows}
+            pagination={{ pageSize: 10, showSizeChanger: false }}
+            scroll={{ x: 980 }}
+            columns={[
+              {
+                title: 'User', key: 'u',
+                render: (_, u) => (
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', opacity: u.active ? 1 : 0.55 }}>
+                    <span className="avatar-initials">{initials(u.name)}</span>
+                    <div><div style={{ fontWeight: 700 }}>{u.name}{u.id === me.id ? <span className="muted small"> (you)</span> : null}</div><div className="muted small">{u.email}</div></div>
+                  </div>
+                ),
+              },
+              { title: 'Role', key: 'r', render: (_, u) => <RoleTag role={u.role} thirdParty={u.thirdParty} />, sorter: (a, b) => a.role.localeCompare(b.role) },
+              { title: 'Scope', key: 's', render: (_, u) => <span className="small">{scopeOf(u)}</span> },
+              { title: 'Last sign-in', key: 'l', render: (_, u) => <span className="small">{lastLogin[u.id] ? fmtAgo(lastLogin[u.id]) : '-'}</span> },
+              {
+                title: 'Active', key: 'a',
+                render: (_, u) => (
+                  <Switch checked={u.active} disabled={u.id === me.id}
+                    onChange={(v) => { setUserActive(u.id, v); message.success(`${u.name} ${v ? 'reactivated' : 'deactivated - can no longer sign in'}`); }} />
+                ),
+              },
+              {
+                title: '', key: 'x', width: 120,
+                render: (_, u) => (u.active && u.id !== me.id ? (
+                  <Button size="small" icon={<LoginOutlined />} onClick={() => { loginAs(u.id); nav('/dashboard'); message.success(`Signed in as ${u.name}`); }}>Sign in as</Button>
+                ) : null),
+              },
+            ]}
+          />
+        </Card>
+        <Alert type="info" showIcon
+          title="Try it: sign out and sign in as old.contact@es-service.example (password demo1234). The account is deactivated, so sign-in is refused and the failed attempt appears in the login audit log." />
+      </Flex>
 
       <Modal open={open} onCancel={() => setOpen(false)} onOk={save} okText="Create user" title="Create user" width={640}>
         <Form form={form} layout="vertical" initialValues={{ role: 'cx' }}>

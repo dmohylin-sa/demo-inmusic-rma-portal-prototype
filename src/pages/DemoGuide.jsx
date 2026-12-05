@@ -71,13 +71,13 @@ export default function DemoGuide({ open, onClose }) {
               <div>
                 <p style={{ color: G.ink2, marginTop: 0 }}>Follow one RMA across the roles. Each button signs you in as that person and opens the right screen.</p>
                 {STEPS.map((s, i) => (
-                  <div key={i} className="file-row" style={{ alignItems: 'flex-start' }}>
+                  <div key={i} className="file-row" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
                     <span className="step-num">{i + 1}</span>
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: '1 1 240px', minWidth: 0, maxWidth: '75ch' }}>
                       <div style={{ fontWeight: 800 }}>{s.title}</div>
                       <div className="small" style={{ color: G.ink2, marginTop: 2 }}>{s.text}</div>
                     </div>
-                    <Button size="small" type="primary" ghost icon={<LoginOutlined />} onClick={() => go(s.user, s.to)}>{userName(s.user)}</Button>
+                    <Button size="small" type="primary" ghost icon={<LoginOutlined />} onClick={() => go(s.user, s.to)} style={{ marginLeft: 'auto' }}>{userName(s.user)}</Button>
                   </div>
                 ))}
               </div>

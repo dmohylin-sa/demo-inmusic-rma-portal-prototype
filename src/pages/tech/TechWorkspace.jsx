@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
-  Row, Col, Card, Tabs, Button, Dropdown, Modal, Input, InputNumber, Select, DatePicker, Radio, Space, Alert, Result,
+  Row, Col, Card, Tabs, Button, Dropdown, Modal, Input, InputNumber, Select, DatePicker, Radio, Space, Flex, Alert, Result,
   Table, Upload, Tag, Empty, App as AntdApp,
 } from 'antd';
 import {
@@ -12,9 +12,11 @@ import {
 import { useStore } from '../../store/StoreContext.jsx';
 import { S, WARRANTY, FAULT_CATEGORIES, STATUS } from '../../data/constants.js';
 import {
-  PageHeader, StatusTag, SerialText, Kv, MediaStrip, FileList, PhaseTag, useNow, repairSecondsNow, ProductThumb,
+  PageHeader, StatusTag, SerialText, MediaStrip, FileList, PhaseTag, useNow, repairSecondsNow, ProductThumb,
+  KvColumns,
 } from '../../components/common.jsx';
 import { ActivityFeed, NotesPanel, RmaRail } from '../../components/rma.jsx';
+import { useDesign } from '../../design/base/components/DesignProvider';
 import { territoryOf } from '../../lib/rules.js';
 import { decodeSerial } from '../../lib/serial.js';
 import { dayjs, fmtDate, fmtDateTime, fmtDuration } from '../../lib/format.js';
@@ -28,6 +30,7 @@ export default function TechWorkspace() {
   const { id } = useParams();
   const nav = useNavigate();
   const { message } = AntdApp.useApp();
+  const { gap } = useDesign();
   const {
     state, me, rmaById, productById, centreById, userById, startRepair, setStatus, saveService, sendEstimate,
     completeRepair, switchOutcome, updateRma, assignRma, update,
@@ -170,18 +173,21 @@ export default function TechWorkspace() {
         <Button icon={<PauseCircleOutlined />}>Put in isolation <DownOutlined /></Button>
       </Dropdown>
     );
+    // One primary button: the forward step for the current status (pick up, start, resume, or complete).
+    // The bar sits at the bottom right of the job card, the side actions first and the forward step last.
+    const resumable = [S.ISO_SPARES, S.ISO_INFO, S.AWAIT_CUST].includes(r.status);
     return (
-      <Space wrap>
-        {canPickUp ? <Button type="primary" icon={<UserAddOutlined />} onClick={() => { assignRma(r.id, { location: r.location || centre?.locations?.[0], techId: me.id }); message.success('Picked up'); }}>Pick up this job</Button> : null}
-        {r.status === S.RECEIVED ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { startRepair(r.id); message.success('Job started - repair clock running'); }}>Start job</Button> : null}
-        {[S.ISO_SPARES, S.ISO_INFO, S.AWAIT_CUST].includes(r.status) ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Resumed'); message.success('Back with technician - clock running'); }}>Resume repair</Button> : null}
-        {r.status === S.ESTIMATE ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Customer accepted the estimate'); message.success('Estimate accepted - clock running'); }}>Customer accepted - resume</Button> : null}
+      <Flex wrap gap={8} justify="flex-end">
+        {r.status !== S.RECEIVED ? <Button danger icon={<SwapOutlined />} onClick={() => { setOutcome({ type: 'Replace', reason: '' }); setModal('outcome'); }}>Cannot repair - Replace / Credit</Button> : null}
         {r.status !== S.RECEIVED ? iso : null}
         {r.status !== S.RECEIVED ? <Button icon={<SendOutlined />} disabled={![S.WITH_TECH, S.ISO_SPARES, S.ISO_INFO].includes(r.status)} onClick={openEstimate}>Send estimate</Button> : null}
         {r.status !== S.RECEIVED ? <Button icon={<HourglassOutlined />} disabled={![S.WITH_TECH, S.ESTIMATE].includes(r.status)} onClick={() => doStatus(S.AWAIT_CUST, 'Awaiting Customer')}>Awaiting customer</Button> : null}
-        {r.status !== S.RECEIVED ? <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => setModal('complete')}>Complete repair</Button> : null}
-        {r.status !== S.RECEIVED ? <Button danger icon={<SwapOutlined />} onClick={() => { setOutcome({ type: 'Replace', reason: '' }); setModal('outcome'); }}>Cannot repair - Replace / Credit</Button> : null}
-      </Space>
+        {r.status !== S.RECEIVED ? <Button type={resumable || r.status === S.ESTIMATE ? 'default' : 'primary'} icon={<CheckCircleOutlined />} onClick={() => setModal('complete')}>Complete repair</Button> : null}
+        {canPickUp ? <Button type="primary" icon={<UserAddOutlined />} onClick={() => { assignRma(r.id, { location: r.location || centre?.locations?.[0], techId: me.id }); message.success('Picked up'); }}>Pick up this job</Button> : null}
+        {r.status === S.RECEIVED ? <Button type={canPickUp ? 'default' : 'primary'} icon={<PlayCircleOutlined />} onClick={() => { startRepair(r.id); message.success('Job started - repair clock running'); }}>Start job</Button> : null}
+        {resumable ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Resumed'); message.success('Back with technician - clock running'); }}>Resume repair</Button> : null}
+        {r.status === S.ESTIMATE ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Customer accepted the estimate'); message.success('Estimate accepted - clock running'); }}>Customer accepted - resume</Button> : null}
+      </Flex>
     );
   };
 
@@ -203,122 +209,143 @@ export default function TechWorkspace() {
     {
       key: 'details', label: 'Job details',
       children: (
-        <Row gutter={[16, 16]}>
-          <Col xs={24} lg={12}>
-            <Card title="Overrides (with evidence)" size="small" extra={<Button size="small" type="primary" icon={<SaveOutlined />} onClick={saveOverrides} disabled={closed}>Save overrides</Button>}>
-              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Serial number on the unit</div>
-              <Input value={ovSerial} onChange={(e) => setOvSerial(e.target.value)} disabled={closed} />
-              <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.ink3 }}>
-                {decoded?.valid ? decoded.label : decoded?.tba ? 'TBA' : 'Not in the inMusic format'}
-                {ovSerial && ovSerial !== r.serial ? <b style={{ color: G.warnPressed }}> · differs from the record</b> : null}
-              </div>
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 4px' }}>Product</div>
-              <Select value={ovProduct} onChange={setOvProduct} disabled={closed} style={{ width: '100%' }} showSearch optionFilterProp="label"
-                options={state.products.map((p) => ({ value: p.id, label: `${p.brand} ${p.name}` }))} />
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 4px' }}>Purchase date <span className="muted">(override only with evidence, e.g. a receipt in the box)</span></div>
-              <DatePicker value={ovDop} onChange={setOvDop} disabled={closed} style={{ width: '100%' }} format="DD MMM YYYY" />
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 4px' }}>Warranty status <span className="muted">(e.g. liquid damage found once opened)</span></div>
-              <Select value={ovWarranty} onChange={setOvWarranty} disabled={closed} style={{ width: '100%' }} options={WARRANTY.map((w) => ({ value: w, label: w }))} />
-            </Card>
-          </Col>
-          <Col xs={24} lg={12}>
-            <Card title="Request" size="small">
-              <Kv rows={[
-                ['Account', r.accountName],
-                ['Customer', r.customerName],
-                ['Store / ref', `${r.storeLocation} · ${r.customerRef || '-'}`],
-                ['Raised', `${fmtDate(r.createdAt)} by ${r.raisedBy}`],
-                ['Ticket', r.ticketNo === 'internal' ? 'Internal job - no ticket' : `Freshdesk #${r.ticketNo}`],
-                ['Work order', r.workOrder],
-                ['Warranty', r.warranty],
-                ['Purchase date', fmtDate(r.purchaseDate)],
-                ['Proof of purchase', r.popFile || 'Not provided'],
-                ['Fault reported', r.faultDescription],
-              ]} />
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 6px' }}>Customer media</div>
-              <MediaStrip items={r.media} emptyText="No customer photos or videos" />
-            </Card>
-          </Col>
-          <Col xs={24}>
-            <Card title="Condition and accessories" size="small">
-              <Table size="small" pagination={false} rowKey="k" scroll={{ x: 560 }}
-                dataSource={[
-                  { k: 'Condition', a: `${r.condition}${r.conditionComment ? ` - ${r.conditionComment}` : ''}`, b: rec ? `${rec.condition}${rec.conditionComment ? ` - ${rec.conditionComment}` : ''}` : 'Not verified yet' },
-                  { k: 'Accessories', a: (r.accessories || []).join(', ') || 'None listed', b: rec ? (rec.accessories || []).join(', ') || 'None' : 'Not verified yet' },
-                  { k: 'Serial', a: r.serial, b: rec?.serial || '-' },
-                ]}
-                columns={[
-                  { title: '', dataIndex: 'k', key: 'k', width: 120, render: (v) => <b>{v}</b> },
-                  { title: 'Reported by the customer', dataIndex: 'a', key: 'a' },
-                  { title: 'Found at goods-in', dataIndex: 'b', key: 'b' },
-                ]}
-              />
-              {rec?.discrepancies?.length ? (
-                <Alert type="warning" showIcon style={{ marginTop: 12 }} title="Discrepancies flagged to CX at goods-in"
-                  description={<ul style={{ margin: 0, paddingLeft: 18 }}>{rec.discrepancies.map((d) => <li key={d}>{d}</li>)}</ul>} />
-              ) : null}
-              {rec?.photos?.length ? <div style={{ marginTop: 12 }}><div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Goods-in photos</div><MediaStrip items={rec.photos} /></div> : null}
-            </Card>
-          </Col>
-        </Row>
+        // The request as reported, what goods-in found, then the override form: stacked, full width.
+        <Flex vertical gap={gap}>
+          <Card title="Request" size="small">
+            <KvColumns rows={[
+              ['Account', r.accountName],
+              ['Customer', r.customerName],
+              ['Store / ref', `${r.storeLocation} · ${r.customerRef || '-'}`],
+              ['Raised', `${fmtDate(r.createdAt)} by ${r.raisedBy}`],
+              ['Ticket', r.ticketNo === 'internal' ? 'Internal job - no ticket' : `Freshdesk #${r.ticketNo}`],
+              ['Work order', r.workOrder],
+              ['Warranty', r.warranty],
+              ['Purchase date', fmtDate(r.purchaseDate)],
+              ['Proof of purchase', r.popFile || 'Not provided'],
+              ['Fault reported', r.faultDescription],
+            ]} />
+            <div className="small" style={{ fontWeight: 700, margin: '12px 0 6px' }}>Customer media</div>
+            <MediaStrip items={r.media} emptyText="No customer photos or videos" />
+          </Card>
+          <Card title="Condition and accessories" size="small">
+            <Table size="small" pagination={false} rowKey="k" scroll={{ x: 560 }}
+              dataSource={[
+                { k: 'Condition', a: `${r.condition}${r.conditionComment ? ` - ${r.conditionComment}` : ''}`, b: rec ? `${rec.condition}${rec.conditionComment ? ` - ${rec.conditionComment}` : ''}` : 'Not verified yet' },
+                { k: 'Accessories', a: (r.accessories || []).join(', ') || 'None listed', b: rec ? (rec.accessories || []).join(', ') || 'None' : 'Not verified yet' },
+                { k: 'Serial', a: r.serial, b: rec?.serial || '-' },
+              ]}
+              columns={[
+                { title: '', dataIndex: 'k', key: 'k', width: 120, render: (v) => <b>{v}</b> },
+                { title: 'Reported by the customer', dataIndex: 'a', key: 'a' },
+                { title: 'Found at goods-in', dataIndex: 'b', key: 'b' },
+              ]}
+            />
+            {rec?.discrepancies?.length ? (
+              <Alert type="warning" showIcon style={{ marginTop: 12 }} title="Discrepancies flagged to CX at goods-in"
+                description={<ul style={{ margin: 0, paddingLeft: 18 }}>{rec.discrepancies.map((d) => <li key={d}>{d}</li>)}</ul>} />
+            ) : null}
+            {rec?.photos?.length ? <div style={{ marginTop: 12 }}><div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Goods-in photos</div><MediaStrip items={rec.photos} /></div> : null}
+          </Card>
+          <Card title="Overrides (with evidence)" size="small">
+            <Row gutter={[24, 12]}>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Serial number on the unit</div>
+                <Input value={ovSerial} onChange={(e) => setOvSerial(e.target.value)} disabled={closed} />
+                <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.ink3 }}>
+                  {decoded?.valid ? decoded.label : decoded?.tba ? 'TBA' : 'Not in the inMusic format'}
+                  {ovSerial && ovSerial !== r.serial ? <b style={{ color: G.warnPressed }}> · differs from the record</b> : null}
+                </div>
+              </Col>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Product</div>
+                <Select value={ovProduct} onChange={setOvProduct} disabled={closed} style={{ width: '100%' }} showSearch optionFilterProp="label"
+                  options={state.products.map((p) => ({ value: p.id, label: `${p.brand} ${p.name}` }))} />
+              </Col>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Purchase date <span className="muted">(override only with evidence, e.g. a receipt in the box)</span></div>
+                <DatePicker value={ovDop} onChange={setOvDop} disabled={closed} style={{ width: '100%' }} format="DD MMM YYYY" />
+              </Col>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Warranty status <span className="muted">(e.g. liquid damage found once opened)</span></div>
+                <Select value={ovWarranty} onChange={setOvWarranty} disabled={closed} style={{ width: '100%' }} options={WARRANTY.map((w) => ({ value: w, label: w }))} />
+              </Col>
+            </Row>
+            <Flex justify="flex-end" style={{ marginTop: 16 }}>
+              <Button type="primary" icon={<SaveOutlined />} onClick={saveOverrides} disabled={closed}>Save overrides</Button>
+            </Flex>
+          </Card>
+        </Flex>
       ),
     },
     {
       key: 'service', label: 'Service record',
       children: (
-        <Row gutter={[16, 16]}>
-          <Col xs={24} lg={14}>
-            <Card size="small" title="Parts" extra={<span className="small muted">From the product&apos;s stocked BOM</span>}>
-              {!closed ? (
-                <Space.Compact style={{ width: '100%', marginBottom: 10 }}>
-                  <Select value={pickSku} onChange={setPickSku} placeholder={partOptions.length ? 'Pick a part' : 'No stocked parts for this product'} options={partOptions} style={{ flex: 1, minWidth: 0 }} />
+        // Parts, then diagnosis and notes with the form's save at the bottom right, then engineer media.
+        <Flex vertical gap={gap}>
+          <Card size="small" title="Parts" extra={<span className="small muted">From the product&apos;s stocked BOM</span>}>
+            {!closed ? (
+              <Flex wrap gap={8} style={{ marginBottom: 10 }}>
+                <Select value={pickSku} onChange={setPickSku} placeholder={partOptions.length ? 'Pick a part' : 'No stocked parts for this product'} options={partOptions} style={{ flex: '1 1 280px', minWidth: 0 }} />
+                <Space.Compact>
                   <InputNumber min={1} value={pickQty} onChange={setPickQty} style={{ width: 70 }} aria-label="Quantity" />
                   <Button icon={<PlusOutlined />} onClick={() => addPart('used')} disabled={!pickSku}>Used</Button>
                   <Button onClick={() => addPart('needed')} disabled={!pickSku}>Back order</Button>
                 </Space.Compact>
-              ) : null}
-              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Parts used</div>
-              <Table size="small" rowKey="sku" pagination={false} dataSource={parts} columns={partCols(setParts)} locale={{ emptyText: 'No parts used yet' }} scroll={{ x: 480 }} />
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 6px' }}>Parts needed (on back order)</div>
-              <Table size="small" rowKey="sku" pagination={false} dataSource={partsNeeded} columns={partCols(setPartsNeeded)} locale={{ emptyText: 'Nothing on back order' }} scroll={{ x: 480 }} />
-              <div className="panel small" style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <PhaseTag phase="Phase 2" /> Live spare-parts stock and prices from SAP Business One, and automatic stock deduction on completion (Live Inventory &amp; Spare Parts).
-              </div>
-            </Card>
-          </Col>
-          <Col xs={24} lg={10}>
-            <Card size="small" title="Diagnosis and labour">
-              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Fault categories</div>
-              <Select mode="multiple" value={faults} onChange={setFaults} disabled={closed} style={{ width: '100%' }} placeholder="Pick one or more"
-                options={FAULT_CATEGORIES.map((c) => ({ value: c, label: c }))} />
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 4px' }}>Labour time (minutes)</div>
-              <Space.Compact style={{ width: '100%' }}>
-                <InputNumber min={0} value={labour} onChange={setLabour} disabled={closed} style={{ flex: 1 }} />
-                <Button icon={<ClockCircleOutlined />} disabled={closed} onClick={() => setLabour(Math.max(1, Math.round(secs / 60)))}>Fill from repair clock</Button>
-              </Space.Compact>
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 4px' }}>External notes <span className="muted">(visible to the customer)</span></div>
-              <Input.TextArea rows={3} value={extNotes} onChange={(e) => setExtNotes(e.target.value)} disabled={closed} />
-              <div className="small" style={{ fontWeight: 700, margin: '12px 0 4px' }}>Internal notes <span className="muted">(staff and service centres only)</span></div>
-              <Input.TextArea rows={3} value={intNotes} onChange={(e) => setIntNotes(e.target.value)} disabled={closed} />
-              {!closed ? <Button type="primary" block icon={<SaveOutlined />} style={{ marginTop: 14 }} onClick={saveRecord}>Save service record</Button> : null}
-            </Card>
-            <Card size="small" title="Engineer media" style={{ marginTop: 16 }}>
-              <MediaStrip items={r.engineerMedia} emptyText="No engineer photos yet - damage must be photographed" />
-              {!closed ? (
-                <Space wrap style={{ marginTop: 10 }}>
-                  <Upload showUploadList={false} multiple accept="image/*,video/*" beforeUpload={(file) => {
-                    addMedia(file.name);
-                    message.success(`${file.name} added`);
-                    return false;
-                  }}>
-                    <Button icon={<CameraOutlined />}>Upload photo / video</Button>
-                  </Upload>
-                  <Button type="link" onClick={() => addMedia(`Bench photo ${(r.engineerMedia || []).length + 1}.jpg`)}>Add sample photo</Button>
-                </Space>
-              ) : null}
-            </Card>
-          </Col>
-        </Row>
+              </Flex>
+            ) : null}
+            <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Parts used</div>
+            <Table size="small" rowKey="sku" pagination={false} dataSource={parts} columns={partCols(setParts)} locale={{ emptyText: 'No parts used yet' }} scroll={{ x: 480 }} />
+            <div className="small" style={{ fontWeight: 700, margin: '12px 0 6px' }}>Parts needed (on back order)</div>
+            <Table size="small" rowKey="sku" pagination={false} dataSource={partsNeeded} columns={partCols(setPartsNeeded)} locale={{ emptyText: 'Nothing on back order' }} scroll={{ x: 480 }} />
+            <div className="panel small" style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <PhaseTag phase="Phase 2" /> Live spare-parts stock and prices from SAP Business One, and automatic stock deduction on completion (Live Inventory &amp; Spare Parts).
+            </div>
+          </Card>
+          <Card size="small" title="Diagnosis and labour">
+            <Row gutter={[24, 12]}>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Fault categories</div>
+                <Select mode="multiple" value={faults} onChange={setFaults} disabled={closed} style={{ width: '100%' }} placeholder="Pick one or more"
+                  options={FAULT_CATEGORIES.map((c) => ({ value: c, label: c }))} />
+              </Col>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Labour time (minutes)</div>
+                <Space.Compact style={{ width: '100%' }}>
+                  <InputNumber min={0} value={labour} onChange={setLabour} disabled={closed} style={{ flex: 1 }} />
+                  <Button icon={<ClockCircleOutlined />} disabled={closed} onClick={() => setLabour(Math.max(1, Math.round(secs / 60)))}>Fill from repair clock</Button>
+                </Space.Compact>
+              </Col>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>External notes <span className="muted">(visible to the customer)</span></div>
+                <Input.TextArea rows={3} value={extNotes} onChange={(e) => setExtNotes(e.target.value)} disabled={closed} />
+              </Col>
+              <Col xs={24} xl={12}>
+                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Internal notes <span className="muted">(staff and service centres only)</span></div>
+                <Input.TextArea rows={3} value={intNotes} onChange={(e) => setIntNotes(e.target.value)} disabled={closed} />
+              </Col>
+            </Row>
+            {!closed ? (
+              <Flex justify="flex-end" style={{ marginTop: 16 }}>
+                <Button type="primary" icon={<SaveOutlined />} onClick={saveRecord}>Save service record</Button>
+              </Flex>
+            ) : null}
+          </Card>
+          <Card size="small" title="Engineer media">
+            <MediaStrip items={r.engineerMedia} emptyText="No engineer photos yet - damage must be photographed" />
+            {!closed ? (
+              <Space wrap style={{ marginTop: 10 }}>
+                <Upload showUploadList={false} multiple accept="image/*,video/*" beforeUpload={(file) => {
+                  addMedia(file.name);
+                  message.success(`${file.name} added`);
+                  return false;
+                }}>
+                  <Button icon={<CameraOutlined />}>Upload photo / video</Button>
+                </Upload>
+                <Button type="link" onClick={() => addMedia(`Bench photo ${(r.engineerMedia || []).length + 1}.jpg`)}>Add sample photo</Button>
+              </Space>
+            ) : null}
+          </Card>
+        </Flex>
       ),
     },
     {
@@ -361,6 +388,22 @@ export default function TechWorkspace() {
     { key: 'activity', label: 'Activity', children: <Card size="small"><ActivityFeed rma={r} audience="internal" /></Card> },
   ];
 
+  // Product and assignment notices, one block under the page header (rendered only when there is one).
+  const banners = [
+    product?.recall?.active ? (
+      <div key="recall" className="banner-recall"><WarningFilled /> RECALL NOTICE - {product.recall.title}: {product.recall.reason}</div>
+    ) : null,
+    dnr ? (
+      <div key="dnr" className="banner-dnr"><StopOutlined /> {product.name} is flagged Do Not Repair in {territory}. Consider switching the work order to Replace or Credit.</div>
+    ) : null,
+    product?.eol ? (
+      <div key="eol" className="banner-dnr" style={{ background: 'var(--ant-color-fill-secondary)', borderColor: G.bg3, color: G.ink }}>
+        End of life{product.supersededBy ? ` - superseded by ${productById(product.supersededBy)?.name}` : ''}. Spare parts may be limited.
+      </div>
+    ) : null,
+    me.role === 'tech' && r.techId && r.techId !== me.id ? <Alert key="assigned" type="info" showIcon title={`This job is assigned to ${assignedTo?.name}.`} /> : null,
+  ].filter(Boolean);
+
   return (
     <div>
       <PageHeader
@@ -374,54 +417,46 @@ export default function TechWorkspace() {
         ]}
       />
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
-        {product?.recall?.active ? (
-          <div className="banner-recall"><WarningFilled /> RECALL NOTICE - {product.recall.title}: {product.recall.reason}</div>
-        ) : null}
-        {dnr ? (
-          <div className="banner-dnr"><StopOutlined /> {product.name} is flagged Do Not Repair in {territory}. Consider switching the work order to Replace or Credit.</div>
-        ) : null}
-        {product?.eol ? (
-          <div className="banner-dnr" style={{ background: 'var(--ant-color-fill-secondary)', borderColor: G.bg3, color: G.ink }}>
-            End of life{product.supersededBy ? ` - superseded by ${productById(product.supersededBy)?.name}` : ''}. Spare parts may be limited.
-          </div>
-        ) : null}
-        {me.role === 'tech' && r.techId && r.techId !== me.id ? <Alert type="info" showIcon title={`This job is assigned to ${assignedTo?.name}.`} /> : null}
-      </div>
+      <Flex vertical gap={24}>
+        {banners.length ? <Flex vertical gap={10}>{banners}</Flex> : null}
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} md={9} lg={7}>
-          <Card style={{ height: '100%' }}>
-            <div className="metric-label"><ClockCircleOutlined /> Repair clock</div>
-            <div className="timer" style={{ color: running ? G.accentPressed : G.ink, marginTop: 6 }}>{fmtDuration(secs)}</div>
-            <div className="small" style={{ marginTop: 4, color: running ? G.posText : G.ink3, fontWeight: 700 }}>
-              {running ? 'Running - With Technician' : closed ? 'Stopped - Complete' : 'Paused'}
-            </div>
-            <div className="muted small" style={{ marginTop: 8 }}>The clock runs only while the status is With Technician. It feeds the average repair time KPI.</div>
-            <div className="small" style={{ marginTop: 10 }}>Date assigned: <b>{fmtDate(r.dateAssigned)}</b></div>
-            <div className="small">Date completed: <b>{fmtDate(r.dateCompleted)}</b></div>
-          </Card>
-        </Col>
-        <Col xs={24} md={15} lg={17}>
-          <Card style={{ height: '100%' }}>
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 14 }}>
+        {/* The job: progress, repair clock and the one forward action, at full width. */}
+        <Card>
+          <Flex vertical gap={16}>
+            <Flex gap={12} align="center">
               <ProductThumb product={product} size={40} />
-              <div style={{ overflowX: 'auto', flex: 1, minWidth: 0 }}><div style={{ minWidth: 420 }}><RmaRail rma={r} /></div></div>
+              <div style={{ flex: 1, minWidth: 0 }}><RmaRail rma={r} /></div>
+            </Flex>
+            <div className="panel">
+              <Row gutter={[24, 12]} align="middle">
+                <Col xs={24} md={12}>
+                  <div className="metric-label"><ClockCircleOutlined /> Repair clock</div>
+                  <div className="timer" style={{ color: running ? G.accentPressed : G.ink, marginTop: 6 }}>{fmtDuration(secs)}</div>
+                  <div className="small" style={{ marginTop: 4, color: running ? G.posText : G.ink3, fontWeight: 700 }}>
+                    {running ? 'Running - With Technician' : closed ? 'Stopped - Complete' : 'Paused'}
+                  </div>
+                </Col>
+                <Col xs={24} md={12}>
+                  <div className="small">Date assigned: <b>{fmtDate(r.dateAssigned)}</b></div>
+                  <div className="small">Date completed: <b>{fmtDate(r.dateCompleted)}</b></div>
+                  <div className="muted small" style={{ marginTop: 8 }}>The clock runs only while the status is With Technician. It feeds the average repair time KPI.</div>
+                </Col>
+              </Row>
             </div>
-            {actionBar()}
             {r.service?.estimate && [S.ESTIMATE, S.AWAIT_CUST].includes(r.status) ? (
-              <div className="panel small" style={{ marginTop: 12 }}>
+              <div className="panel small">
                 Estimate sent: parts {r.service.estimate.parts}, labour {r.service.estimate.labour}, shipping {r.service.estimate.shipping} {r.service.estimate.currency}.
                 The customer&apos;s accept / decline step is <PhaseTag phase="Not estimated" /> in the WBS - use &quot;Customer accepted - resume&quot; when they reply.
               </div>
             ) : null}
-          </Card>
-        </Col>
-      </Row>
+            {actionBar()}
+          </Flex>
+        </Card>
 
-      <Card style={{ marginTop: 16 }} styles={{ body: { paddingTop: 6 } }}>
-        <Tabs items={tabs} />
-      </Card>
+        <Card styles={{ body: { paddingTop: 6 } }}>
+          <Tabs items={tabs} />
+        </Card>
+      </Flex>
 
       {/* ---- status change with a note (isolation / awaiting customer) */}
       <Modal open={!!modal && typeof modal === 'object'} title={`Change status to ${modal?.title || ''}`} okText="Change status"

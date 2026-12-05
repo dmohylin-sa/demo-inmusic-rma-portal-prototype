@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Card, Table, Button, Modal, Form, Input, Select, Switch, Tag, Row, Col, App as AntdApp } from 'antd';
+import { Card, Table, Button, Modal, Form, Input, Select, Switch, Tag, Row, Col, Flex, App as AntdApp } from 'antd';
 import { PlusOutlined, FormOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader } from '../../components/common.jsx';
+import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { G } from '../../theme.js';
 
 const GROUPS = ['Identity', 'Customer', 'Product', 'Problem', 'Logistics', 'Service', 'Custom'];
@@ -36,10 +37,15 @@ export default function Fields() {
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>Add field</Button>}
       />
       <Card styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Select value={group} onChange={setGroup} style={{ width: 200 }} options={[{ value: 'all', label: 'All groups' }, ...GROUPS.map((g) => ({ value: g, label: g }))]} />
-          <span className="muted small"><FormOutlined /> WBS Super Admin Control: "can change any field / create fields". This list is a subset of the full record.</span>
-        </div>
+        <Flex style={{ padding: 14 }} gap={10} align="center" wrap>
+          <FilterDrawer activeCount={group !== 'all' ? 1 : 0} onReset={() => setGroup('all')}>
+            <div>
+              <div className="small muted" style={{ fontWeight: 700, marginBottom: 4 }}>Group</div>
+              <Select value={group} onChange={setGroup} style={{ width: '100%' }} options={[{ value: 'all', label: 'All groups' }, ...GROUPS.map((g) => ({ value: g, label: g }))]} />
+            </div>
+          </FilterDrawer>
+          <span className="muted small" style={{ flex: '1 1 260px' }}><FormOutlined /> WBS Super Admin Control: "can change any field / create fields". This list is a subset of the full record.</span>
+        </Flex>
         <Table
           rowKey="key"
           dataSource={rows}

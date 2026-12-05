@@ -24,17 +24,13 @@
   color: var(--ant-color-text-tertiary);
 }
 .header-tools { display: flex; align-items: center; gap: 8px; }
-.wbs-toggle {
-  display: inline-flex; align-items: center; gap: 8px; margin-inline-end: 4px; cursor: pointer;
-  font-size: 13px; font-weight: 500; color: var(--ant-color-text-secondary); white-space: nowrap;
-}
+/* a switch inside a dropdown row (Demo menu, account menu): label left, switch right */
+.menu-switch { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 200px; width: 100%; }
 .avatar-button { border: 0; padding: 0; cursor: pointer; font-family: inherit; }
 .avatar-button:focus-visible { outline: 2px solid var(--ant-color-primary); outline-offset: 2px; }
 .avatar-initials.avatar-sm { width: 30px; height: 30px; font-size: 11px; }
 
-/* ---- Sidebar menu ---- */
-/* Phone: the closed drawer (zero width) must not show a strip of the padded menu */
-.app-sider.ant-layout-sider-zero-width > .ant-layout-sider-children { visibility: hidden; overflow: hidden; padding: 0; }
+/* ---- Sidebar menu (pinned: nav: 'pinned' in design.config.ts, the menu is grouped) ---- */
 .app-sider .ant-menu-item-group-title {
   font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--ant-color-text-tertiary);
@@ -58,6 +54,7 @@
   color: var(--ant-color-text-heading);
 }
 .demo-ribbon-note { margin-inline-start: auto; color: var(--ant-color-text-tertiary); }
+.demo-ribbon .demo-ribbon-switch { padding-inline: 4px; height: auto; font-weight: 600; }
 
 /* ---- Notifications popover ---- */
 .notif-list { width: 360px; max-width: calc(100vw - 48px); max-height: 420px; overflow: auto; }
@@ -162,7 +159,8 @@
 .timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 22px; letter-spacing: 0.02em; }
 
 /* ---- Simple bar charts (solid fills: no gradient on data) ---- */
-.bar-row { display: grid; grid-template-columns: 150px 1fr 48px; gap: 10px; align-items: center; font-size: 12.5px; }
+/* charts are full width now (UX3): the label column fits the longest status, and shrinks on a phone */
+.bar-row { display: grid; grid-template-columns: minmax(0, 260px) 1fr 48px; gap: 10px; align-items: center; font-size: 12.5px; }
 .bar-row + .bar-row { margin-top: 8px; }
 .bar-track { height: 12px; background: var(--ant-color-fill-secondary); border-radius: 999px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 999px; }
@@ -215,9 +213,9 @@
   .login-main { padding: 8px 0; }
   .kv { grid-template-columns: 1fr; }
   .brand-sub { display: none; }
-  .wbs-toggle { display: none; }
 }
 @media (max-width: 640px) {
+  .bar-row { grid-template-columns: minmax(0, 120px) 1fr 36px; }
   .hide-sm { display: none; }
   .header-tools { gap: 4px; }
   .demo-ribbon-note { display: none; }

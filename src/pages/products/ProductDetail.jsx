@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
-  Card, Row, Col, Tabs, Button, Result, Switch, Select, DatePicker, Checkbox, Table, Space, Modal, Input, Upload, Alert, Tag, App as AntdApp,
+  Card, Row, Col, Tabs, Button, Result, Switch, Select, DatePicker, Checkbox, Table, Space, Modal, Input, Upload, Alert, Tag, Flex, App as AntdApp,
 } from 'antd';
 import {
   ArrowLeftOutlined, WarningOutlined, EyeInvisibleOutlined, UploadOutlined, LockOutlined, InfoCircleOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { ProductThumb, Kv, FileList, PhaseTag, WbsChips } from '../../components/common.jsx';
+import { useDesign } from '../../design/base/components/DesignProvider';
 import { ProductTags } from './ProductList.jsx';
 import { makeSerial, prettySerial } from '../../lib/serial.js';
 import { dayjs, fmtDate, fmtDateTime, money } from '../../lib/format.js';
@@ -34,6 +35,7 @@ export default function ProductDetail() {
   const { state, me, productById, isEmbargoed, updateProduct } = useStore();
   const { message } = AntdApp.useApp();
   const nav = useNavigate();
+  const { gap } = useDesign();
   const [showRecall, setShowRecall] = useState(false);
   const [upload, setUpload] = useState(null); // { area: 'service' | 'compliance' }
   const [upName, setUpName] = useState('');
@@ -77,166 +79,166 @@ export default function ProductDetail() {
   };
 
   // ---------------- tabs
+  // Primary record first at full width; the smaller panels follow below it, never beside it.
   const overview = (
-    <Row gutter={[16, 16]}>
-      <Col xs={24} lg={14}>
-        <Card title="Product information">
+    <Flex vertical gap={gap}>
+      <Card title="Product information">
+        <Kv rows={[
+          ['Brand', p.brand],
+          ['Product name', p.name],
+          ['Category', p.category],
+          ['EAN', <span key="e" className="mono">{p.ean}</span>],
+          staff ? ['Engineering code', <span key="ec" className="mono">{p.engineeringCode}</span>] : null,
+          staff ? ['Parent SKU', <span key="sk" className="mono">{p.sku}</span>] : null,
+          ['Launch date', fmtDate(p.launchDate)],
+          ['Internal battery', p.internalBattery ? 'Yes' : 'No'],
+          ['Weight', p.weightKg ? `${p.weightKg} kg` : '-'],
+          ['Dimensions (W x L x H)', p.dims],
+          staff ? ['Serial format', p.serialFormat === 'inMusic' ? <span key="sf">inMusic format · sample <span className="mono">{prettySerial(makeSerial(p.pid, 6, 66))}</span></span> : 'Other format (excluded from automation rules)'] : null,
+          p.eol ? ['Lifecycle', <span key="l">End of life{superseded ? <> · superseded by <a onClick={() => nav(`/products/${superseded.id}`)}>{superseded.name}</a></> : ''}</span>] : null,
+          staff ? ['Date added', fmtDate(p.dateAdded)] : null,
+          staff ? ['Last modified', `${fmtDateTime(p.lastModified?.at)} by ${p.lastModified?.by || '-'}`] : null,
+        ]} />
+      </Card>
+      <Card title="What comes in the box">
+        <Space size={[6, 6]} wrap>
+          {(p.accessories || []).map((a) => <Tag key={a} style={{ background: G.bg2, color: G.ink2, border: 'none' }}>{a}</Tag>)}
+        </Space>
+        <div className="muted small" style={{ marginTop: 10 }}>Shown as a hint on the RMA form so customers know what to send back.</div>
+      </Card>
+      {staff ? (
+        <Card title="Service flags">
           <Kv rows={[
-            ['Brand', p.brand],
-            ['Product name', p.name],
-            ['Category', p.category],
-            ['EAN', <span key="e" className="mono">{p.ean}</span>],
-            staff ? ['Engineering code', <span key="ec" className="mono">{p.engineeringCode}</span>] : null,
-            staff ? ['Parent SKU', <span key="sk" className="mono">{p.sku}</span>] : null,
-            ['Launch date', fmtDate(p.launchDate)],
-            ['Internal battery', p.internalBattery ? 'Yes' : 'No'],
-            ['Weight', p.weightKg ? `${p.weightKg} kg` : '-'],
-            ['Dimensions (W x L x H)', p.dims],
-            staff ? ['Serial format', p.serialFormat === 'inMusic' ? <span key="sf">inMusic format · sample <span className="mono">{prettySerial(makeSerial(p.pid, 6, 66))}</span></span> : 'Other format (excluded from automation rules)'] : null,
-            p.eol ? ['Lifecycle', <span key="l">End of life{superseded ? <> · superseded by <a onClick={() => nav(`/products/${superseded.id}`)}>{superseded.name}</a></> : ''}</span>] : null,
-            staff ? ['Date added', fmtDate(p.dateAdded)] : null,
-            staff ? ['Last modified', `${fmtDateTime(p.lastModified?.at)} by ${p.lastModified?.by || '-'}`] : null,
+            ['Do Not Repair', dnrList.length ? dnrList.join(', ') : 'Repairable in all territories'],
+            ['Repairability', REPAIRABILITY[p.repairability] || '-'],
+            ['Recall', p.recall?.active ? 'Active recall notice' : 'None'],
+            ['Embargo', p.embargoDate ? `${embargoed ? 'Until' : 'Lifted'} ${fmtDateTime(p.embargoDate)}` : 'None'],
           ]} />
         </Card>
-      </Col>
-      <Col xs={24} lg={10}>
-        <Card title="What comes in the box" style={{ marginBottom: 16 }}>
-          <Space size={[6, 6]} wrap>
-            {(p.accessories || []).map((a) => <Tag key={a} style={{ background: G.bg2, color: G.ink2, border: 'none' }}>{a}</Tag>)}
-          </Space>
-          <div className="muted small" style={{ marginTop: 10 }}>Shown as a hint on the RMA form so customers know what to send back.</div>
-        </Card>
-        {staff ? (
-          <Card title="Service flags">
-            <Kv rows={[
-              ['Do Not Repair', dnrList.length ? dnrList.join(', ') : 'Repairable in all territories'],
-              ['Repairability', REPAIRABILITY[p.repairability] || '-'],
-              ['Recall', p.recall?.active ? 'Active recall notice' : 'None'],
-              ['Embargo', p.embargoDate ? `${embargoed ? 'Until' : 'Lifted'} ${fmtDateTime(p.embargoDate)}` : 'None'],
-            ]} />
-          </Card>
-        ) : null}
-      </Col>
-    </Row>
+      ) : null}
+    </Flex>
   );
 
   const commercialReadOnly = role !== 'admin';
   const showCost = role === 'admin' || role === 'manager';
+  // Identifiers, prices, DNR switches and lifecycle settings are different kinds of block: stacked, each full width.
   const commercial = (
-    <Row gutter={[16, 16]}>
-      <Col xs={24} lg={12}>
-        <Card title="SAP and identifiers" style={{ marginBottom: 16 }}>
-          <Kv rows={[
-            ['SAP material description', p.sapMaterialDesc],
-            ...Object.entries(p.sapSkus || {}).map(([k, v]) => [`SAP SKU - ${k}`, <span key={k} className="mono">{v}</span>]),
-            ['B-Stock SAP MAT', <span key="bs" className="mono">{p.bStockMat}</span>],
-            ['B-Stock repair MAT', <span key="bsr" className="mono">{p.bStockRepairMat}</span>],
-            ['Plant locations', (p.plants || []).join(', ')],
-            showCost ? ['Vendor', p.vendor] : null,
-            showCost ? ['Country of origin', p.countryOfOrigin] : null,
-            ['HS code', p.hsCode],
-            ['EU commodity code', p.euCommodity],
-          ]} />
-          {role === 'cx' ? <div className="muted small" style={{ marginTop: 10 }}><LockOutlined /> Vendor, cost and trade prices are restricted for CX agents.</div> : null}
-        </Card>
-        {showCost ? (
-          <Card title="Cost and trade price per territory">
-            <Table size="small" pagination={false} rowKey="t" dataSource={TERRITORIES.map((t) => ({ t, ...repairEstimate(p, t) }))}
-              columns={[
-                { title: 'Territory', dataIndex: 't' },
-                { title: 'Cost price', key: 'c', render: (_, r) => money(p.cost?.[r.t]) },
-                { title: 'Trade price', key: 'tr', render: (_, r) => money(p.trade?.[r.t]) },
-                { title: 'Typical repair', key: 'rc', render: (_, r) => <span>{money(r.cost)} <span className="muted small">({r.pct}% of cost)</span></span> },
-              ]} />
-            <div className="small" style={{ marginTop: 10, color: G.ink2 }}>
-              <InfoCircleOutlined style={{ color: G.accent }} /> Typical repair = labour by repairability ({REPAIR_HOURS[p.repairability || 2]} h) x territory rate + average part cost.
-              At 40% of cost price or more the back end suggests Do Not Repair. Full margin analysis per RMA is <PhaseTag phase="Phase 2" style={{ marginLeft: 4 }} />
-            </div>
-          </Card>
-        ) : null}
-      </Col>
-      <Col xs={24} lg={12}>
-        <Card title="Do Not Repair per territory" style={{ marginBottom: 16 }} extra={commercialReadOnly ? <span className="muted small">read-only</span> : null}>
-          {TERRITORIES.map((t) => {
-            const est = repairEstimate(p, t);
-            return (
-              <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--ant-color-fill-tertiary)' }}>
-                <b style={{ width: 70 }}>{t}</b>
-                <Switch checked={!!p.dnr?.[t]} disabled={commercialReadOnly} checkedChildren="DNR" unCheckedChildren="Repair"
-                  onChange={(v) => { updateProduct(p.id, { dnr: { ...p.dnr, [t]: v } }); message.success(`${p.name}: ${v ? 'Do Not Repair' : 'repairable'} in ${t}`); }} />
-                {showCost && est.suggestDnr && !p.dnr?.[t] ? <Tag style={{ background: G.warnMuted, color: 'var(--ant-color-text-heading)', border: 'none' }}>Suggested DNR ({est.pct}%)</Tag> : null}
-              </div>
-            );
-          })}
-          <div className="muted small" style={{ marginTop: 8 }}>A DNR product sends new RMAs to the CX queue for a replace / credit decision and shows a DNR banner to technicians.</div>
-        </Card>
-        <Card title="Lifecycle, embargo and dealers">
-          <div style={{ display: 'grid', gap: 12 }}>
-            <Space wrap><b style={{ width: 120, display: 'inline-block' }}>End of life</b>
-              <Switch checked={!!p.eol} disabled={commercialReadOnly} onChange={(v) => updateProduct(p.id, { eol: v })} />
-            </Space>
-            <div>
-              <b>Superseded by</b>
-              <Select allowClear disabled={commercialReadOnly} style={{ width: '100%', marginTop: 4 }} value={p.supersededBy} placeholder="None"
-                onChange={(v) => updateProduct(p.id, { supersededBy: v || null })}
-                options={state.products.filter((x) => x.id !== p.id).map((x) => ({ value: x.id, label: `${x.brand} - ${x.name}` }))} />
-            </div>
-            <div>
-              <b>Embargo date and time</b>
-              <div className="muted small">Pages and documents stay hidden from retailers and distributors until then.</div>
-              <DatePicker showTime={{ format: 'HH:mm' }} format="DD MMM YYYY HH:mm" disabled={commercialReadOnly} style={{ width: '100%', marginTop: 4 }}
-                value={p.embargoDate ? dayjs(p.embargoDate) : null}
-                onChange={(v) => { updateProduct(p.id, { embargoDate: v ? v.toISOString() : null }); message.success(v ? `Embargoed until ${v.format('DD MMM YYYY HH:mm')}` : 'Embargo removed'); }} />
-            </div>
-            <div>
-              <b>Active recall notice</b>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4 }}>
-                <Switch checked={!!p.recall?.active} disabled={commercialReadOnly}
-                  onChange={(v) => updateProduct(p.id, { recall: v ? { active: true, title: 'Recall notice', reason: p.recall?.reason || 'Describe the affected batch and the required action.' } : null })} />
-                <span className="small muted">Shown in red to every role that opens the product or an RMA for it.</span>
-              </div>
-            </div>
-            <div>
-              <b>Sold-To key dealers</b>
-              <div className="muted small">Affects the product list shown to those dealers when they raise an RMA.</div>
-              <Checkbox.Group disabled={commercialReadOnly} style={{ marginTop: 6 }} value={p.keyDealers || []} options={KEY_DEALERS}
-                onChange={(v) => updateProduct(p.id, { keyDealers: v })} />
-            </div>
-            <div className="small muted">Last modified {fmtDateTime(p.lastModified?.at)} by {p.lastModified?.by}</div>
+    <Flex vertical gap={gap}>
+      <Card title="SAP and identifiers">
+        <Kv rows={[
+          ['SAP material description', p.sapMaterialDesc],
+          ...Object.entries(p.sapSkus || {}).map(([k, v]) => [`SAP SKU - ${k}`, <span key={k} className="mono">{v}</span>]),
+          ['B-Stock SAP MAT', <span key="bs" className="mono">{p.bStockMat}</span>],
+          ['B-Stock repair MAT', <span key="bsr" className="mono">{p.bStockRepairMat}</span>],
+          ['Plant locations', (p.plants || []).join(', ')],
+          showCost ? ['Vendor', p.vendor] : null,
+          showCost ? ['Country of origin', p.countryOfOrigin] : null,
+          ['HS code', p.hsCode],
+          ['EU commodity code', p.euCommodity],
+        ]} />
+        {role === 'cx' ? <div className="muted small" style={{ marginTop: 10 }}><LockOutlined /> Vendor, cost and trade prices are restricted for CX agents.</div> : null}
+      </Card>
+      {showCost ? (
+        <Card title="Cost and trade price per territory">
+          <Table size="small" pagination={false} rowKey="t" scroll={{ x: 'max-content' }} dataSource={TERRITORIES.map((t) => ({ t, ...repairEstimate(p, t) }))}
+            columns={[
+              { title: 'Territory', dataIndex: 't' },
+              { title: 'Cost price', key: 'c', render: (_, r) => money(p.cost?.[r.t]) },
+              { title: 'Trade price', key: 'tr', render: (_, r) => money(p.trade?.[r.t]) },
+              { title: 'Typical repair', key: 'rc', render: (_, r) => <span>{money(r.cost)} <span className="muted small">({r.pct}% of cost)</span></span> },
+            ]} />
+          <div className="small" style={{ marginTop: 10, color: G.ink2, maxWidth: '75ch' }}>
+            <InfoCircleOutlined style={{ color: G.accent }} /> Typical repair = labour by repairability ({REPAIR_HOURS[p.repairability || 2]} h) x territory rate + average part cost.
+            At 40% of cost price or more the back end suggests Do Not Repair. Full margin analysis per RMA is <PhaseTag phase="Phase 2" style={{ marginLeft: 4 }} />
           </div>
         </Card>
-      </Col>
-    </Row>
+      ) : null}
+      <Card title="Do Not Repair per territory" extra={commercialReadOnly ? <span className="muted small">read-only</span> : null}>
+        {TERRITORIES.map((t) => {
+          const est = repairEstimate(p, t);
+          return (
+            <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--ant-color-fill-tertiary)' }}>
+              <b style={{ width: 70 }}>{t}</b>
+              <Switch checked={!!p.dnr?.[t]} disabled={commercialReadOnly} checkedChildren="DNR" unCheckedChildren="Repair"
+                onChange={(v) => { updateProduct(p.id, { dnr: { ...p.dnr, [t]: v } }); message.success(`${p.name}: ${v ? 'Do Not Repair' : 'repairable'} in ${t}`); }} />
+              {showCost && est.suggestDnr && !p.dnr?.[t] ? <Tag style={{ background: G.warnMuted, color: 'var(--ant-color-text-heading)', border: 'none' }}>Suggested DNR ({est.pct}%)</Tag> : null}
+            </div>
+          );
+        })}
+        <div className="muted small" style={{ marginTop: 8 }}>A DNR product sends new RMAs to the CX queue for a replace / credit decision and shows a DNR banner to technicians.</div>
+      </Card>
+      <Card title="Lifecycle, embargo and dealers">
+        {/* Settings column capped so the selects keep a readable width on a full-width card. */}
+        <div style={{ display: 'grid', gap: 12, maxWidth: 640 }}>
+          <Space wrap><b style={{ width: 120, display: 'inline-block' }}>End of life</b>
+            <Switch checked={!!p.eol} disabled={commercialReadOnly} onChange={(v) => updateProduct(p.id, { eol: v })} />
+          </Space>
+          <div>
+            <b>Superseded by</b>
+            <Select allowClear disabled={commercialReadOnly} style={{ width: '100%', marginTop: 4 }} value={p.supersededBy} placeholder="None"
+              onChange={(v) => updateProduct(p.id, { supersededBy: v || null })}
+              options={state.products.filter((x) => x.id !== p.id).map((x) => ({ value: x.id, label: `${x.brand} - ${x.name}` }))} />
+          </div>
+          <div>
+            <b>Embargo date and time</b>
+            <div className="muted small">Pages and documents stay hidden from retailers and distributors until then.</div>
+            <DatePicker showTime={{ format: 'HH:mm' }} format="DD MMM YYYY HH:mm" disabled={commercialReadOnly} style={{ width: '100%', marginTop: 4 }}
+              value={p.embargoDate ? dayjs(p.embargoDate) : null}
+              onChange={(v) => { updateProduct(p.id, { embargoDate: v ? v.toISOString() : null }); message.success(v ? `Embargoed until ${v.format('DD MMM YYYY HH:mm')}` : 'Embargo removed'); }} />
+          </div>
+          <div>
+            <b>Active recall notice</b>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4 }}>
+              <Switch checked={!!p.recall?.active} disabled={commercialReadOnly}
+                onChange={(v) => updateProduct(p.id, { recall: v ? { active: true, title: 'Recall notice', reason: p.recall?.reason || 'Describe the affected batch and the required action.' } : null })} />
+              <span className="small muted">Shown in red to every role that opens the product or an RMA for it.</span>
+            </div>
+          </div>
+          <div>
+            <b>Sold-To key dealers</b>
+            <div className="muted small">Affects the product list shown to those dealers when they raise an RMA.</div>
+            <Checkbox.Group disabled={commercialReadOnly} style={{ marginTop: 6 }} value={p.keyDealers || []} options={KEY_DEALERS}
+              onChange={(v) => updateProduct(p.id, { keyDealers: v })} />
+          </div>
+          <div className="small muted">Last modified {fmtDateTime(p.lastModified?.at)} by {p.lastModified?.by}</div>
+        </div>
+      </Card>
+    </Flex>
   );
 
   const uploadBtn = (area) => <Button icon={<UploadOutlined />} onClick={() => { setUpload({ area }); setUpType(area === 'compliance' ? 'DOC' : 'Service Manuals & Schematics'); }}>Upload document</Button>;
   const byType = (t) => (files.service || []).filter((f) => f.type === t);
+  // Four file lists of the same kind: they may share a row, two per row, equal height.
   const service = (
-    <div>
+    <Flex vertical gap={gap}>
       {role === 'distributor' ? (
-        <Alert type="warning" showIcon style={{ marginBottom: 16 }} title={<span>Service documents for distributors <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
+        <Alert type="warning" showIcon title={<span>Service documents for distributors <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
           description="The scope says distributors need service documentation to support products in their territory; the WBS limits partners to marketing and sales material. Shown here so the decision can be made in the demo." />
       ) : null}
-      {embargoed && role === 'tech' ? <Alert type="info" showIcon style={{ marginBottom: 16 }} title="Embargoed product - technical documents are visible to technicians before launch." /> : null}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          <Card title="Service manuals and schematics" extra={canUploadService ? uploadBtn('service') : null} style={{ marginBottom: 16 }}>
+      {embargoed && role === 'tech' ? <Alert type="info" showIcon title="Embargoed product - technical documents are visible to technicians before launch." /> : null}
+      <Row gutter={[gap, gap]}>
+        <Col xs={24} xl={12}>
+          <Card title="Service manuals and schematics" extra={canUploadService ? uploadBtn('service') : null} style={{ height: '100%' }}>
             <FileList files={byType('Service Manuals & Schematics')} onOpen={open} />
           </Card>
-          <Card title="ECNs, BOM and inspection procedure">
+        </Col>
+        <Col xs={24} xl={12}>
+          <Card title="Test applications" style={{ height: '100%' }}>
+            <FileList files={(files.testApps || []).map((f) => ({ ...f, type: 'Test application' }))} onOpen={open} />
+          </Card>
+        </Col>
+        <Col xs={24} xl={12}>
+          <Card title="ECNs, BOM and inspection procedure" style={{ height: '100%' }}>
             <FileList files={[...byType('ECNs'), ...byType('BOM (excel files)'), ...byType('Inspection Procedure'), ...(files.service || []).filter((f) => !['Service Manuals & Schematics', 'ECNs', 'BOM (excel files)', 'Inspection Procedure'].includes(f.type))]} onOpen={open} />
           </Card>
         </Col>
-        <Col xs={24} lg={12}>
-          <Card title="Test applications" style={{ marginBottom: 16 }}>
-            <FileList files={(files.testApps || []).map((f) => ({ ...f, type: 'Test application' }))} onOpen={open} />
-          </Card>
-          <Card title="Repair guides, FAQs and how-to videos" extra={<span className="muted small">uploaded by the inMusic tech team</span>}>
+        <Col xs={24} xl={12}>
+          <Card title="Repair guides, FAQs and how-to videos" extra={<span className="muted small">uploaded by the inMusic tech team</span>} style={{ height: '100%' }}>
             <FileList files={files.repairGuides || []} onOpen={open} />
           </Card>
         </Col>
       </Row>
-    </div>
+    </Flex>
   );
 
   const showPartCost = role === 'admin' || role === 'manager';

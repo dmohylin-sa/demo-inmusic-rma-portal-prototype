@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
-  Card, Row, Col, Button, Space, Tabs, Dropdown, Modal, Form, Input, Select, Alert, Table, Popover, Tag, Result,
+  Card, Row, Col, Button, Flex, Tabs, Dropdown, Modal, Form, Input, Select, Alert, Table, Popover, Tag, Result,
   App as AntdApp, Empty,
 } from 'antd';
 import {
@@ -9,16 +9,19 @@ import {
   WarningOutlined, LockOutlined, ClockCircleOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { PageHeader, StatusTag, SerialText, Kv, MediaStrip, HeatDays, ProductThumb, repairSecondsNow, useNow } from '../../components/common.jsx';
+import { PageHeader, StatusTag, SerialText, Kv, MediaStrip, HeatDays, ProductThumb, repairSecondsNow, useNow, KvColumns } from '../../components/common.jsx';
 import { RmaDocumentModal, ActivityFeed, NotesPanel, RmaRail } from '../../components/rma.jsx';
+import { useDesign } from '../../design/base/components/DesignProvider';
 import { S, STATUS, WORK_ORDERS, WARRANTY } from '../../data/constants.js';
 import { fmtDate, fmtDateTime, fmtDuration, money } from '../../lib/format.js';
 import { decodeSerial } from '../../lib/serial.js';
 import { G } from '../../theme.js';
 
+// One section of the RMA record. Sections stack at full width (useDesign gap apart); the fields
+// inside a section may use two columns (KvColumns).
 function Group({ title, children, extra }) {
   return (
-    <Card size="small" title={title} extra={extra} style={{ marginBottom: 14 }}>
+    <Card size="small" title={title} extra={extra}>
       {children}
     </Card>
   );
@@ -157,6 +160,7 @@ export default function AgentRmaView() {
   const nav = useNavigate();
   const { me, rmaById, productById, accountById, centreById, userById, setStatus, updateRma, processHandoff, approveRma } = useStore();
   const { message, modal } = AntdApp.useApp();
+  const { gap } = useDesign();
   const [doc, setDoc] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
   const now = useNow();
@@ -202,126 +206,143 @@ export default function AgentRmaView() {
   const backOrder = svc.partsNeeded?.length ? svc.partsNeeded : rma.status === S.ISO_SPARES ? (product?.parts || []).filter((p) => !(svc.partsUsed || []).some((u) => u.sku === p.sku)).slice(0, 1) : [];
 
   const details = (
-    <Row gutter={[14, 0]}>
-      <Col xs={24} lg={12}>
-        <Group title="Identity and routing">
-          <Kv rows={[
-            ['RMA number', rma.rmaNo || <span className="muted">Issued on approval ({rma.reqNo})</span>],
-            ['Assigned service centre', <span key="c">{centre?.name} <Tag style={{ border: 'none', background: 'var(--ant-color-fill-tertiary)' }}>{centre?.type}</Tag></span>],
-            ['SAP reference', rma.sapRef || '-'],
-            ['Raised by', `${rma.raisedBy} (${rma.raisedVia})`],
-            ['Approved by', rma.approvedBy || '-'],
-            ['Date raised', fmtDateTime(rma.createdAt)],
-            ['Date received', fmtDateTime(rma.dateReceived)],
-            ['Date assigned', fmtDateTime(rma.dateAssigned)],
-            ['Last updated', fmtDateTime(rma.lastUpdated)],
-            ['Date completed', fmtDateTime(rma.dateCompleted)],
-            ['Tracking / consignment', [rma.trackingNo, rma.consignmentNo].filter(Boolean).join(' · ') || '-'],
-          ]} />
-        </Group>
-        <Group title="Customer">
-          <Kv rows={[
-            ['Account name', <span key="a"><b>{rma.accountName}</b>{rma.proformaId ? <Tag style={{ marginLeft: 6, border: 'none', background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink }}>PROFORMA</Tag> : null}</span>],
-            ['Account no.', account?.id || rma.proformaId || '-'],
-            ['Store location / ref', rma.storeLocation],
-            ['Customer ref', rma.customerRef || '-'],
-            ['Customer name', rma.customerName],
-            ['Billing address', account?.billing || rma.customerAddress],
-            ['Return address', rma.returnAddress],
-            ['Telephone', rma.phone],
-            ['Email', rma.email],
-            ['Freshdesk ticket', `#${rma.ticketNo}`],
-          ]} />
-        </Group>
-      </Col>
-      <Col xs={24} lg={12}>
-        <Group title="Product and warranty">
-          <Kv rows={[
-            ['Serial number', <SerialText key="s" serial={rma.serial} />],
-            ['Product', <span key="p" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><ProductThumb product={product} size={26} /><a onClick={() => nav(`/products/${rma.productId}`)}>{rma.productName}</a></span>],
-            ['Brand', rma.brand],
-            ['Purchase date', fmtDate(rma.purchaseDate)],
-            ['Proof of purchase', rma.popFile ? <span key="pop"><FilePdfOutlined /> {rma.popFile}</span> : <span style={{ color: G.negPressed, fontWeight: 700 }}>Missing</span>],
-            ['Warranty status', <Tag key="w" style={{ border: 'none', background: rma.warranty === 'Warranty' ? 'var(--ant-color-success-bg)' : 'var(--ant-color-warning-bg)', color: rma.warranty === 'Warranty' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : 'var(--ant-color-text-heading)' }}>{rma.warranty}</Tag>],
-          ]} />
-          {product?.recall?.active ? <div className="banner-recall" style={{ marginTop: 10 }}><WarningOutlined /> Active recall: {product.recall.reason}</div> : null}
-        </Group>
-        <Group title="The problem">
-          <Kv rows={[
-            ['Fault description', rma.faultDescription],
-            ['Condition (customer)', `${rma.condition}${rma.conditionComment ? ` - ${rma.conditionComment}` : ''}`],
-            ['Condition (goods-in)', rec ? <span key="cg" style={{ fontWeight: 700, color: rec.condition !== rma.condition ? G.negPressed : G.ink }}>{rec.condition}{rec.conditionComment ? ` - ${rec.conditionComment}` : ''}</span> : 'Not received yet'],
-            ['Sold as', rma.soldAs],
-            ['Accessories requested', (rma.accessories || []).join(', ') || '-'],
-            ['Accessories received', accReceived ? (
-              <span key="ar">
-                {(rma.accessories || []).concat(accReceived.filter((a) => !(rma.accessories || []).includes(a))).map((a) => {
-                  const got = accReceived.includes(a);
-                  const listed = (rma.accessories || []).includes(a);
-                  const bad = !got || !listed;
-                  return <Tag key={a} style={{ border: 'none', marginBottom: 4, background: bad ? 'var(--ant-color-error-bg)' : 'var(--ant-color-success-bg)', color: bad ? 'var(--ant-color-error-text)' : 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' }}>{got ? '' : 'Missing: '}{!listed ? 'Extra: ' : ''}{a}</Tag>;
-                })}
-              </span>
-            ) : 'Not received yet'],
-            ['Work order requested', rma.workOrder],
-            ['Other notes', rma.notes || '-'],
-          ]} />
-          {disc.length ? (
-            <Alert style={{ marginTop: 12 }} type="error" showIcon title="Goods-in found discrepancies"
-              description={<ul style={{ margin: 0, paddingLeft: 18 }}>{disc.map((x) => <li key={x}>{x}</li>)}</ul>} />
-          ) : null}
-          <div style={{ marginTop: 12 }}>
-            <div className="small muted" style={{ fontWeight: 700, marginBottom: 6 }}>User-submitted media</div>
-            <MediaStrip items={rma.media} />
-          </div>
-        </Group>
-      </Col>
-    </Row>
+    <Flex vertical gap={gap}>
+      <Group title="Identity and routing">
+        <KvColumns rows={[
+          ['RMA number', rma.rmaNo || <span className="muted">Issued on approval ({rma.reqNo})</span>],
+          ['Assigned service centre', <span key="c">{centre?.name} <Tag style={{ border: 'none', background: 'var(--ant-color-fill-tertiary)' }}>{centre?.type}</Tag></span>],
+          ['SAP reference', rma.sapRef || '-'],
+          ['Raised by', `${rma.raisedBy} (${rma.raisedVia})`],
+          ['Approved by', rma.approvedBy || '-'],
+          ['Date raised', fmtDateTime(rma.createdAt)],
+          ['Date received', fmtDateTime(rma.dateReceived)],
+          ['Date assigned', fmtDateTime(rma.dateAssigned)],
+          ['Last updated', fmtDateTime(rma.lastUpdated)],
+          ['Date completed', fmtDateTime(rma.dateCompleted)],
+          ['Tracking / consignment', [rma.trackingNo, rma.consignmentNo].filter(Boolean).join(' · ') || '-'],
+        ]} />
+      </Group>
+      <Group title="Product and warranty">
+        <KvColumns rows={[
+          ['Serial number', <SerialText key="s" serial={rma.serial} />],
+          ['Product', <span key="p" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><ProductThumb product={product} size={26} /><a onClick={() => nav(`/products/${rma.productId}`)}>{rma.productName}</a></span>],
+          ['Brand', rma.brand],
+          ['Purchase date', fmtDate(rma.purchaseDate)],
+          ['Proof of purchase', rma.popFile ? <span key="pop"><FilePdfOutlined /> {rma.popFile}</span> : <span style={{ color: G.negPressed, fontWeight: 700 }}>Missing</span>],
+          ['Warranty status', <Tag key="w" style={{ border: 'none', background: rma.warranty === 'Warranty' ? 'var(--ant-color-success-bg)' : 'var(--ant-color-warning-bg)', color: rma.warranty === 'Warranty' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : 'var(--ant-color-text-heading)' }}>{rma.warranty}</Tag>],
+        ]} />
+        {product?.recall?.active ? <div className="banner-recall" style={{ marginTop: 10 }}><WarningOutlined /> Active recall: {product.recall.reason}</div> : null}
+      </Group>
+      <Group title="The problem">
+        <KvColumns rows={[
+          ['Fault description', rma.faultDescription],
+          ['Condition (customer)', `${rma.condition}${rma.conditionComment ? ` - ${rma.conditionComment}` : ''}`],
+          ['Condition (goods-in)', rec ? <span key="cg" style={{ fontWeight: 700, color: rec.condition !== rma.condition ? G.negPressed : G.ink }}>{rec.condition}{rec.conditionComment ? ` - ${rec.conditionComment}` : ''}</span> : 'Not received yet'],
+          ['Sold as', rma.soldAs],
+          ['Accessories requested', (rma.accessories || []).join(', ') || '-'],
+          ['Accessories received', accReceived ? (
+            <span key="ar">
+              {(rma.accessories || []).concat(accReceived.filter((a) => !(rma.accessories || []).includes(a))).map((a) => {
+                const got = accReceived.includes(a);
+                const listed = (rma.accessories || []).includes(a);
+                const bad = !got || !listed;
+                return <Tag key={a} style={{ border: 'none', marginBottom: 4, background: bad ? 'var(--ant-color-error-bg)' : 'var(--ant-color-success-bg)', color: bad ? 'var(--ant-color-error-text)' : 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' }}>{got ? '' : 'Missing: '}{!listed ? 'Extra: ' : ''}{a}</Tag>;
+              })}
+            </span>
+          ) : 'Not received yet'],
+          ['Work order requested', rma.workOrder],
+          ['Other notes', rma.notes || '-'],
+        ]} />
+        {disc.length ? (
+          <Alert style={{ marginTop: 12 }} type="error" showIcon title="Goods-in found discrepancies"
+            description={<ul style={{ margin: 0, paddingLeft: 18 }}>{disc.map((x) => <li key={x}>{x}</li>)}</ul>} />
+        ) : null}
+        <div style={{ marginTop: 12 }}>
+          <div className="small muted" style={{ fontWeight: 700, marginBottom: 6 }}>User-submitted media</div>
+          <MediaStrip items={rma.media} />
+        </div>
+      </Group>
+      <Group title="Customer">
+        <KvColumns rows={[
+          ['Account name', <span key="a"><b>{rma.accountName}</b>{rma.proformaId ? <Tag style={{ marginLeft: 6, border: 'none', background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink }}>PROFORMA</Tag> : null}</span>],
+          ['Account no.', account?.id || rma.proformaId || '-'],
+          ['Store location / ref', rma.storeLocation],
+          ['Customer ref', rma.customerRef || '-'],
+          ['Customer name', rma.customerName],
+          ['Billing address', account?.billing || rma.customerAddress],
+          ['Return address', rma.returnAddress],
+          ['Telephone', rma.phone],
+          ['Email', rma.email],
+          ['Freshdesk ticket', `#${rma.ticketNo}`],
+        ]} />
+      </Group>
+    </Flex>
   );
 
   const service = (
-    <Row gutter={[14, 0]}>
-      <Col xs={24} lg={12}>
-        <Group title="Service information" extra={<span className="muted small">Populated by the service team</span>}>
+    <Flex vertical gap={gap}>
+      <Group title="Service information" extra={<span className="muted small">Populated by the service team</span>}>
+        <KvColumns rows={[
+          ['Assigned engineer', userById(rma.techId)?.name || '-'],
+          ['Warehouse location', rma.location || '-'],
+          ['Repair time', <span key="t"><ClockCircleOutlined /> {fmtDuration(repairSecondsNow(rma, now))}{rma.repairStartedAt ? <Tag style={{ marginLeft: 6, border: 'none', background: G.accent, color: G.onAccent }}>clock running</Tag> : null}</span>],
+          ['Labour logged', svc.labourMins ? `${svc.labourMins} min` : '-'],
+          ['Fault categories', (svc.faultCategories || []).join(', ') || '-'],
+          ['Parts used', (svc.partsUsed || []).length ? (svc.partsUsed || []).map((p) => `${p.qty} x ${p.desc} (${p.sku})`).join('; ') : '-'],
+          ['Parts on back order', backOrder.length ? backOrder.map((p) => `${p.desc} (${p.sku})`).join('; ') : '-'],
+        ]} />
+      </Group>
+      <Group title="Estimate pricing">
+        {est ? (
           <Kv rows={[
-            ['Assigned engineer', userById(rma.techId)?.name || '-'],
-            ['Warehouse location', rma.location || '-'],
-            ['Repair time', <span key="t"><ClockCircleOutlined /> {fmtDuration(repairSecondsNow(rma, now))}{rma.repairStartedAt ? <Tag style={{ marginLeft: 6, border: 'none', background: 'var(--ant-color-primary)', color: 'var(--ds-on-primary, #fff)' }}>clock running</Tag> : null}</span>],
-            ['Labour logged', svc.labourMins ? `${svc.labourMins} min` : '-'],
-            ['Fault categories', (svc.faultCategories || []).join(', ') || '-'],
-            ['Parts used', (svc.partsUsed || []).length ? (svc.partsUsed || []).map((p) => `${p.qty} x ${p.desc} (${p.sku})`).join('; ') : '-'],
-            ['Parts on back order', backOrder.length ? backOrder.map((p) => `${p.desc} (${p.sku})`).join('; ') : '-'],
+            ['Parts', money(est.parts, est.currency || 'USD')],
+            ['Labour', money(est.labour, est.currency || 'USD')],
+            ['Shipping', money(est.shipping, est.currency || 'USD')],
+            ['Total', <b key="t">{money((est.parts || 0) + (est.labour || 0) + (est.shipping || 0), est.currency || 'USD')}</b>],
           ]} />
+        ) : <span className="muted small">No estimate - only used for out-of-warranty cost estimates.</span>}
+      </Group>
+      <Group title="Notes from the service team">
+        <Row gutter={[24, 12]}>
+          <Col xs={24} xl={12}>
+            <div className="small muted" style={{ fontWeight: 700 }}>External notes (customer can see)</div>
+            <div>{svc.externalNotes || '-'}</div>
+          </Col>
+          <Col xs={24} xl={12}>
+            <div className="small muted" style={{ fontWeight: 700 }}><LockOutlined /> Internal notes</div>
+            <div>{svc.internalNotes || '-'}</div>
+          </Col>
+        </Row>
+      </Group>
+      <Group title="Engineer-submitted media">
+        <MediaStrip items={rma.engineerMedia} />
+      </Group>
+      {rma.dateCompleted ? (
+        <Group title="Copy of invoice">
+          <span className="small">{rma.warranty === 'Warranty' ? 'Warranty repair - no charge to the customer.' : <span><FilePdfOutlined /> Invoice generated on close (chargeable repair)</span>}</span>
         </Group>
-        <Group title="Estimate pricing">
-          {est ? (
-            <Kv rows={[
-              ['Parts', money(est.parts, est.currency || 'USD')],
-              ['Labour', money(est.labour, est.currency || 'USD')],
-              ['Shipping', money(est.shipping, est.currency || 'USD')],
-              ['Total', <b key="t">{money((est.parts || 0) + (est.labour || 0) + (est.shipping || 0), est.currency || 'USD')}</b>],
-            ]} />
-          ) : <span className="muted small">No estimate - only used for out-of-warranty cost estimates.</span>}
-        </Group>
-      </Col>
-      <Col xs={24} lg={12}>
-        <Group title="Notes from the service team">
-          <div className="small muted" style={{ fontWeight: 700 }}>External notes (customer can see)</div>
-          <div style={{ marginBottom: 10 }}>{svc.externalNotes || '-'}</div>
-          <div className="small muted" style={{ fontWeight: 700 }}><LockOutlined /> Internal notes</div>
-          <div>{svc.internalNotes || '-'}</div>
-        </Group>
-        <Group title="Engineer-submitted media">
-          <MediaStrip items={rma.engineerMedia} />
-        </Group>
-        {rma.dateCompleted ? (
-          <Group title="Copy of invoice">
-            <span className="small">{rma.warranty === 'Warranty' ? 'Warranty repair - no charge to the customer.' : <span><FilePdfOutlined /> Invoice generated on close (chargeable repair)</span>}</span>
-          </Group>
-        ) : null}
-      </Col>
-    </Row>
+      ) : null}
+    </Flex>
   );
+
+  // Next-step alerts for this RMA, grouped in one block under the page header.
+  const alerts = [
+    rma.status === S.PENDING ? (
+      <Alert key="pending" type="warning" showIcon title="This request is waiting for approval"
+        description={(rma.autoDecision?.reasons || []).join('; ') || 'Manual review'}
+        action={!readOnly ? <Button type="primary" icon={<AuditOutlined />} onClick={() => nav(`/queue?id=${rma.id}`)}>Review in queue</Button> : null} />
+    ) : null,
+    rma.status === S.DECLINED ? <Alert key="declined" type="error" showIcon title={`Declined: ${rma.declineReason}`} /> : null,
+    rma.erpHandoff && !rma.erpHandoff.processed ? (
+      <Alert key="erp" type="warning" showIcon
+        title={`${rma.erpHandoff.type} hand-off - repair not possible`}
+        description={`Process the ${rma.erpHandoff.type.toLowerCase()} in the ERP. This is a manual step in the MVP; SAP Business One automation (Automated Financial Processing) is Phase 2.`}
+        action={!readOnly ? <Button type="primary" onClick={() => { processHandoff(rma.id); message.success('Marked as processed in the ERP'); }}>Mark processed in ERP</Button> : null} />
+    ) : null,
+    rma.erpHandoff?.processed ? (
+      <Alert key="erp-done" type="success" showIcon title={`${rma.erpHandoff.type} processed in the ERP by ${rma.erpHandoff.processedBy || 'admin'} (ref ${rma.sapRef})`} />
+    ) : null,
+  ].filter(Boolean);
 
   return (
     <div>
@@ -343,41 +364,29 @@ export default function AgentRmaView() {
         ].filter(Boolean)}
       />
 
-      {rma.status === S.PENDING ? (
-        <Alert type="warning" showIcon style={{ marginBottom: 14 }} title="This request is waiting for approval"
-          description={(rma.autoDecision?.reasons || []).join('; ') || 'Manual review'}
-          action={!readOnly ? <Button type="primary" icon={<AuditOutlined />} onClick={() => nav(`/queue?id=${rma.id}`)}>Review in queue</Button> : null} />
-      ) : null}
-      {rma.status === S.DECLINED ? <Alert type="error" showIcon style={{ marginBottom: 14 }} title={`Declined: ${rma.declineReason}`} /> : null}
-      {rma.erpHandoff && !rma.erpHandoff.processed ? (
-        <Alert type="warning" showIcon style={{ marginBottom: 14 }}
-          title={`${rma.erpHandoff.type} hand-off - repair not possible`}
-          description={`Process the ${rma.erpHandoff.type.toLowerCase()} in the ERP. This is a manual step in the MVP; SAP Business One automation (Automated Financial Processing) is Phase 2.`}
-          action={!readOnly ? <Button type="primary" onClick={() => { processHandoff(rma.id); message.success('Marked as processed in the ERP'); }}>Mark processed in ERP</Button> : null} />
-      ) : null}
-      {rma.erpHandoff?.processed ? (
-        <Alert type="success" showIcon style={{ marginBottom: 14 }} title={`${rma.erpHandoff.type} processed in the ERP by ${rma.erpHandoff.processedBy || 'admin'} (ref ${rma.sapRef})`} />
-      ) : null}
+      <Flex vertical gap={24}>
+        {alerts.length ? <Flex vertical gap={12}>{alerts}</Flex> : null}
 
-      <Card style={{ marginBottom: 16 }}>
-        <Row gutter={[16, 12]} align="middle">
-          <Col xs={24} lg={17}><RmaRail rma={rma} /></Col>
-          <Col xs={24} lg={7}>
-            <div className="small muted" style={{ fontWeight: 700 }}>Days in the system</div>
-            {rma.status === S.COMPLETE || rma.status === S.DECLINED ? <span className="small">Closed</span> : <HeatDays from={rma.dateReceived || rma.createdAt} />}
-          </Col>
-        </Row>
-      </Card>
+        <Card>
+          <Flex vertical gap={12}>
+            <RmaRail rma={rma} />
+            <Flex align="center" gap={12} wrap>
+              <span className="small muted" style={{ fontWeight: 700 }}>Days in the system</span>
+              {rma.status === S.COMPLETE || rma.status === S.DECLINED ? <span className="small">Closed</span> : <HeatDays from={rma.dateReceived || rma.createdAt} />}
+            </Flex>
+          </Flex>
+        </Card>
 
-      <Tabs
-        items={[
-          { key: 'd', label: 'Details', children: details },
-          { key: 's', label: 'Service', children: service },
-          { key: 'n', label: `Notes & Freshdesk (${(rma.notesThread || []).length})`, children: <Card><NotesPanel rma={rma} mode="staff" readOnly={readOnly} /></Card> },
-          { key: 'h', label: 'Unit history', children: <Card><UnitHistory rma={rma} /></Card> },
-          { key: 'a', label: 'Activity', children: <Card><ActivityFeed rma={rma} audience="internal" /></Card> },
-        ]}
-      />
+        <Tabs
+          items={[
+            { key: 'd', label: 'Details', children: details },
+            { key: 's', label: 'Service', children: service },
+            { key: 'n', label: `Notes & Freshdesk (${(rma.notesThread || []).length})`, children: <Card><NotesPanel rma={rma} mode="staff" readOnly={readOnly} /></Card> },
+            { key: 'h', label: 'Unit history', children: <Card><UnitHistory rma={rma} /></Card> },
+            { key: 'a', label: 'Activity', children: <Card><ActivityFeed rma={rma} audience="internal" /></Card> },
+          ]}
+        />
+      </Flex>
 
       <RmaDocumentModal rma={rma} open={!!doc} kind={doc || 'rma'} onClose={() => setDoc(null)} />
       {editOpen ? <EditModal rma={rma} open={editOpen} onClose={() => setEditOpen(false)} /> : null}

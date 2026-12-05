@@ -1,6 +1,6 @@
 // Small shared building blocks used across every role's screens.
 import { useEffect, useState } from 'react';
-import { Tag, Tooltip, Space, Empty, Typography } from 'antd';
+import { Tag, Tooltip, Space, Empty, Typography, Row, Col } from 'antd';
 import {
   FilePdfOutlined, FileExcelOutlined, FileZipOutlined, PlayCircleOutlined, FileTextOutlined,
   DownloadOutlined, PictureOutlined, LockOutlined,
@@ -199,4 +199,19 @@ export function Kv({ rows }) {
 }
 function FragmentRow({ k, v }) {
   return (<><div className="k">{k}</div><div>{v ?? '-'}</div></>);
+}
+
+/**
+ * One record's key / value fields in two columns from xl up, one column below (a 2-column grid of
+ * the same entity's fields inside one card). rows: the same [label, value] pairs Kv takes.
+ */
+export function KvColumns({ rows }) {
+  const list = rows.filter(Boolean);
+  const half = Math.ceil(list.length / 2);
+  return (
+    <Row gutter={[24, 8]}>
+      <Col xs={24} xl={12}><Kv rows={list.slice(0, half)} /></Col>
+      <Col xs={24} xl={12}><Kv rows={list.slice(half)} /></Col>
+    </Row>
+  );
 }

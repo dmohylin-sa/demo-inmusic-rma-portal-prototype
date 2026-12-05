@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
-  Card, Table, Tag, Drawer, Row, Col, Input, Select, Segmented, Button, Space, Modal, Alert, Empty, Result,
+  Card, Tag, Drawer, Row, Col, Flex, Input, Select, Segmented, Button, Space, Modal, Alert, Empty, Result,
   App as AntdApp, Tooltip, Form,
 } from 'antd';
 import {
@@ -11,6 +11,8 @@ import {
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader, HeatDays, ProductCell, SerialText, Kv, MediaStrip } from '../../components/common.jsx';
 import { RmaDocumentModal } from '../../components/rma.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
+import { useDesign } from '../../design/base/components/DesignProvider';
 import { S, WORK_ORDERS, WARRANTY, DECLINE_REASONS } from '../../data/constants.js';
 import { evaluateRequest } from '../../lib/rules.js';
 import { decodeSerial } from '../../lib/serial.js';
@@ -115,13 +117,8 @@ function ReviewDrawer({ rma, onClose }) {
   const live = rmaById(rma.id) || rma;
 
   return (
-    <Drawer open onClose={onClose} size={Math.min(980, window.innerWidth)} title={<span><AuditOutlined /> Review {rma.reqNo}</span>}
-      extra={!issued && live.status === S.PENDING ? (
-        <Space>
-          <Button danger icon={<StopOutlined />} onClick={() => setDeclineOpen(true)}>Decline</Button>
-          <Button type="primary" icon={<CheckOutlined />} onClick={approve}>Approve</Button>
-        </Space>
-      ) : null}>
+    // One primary per area: Approve / Decline sit once, at the bottom right of the Decision card (the next step).
+    <Drawer open onClose={onClose} size={Math.min(980, window.innerWidth)} title={<span><AuditOutlined /> Review {rma.reqNo}</span>}>
       {issued ? (
         <Result
           status="success"
@@ -133,91 +130,96 @@ function ReviewDrawer({ rma, onClose }) {
           ]}
         />
       ) : (
-        <Row gutter={[18, 18]}>
-          <Col xs={24} lg={13}>
-            <Card size="small" title="Request" style={{ marginBottom: 14 }}>
-              <Kv rows={[
-                ['Account', <span key="a"><b>{rma.accountName}</b>{isProforma ? <Tag style={{ marginLeft: 8, background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink, border: 'none' }}>PROFORMA</Tag> : null}</span>],
-                ['Store / location', rma.storeLocation],
-                ['Customer', rma.customerName],
-                ['Customer ref', rma.customerRef || '-'],
-                ['Return address', rma.returnAddress],
-                ['Contact', `${rma.phone || '-'} · ${rma.email || '-'}`],
-                ['Raised', `${fmtDate(rma.createdAt)} by ${rma.raisedBy} (${rma.raisedVia})`],
-                ['Freshdesk ticket', `#${rma.ticketNo}`],
-                ['Purchase date', rma.purchaseDate ? fmtDate(rma.purchaseDate) : 'Not given'],
-              ]} />
-            </Card>
-            <Card size="small" title={<span><FileSearchOutlined /> Proof of purchase</span>} style={{ marginBottom: 14 }}>
-              <PopPreview rma={rma} product={productById(rma.productId)} account={account} />
-            </Card>
-            <Card size="small" title="The problem">
-              <Kv rows={[
-                ['Fault description', rma.faultDescription],
-                ['Condition', <span key="c"><b>{rma.condition}</b>{rma.conditionComment ? ` - ${rma.conditionComment}` : ''}</span>],
-                ['Sold as', rma.soldAs],
-                ['Accessories sent', (rma.accessories || []).join(', ') || '-'],
-                ['Work order requested', rma.workOrder],
-                ['Other notes', rma.notes || '-'],
-              ]} />
-              <div style={{ marginTop: 12 }}><MediaStrip items={rma.media} emptyText="No photos or videos attached" /></div>
-            </Card>
-          </Col>
-          <Col xs={24} lg={11}>
-            <Card size="small" title="Automatic checks" style={{ marginBottom: 14 }} extra={<span className="muted small">re-run on your edits</span>}>
-              {checks.map((c) => (
-                <div key={c.id} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: '1px solid var(--ant-color-fill-tertiary)' }}>
-                  <span style={{ fontSize: 16, marginTop: 1 }}><CheckIcon pass={c.pass} /></span>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>{c.id} · {c.label}</div>
-                    <div className="small" style={{ color: G.ink2 }}>{c.detail}</div>
-                  </div>
+        // One column (UX15): the request record first, then the checks right above the decision and its buttons.
+        <Flex vertical gap={24}>
+          <Card size="small" title="Request">
+            <Kv rows={[
+              ['Account', <span key="a"><b>{rma.accountName}</b>{isProforma ? <Tag style={{ marginLeft: 8, background: 'color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container))', color: G.ink, border: 'none' }}>PROFORMA</Tag> : null}</span>],
+              ['Store / location', rma.storeLocation],
+              ['Customer', rma.customerName],
+              ['Customer ref', rma.customerRef || '-'],
+              ['Return address', rma.returnAddress],
+              ['Contact', `${rma.phone || '-'} · ${rma.email || '-'}`],
+              ['Raised', `${fmtDate(rma.createdAt)} by ${rma.raisedBy} (${rma.raisedVia})`],
+              ['Freshdesk ticket', `#${rma.ticketNo}`],
+              ['Purchase date', rma.purchaseDate ? fmtDate(rma.purchaseDate) : 'Not given'],
+            ]} />
+          </Card>
+          <Card size="small" title={<span><FileSearchOutlined /> Proof of purchase</span>}>
+            <PopPreview rma={rma} product={productById(rma.productId)} account={account} />
+          </Card>
+          <Card size="small" title="The problem">
+            <Kv rows={[
+              ['Fault description', rma.faultDescription],
+              ['Condition', <span key="c"><b>{rma.condition}</b>{rma.conditionComment ? ` - ${rma.conditionComment}` : ''}</span>],
+              ['Sold as', rma.soldAs],
+              ['Accessories sent', (rma.accessories || []).join(', ') || '-'],
+              ['Work order requested', rma.workOrder],
+              ['Other notes', rma.notes || '-'],
+            ]} />
+            <div style={{ marginTop: 12 }}><MediaStrip items={rma.media} emptyText="No photos or videos attached" /></div>
+          </Card>
+          <Card size="small" title="Automatic checks" extra={<span className="muted small">re-run on your edits</span>}>
+            {checks.map((c) => (
+              <div key={c.id} style={{ display: 'flex', gap: 10, padding: '6px 0', borderTop: '1px solid var(--ant-color-fill-tertiary)' }}>
+                <span style={{ fontSize: 16, marginTop: 1 }}><CheckIcon pass={c.pass} /></span>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 13 }}>{c.id} · {c.label}</div>
+                  <div className="small" style={{ color: G.ink2 }}>{c.detail}</div>
                 </div>
-              ))}
-              <div className="muted small" style={{ marginTop: 8 }}>
-                Original reasons for the queue: {(rma.autoDecision?.reasons || []).join('; ') || 'manual review'}
               </div>
-            </Card>
-            <Card size="small" title="Decision">
-              <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Product serial number</div>
-              <Input value={serial} onChange={(e) => setSerial(e.target.value)} className="mono" />
-              <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.negPressed, fontWeight: 600 }}>
-                {decoded?.tba ? 'Serial TBA - ask the customer, or approve and let goods-in capture it' : decoded?.valid ? `${decoded.label} · product ID ${decoded.pid}` : 'Not in the inMusic serial format'}
-              </div>
+            ))}
+            <div className="muted small" style={{ marginTop: 8 }}>
+              Original reasons for the queue: {(rma.autoDecision?.reasons || []).join('; ') || 'manual review'}
+            </div>
+          </Card>
+          <Card size="small" title="Decision">
+            <Row gutter={[16, 12]}>
+              <Col xs={24} md={12}>
+                <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Product serial number</div>
+                <Input value={serial} onChange={(e) => setSerial(e.target.value)} className="mono" />
+                <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.negPressed, fontWeight: 600 }}>
+                  {decoded?.tba ? 'Serial TBA - ask the customer, or approve and let goods-in capture it' : decoded?.valid ? `${decoded.label} · product ID ${decoded.pid}` : 'Not in the inMusic serial format'}
+                </div>
+              </Col>
+              <Col xs={24} md={12}>
+                <Row gutter={10}>
+                  <Col xs={24} sm={14}>
+                    <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Product</div>
+                    <Select style={{ width: '100%' }} value={productId} onChange={setProductId} showSearch optionFilterProp="label"
+                      options={state.products.map((p) => ({ value: p.id, label: `${p.brand} ${p.name}` }))} />
+                  </Col>
+                  <Col xs={24} sm={10}>
+                    <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Brand (auto)</div>
+                    <Input value={product?.brand} disabled />
+                  </Col>
+                </Row>
+              </Col>
+              <Col xs={24} md={12}>
+                <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Ship-to service centre</div>
+                <Select style={{ width: '100%' }} value={centreId} onChange={setCentreId}
+                  options={state.centres.map((c) => ({ value: c.id, label: `${c.name} (${c.type})` }))} />
+              </Col>
+              <Col xs={24} md={12}>
+                <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Work order</div>
+                <Select style={{ width: '100%' }} value={workOrder} onChange={setWorkOrder} options={woOptions.map((w) => ({ value: w, label: w }))} />
+                {isProforma ? <div className="muted small" style={{ marginTop: 4 }}><InfoCircleOutlined /> Credit is not available for PROFORMA contacts.</div> : null}
+              </Col>
+              <Col xs={24}>
+                <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Warranty status</div>
+                <Segmented block value={warranty} onChange={setWarranty}
+                  options={WARRANTY.map((w) => ({ value: w, label: <Tooltip title={w}><span style={{ fontSize: 12 }}>{w === 'Warranty' ? 'Warranty' : w.includes('GOGW') ? 'OOW - GOGW' : 'OOW - Estimate'}</span></Tooltip> }))} />
+              </Col>
+            </Row>
 
-              <Row gutter={10} style={{ marginTop: 12 }}>
-                <Col xs={24} sm={14}>
-                  <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Product</div>
-                  <Select style={{ width: '100%' }} value={productId} onChange={setProductId} showSearch optionFilterProp="label"
-                    options={state.products.map((p) => ({ value: p.id, label: `${p.brand} ${p.name}` }))} />
-                </Col>
-                <Col xs={24} sm={10}>
-                  <div className="small" style={{ fontWeight: 700, color: G.ink3, marginBottom: 4 }}>Brand (auto)</div>
-                  <Input value={product?.brand} disabled />
-                </Col>
-              </Row>
-
-              <div className="small" style={{ fontWeight: 700, color: G.ink3, margin: '12px 0 4px' }}>Ship-to service centre</div>
-              <Select style={{ width: '100%' }} value={centreId} onChange={setCentreId}
-                options={state.centres.map((c) => ({ value: c.id, label: `${c.name} (${c.type})` }))} />
-
-              <div className="small" style={{ fontWeight: 700, color: G.ink3, margin: '12px 0 4px' }}>Work order</div>
-              <Select style={{ width: '100%' }} value={workOrder} onChange={setWorkOrder} options={woOptions.map((w) => ({ value: w, label: w }))} />
-              {isProforma ? <div className="muted small" style={{ marginTop: 4 }}><InfoCircleOutlined /> Credit is not available for PROFORMA contacts.</div> : null}
-
-              <div className="small" style={{ fontWeight: 700, color: G.ink3, margin: '12px 0 4px' }}>Warranty status</div>
-              <Segmented block value={warranty} onChange={setWarranty}
-                options={WARRANTY.map((w) => ({ value: w, label: <Tooltip title={w}><span style={{ fontSize: 12 }}>{w === 'Warranty' ? 'Warranty' : w.includes('GOGW') ? 'OOW - GOGW' : 'OOW - Estimate'}</span></Tooltip> }))} />
-
-              <Alert style={{ marginTop: 14 }} type="info" showIcon
-                title="On approval the portal issues the RMA number, generates the PDF with QR code and barcode, creates the courier label if the account is eligible and emails the customer. Approved By is set to you." />
-              <Space style={{ marginTop: 14, width: '100%', justifyContent: 'flex-end' }} wrap>
-                <Button danger icon={<StopOutlined />} onClick={() => setDeclineOpen(true)}>Decline</Button>
-                <Button type="primary" icon={<CheckOutlined />} onClick={approve}>Approve and issue RMA</Button>
-              </Space>
-            </Card>
-          </Col>
-        </Row>
+            <Alert style={{ marginTop: 14 }} type="info" showIcon
+              title="On approval the portal issues the RMA number, generates the PDF with QR code and barcode, creates the courier label if the account is eligible and emails the customer. Approved By is set to you." />
+            <Space style={{ marginTop: 14, width: '100%', justifyContent: 'flex-end' }} wrap>
+              <Button danger icon={<StopOutlined />} onClick={() => setDeclineOpen(true)}>Decline</Button>
+              <Button type="primary" icon={<CheckOutlined />} onClick={approve}>Approve and issue RMA</Button>
+            </Space>
+          </Card>
+        </Flex>
       )}
 
       <Modal open={declineOpen} title={`Decline ${rma.reqNo}`} okText="Decline request" okButtonProps={{ danger: true }} onOk={decline} onCancel={() => setDeclineOpen(false)}>
@@ -238,6 +240,7 @@ function ReviewDrawer({ rma, onClose }) {
 
 export default function ApprovalQueue() {
   const { state, productById } = useStore();
+  const { gap } = useDesign();
   const [params, setParams] = useSearchParams();
   const nav = useNavigate();
   const [openId, setOpenId] = useState(params.get('id'));
@@ -254,47 +257,53 @@ export default function ApprovalQueue() {
         title="Approval queue"
         desc="Requests that failed one or more automatic checks. Check the proof of purchase and the serial, correct the data, then approve or decline with a reason."
         wbs={['review', 'correction', 'rules', 'docs']}
-        extra={<Tag style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', fontSize: 13, padding: '4px 12px' }}>{pending.length} pending</Tag>}
       />
-      <Card styles={{ body: { padding: pending.length ? 0 : 24 } }}>
+      <Flex vertical gap={24}>
+        <Row gutter={[gap, gap]}>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Pending approval" value={pending.length} tone="warning" /></Col>
+        </Row>
         {pending.length ? (
-          <Table
-            className="clickable-rows"
-            rowKey="id"
-            dataSource={pending}
-            pagination={false}
-            scroll={{ x: 980 }}
-            onRow={(r) => ({ onClick: () => setOpenId(r.id) })}
-            columns={[
-              { title: 'Request', key: 'ref', width: 130, render: (_, r) => <div><b style={{ color: G.accentPressed }}>{r.reqNo}</b><div className="muted small">#{r.ticketNo}</div></div> },
-              { title: 'Account', key: 'acc', render: (_, r) => <div><div style={{ fontWeight: 700 }}>{r.accountName}</div><div className="muted small">{r.proformaId ? 'PROFORMA contact' : r.storeLocation}</div></div> },
-              { title: 'Product', key: 'p', render: (_, r) => <ProductCell product={productById(r.productId)} /> },
-              { title: 'Serial', key: 's', render: (_, r) => <SerialText serial={r.serial} /> },
-              {
-                title: 'Why it is queued', key: 'why',
-                render: (_, r) => (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxWidth: 300 }}>
+          // Each request is a case to act on, with a varying list of reasons: one card per request (UX13, UX14),
+          // two per row (same category, UX15). The whole card opens the review drawer.
+          <Row gutter={[gap, gap]}>
+            {pending.map((r) => (
+              <Col xs={24} xl={12} key={r.id}>
+                <Card
+                  hoverable
+                  onClick={() => setOpenId(r.id)}
+                  style={{ height: '100%' }}
+                  title={<span><b style={{ color: G.accentPressed }}>{r.reqNo}</b> <span className="muted small" style={{ fontWeight: 500 }}>#{r.ticketNo}</span></span>}
+                  extra={<Button size="small" onClick={(e) => { e.stopPropagation(); setOpenId(r.id); }}>Review</Button>}
+                >
+                  <Kv rows={[
+                    ['Account', <div key="a"><div style={{ fontWeight: 700 }}>{r.accountName}</div><div className="muted small">{r.proformaId ? 'PROFORMA contact' : r.storeLocation}</div></div>],
+                    ['Product', <ProductCell key="p" product={productById(r.productId)} />],
+                    ['Serial', <SerialText key="s" serial={r.serial} />],
+                    ['Age', <HeatDays key="h" from={r.createdAt} />],
+                  ]} />
+                  <div className="small" style={{ fontWeight: 700, color: G.ink3, margin: '14px 0 6px' }}>Why it is queued</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {(r.autoDecision?.reasons || ['Manual review']).map((x) => (
-                      <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', fontSize: 11.5, marginInlineEnd: 0 }}>{x}</Tag>
+                      <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', marginInlineEnd: 0 }}>{x}</Tag>
                     ))}
                   </div>
-                ),
-              },
-              { title: 'Age', key: 'age', render: (_, r) => <HeatDays from={r.createdAt} /> },
-              { title: '', key: 'go', width: 100, render: () => <Button size="small" type="primary" ghost>Review</Button> },
-            ]}
-          />
+                </Card>
+              </Col>
+            ))}
+          </Row>
         ) : (
-          <Empty description="The queue is clear - every request has a decision." image={Empty.PRESENTED_IMAGE_SIMPLE}>
-            <Button onClick={() => nav('/rmas')}>Open RMA lookup</Button>
-          </Empty>
+          <Card>
+            <Empty description="The queue is clear - every request has a decision." image={Empty.PRESENTED_IMAGE_SIMPLE}>
+              <Button onClick={() => nav('/rmas')}>Open RMA lookup</Button>
+            </Empty>
+          </Card>
         )}
-      </Card>
+        {openId && !openRma ? <Alert type="warning" title="That request no longer exists." /> : null}
+        <div className="muted small">
+          <InfoCircleOutlined /> Auto-approved requests never reach this queue: when every check passes, the portal issues the RMA straight away.
+        </div>
+      </Flex>
       {openRma ? <ReviewDrawer key={openRma.id} rma={openRma} onClose={close} /> : null}
-      {openId && !openRma ? <Alert style={{ marginTop: 12 }} type="warning" title="That request no longer exists." /> : null}
-      <div className="muted small" style={{ marginTop: 12 }}>
-        <InfoCircleOutlined /> Auto-approved requests never reach this queue: when every check passes, the portal issues the RMA straight away.
-      </div>
     </div>
   );
 }

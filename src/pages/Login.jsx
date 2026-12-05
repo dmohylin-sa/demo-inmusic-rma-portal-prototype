@@ -91,12 +91,12 @@ export default function Login() {
             <Form form={form} layout="vertical" onFinish={submit} requiredMark={false}>
               {error ? <Alert type="error" showIcon title={error} style={{ marginBottom: 14 }} /> : null}
               <Row gutter={12}>
-                <Col xs={24} md={13}>
+                <Col xs={24} md={13} lg={24} xl={13}>
                   <Form.Item name="email" label="Email" rules={[{ required: true, message: 'Enter your email' }]}>
                     <Input prefix={<MailOutlined />} placeholder="name@company.com" autoComplete="username" />
                   </Form.Item>
                 </Col>
-                <Col xs={24} md={11}>
+                <Col xs={24} md={11} lg={24} xl={11}>
                   <Form.Item name="password" label="Password" rules={[{ required: true, message: 'Enter your password' }]}>
                     <Input.Password prefix={<LockOutlined />} placeholder="demo1234" autoComplete="current-password" />
                   </Form.Item>
@@ -114,28 +114,26 @@ export default function Login() {
             </div>
           </Card>
           <div className="eyebrow" style={{ margin: '24px 0 12px' }}>Demo accounts - click to fill, double-click to sign in</div>
-          <Row gutter={[gap, gap]}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap }}>
             {demoUsers.map((u) => {
               const r = ROLES[u.role];
               return (
-                <Col xs={24} sm={12} key={u.id}>
-                  <Card className={`role-card ${picked === u.id ? 'active' : ''}`} hoverable onClick={() => pick(u)} onDoubleClick={() => submit({ email: u.email, password: DEMO_PASSWORD })}>
-                    <div style={{ display: 'flex', gap: 12 }}>
-                      <span className={`icon-chip${picked === u.id ? '' : ' is-quiet'}`}>{ROLE_META[u.id]?.icon}</span>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="role-card-title">
-                          {r.label}{u.thirdParty ? ' (3P)' : ''}
-                          {r.phase === 'Phase 2' ? <span className="ph ph-p2">Phase 2</span> : null}
-                        </div>
-                        <div className="small" style={{ color: G.ink2, fontWeight: 600 }}>{u.name} · {u.title.split(',')[1]?.trim() || u.title}</div>
-                        <div className="small" style={{ color: G.ink2, marginTop: 4 }}>{ROLE_META[u.id]?.does}</div>
+                <Card key={u.id} className={`role-card ${picked === u.id ? 'active' : ''}`} hoverable onClick={() => pick(u)} onDoubleClick={() => submit({ email: u.email, password: DEMO_PASSWORD })}>
+                  <div style={{ display: 'flex', gap: 12 }}>
+                    <span className={`icon-chip${picked === u.id ? '' : ' is-quiet'}`}>{ROLE_META[u.id]?.icon}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="role-card-title">
+                        {r.label}{u.thirdParty ? ' (3P)' : ''}
+                        {r.phase === 'Phase 2' ? <span className="ph ph-p2">Phase 2</span> : null}
                       </div>
+                      <div className="small" style={{ color: G.ink2, fontWeight: 600 }}>{u.name} · {u.title.split(',')[1]?.trim() || u.title}</div>
+                      <div className="small" style={{ color: G.ink2, marginTop: 4 }}>{ROLE_META[u.id]?.does}</div>
                     </div>
-                  </Card>
-                </Col>
+                  </div>
+                </Card>
               );
             })}
-          </Row>
+          </div>
 
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Row, Col, Card, Slider, Table, Alert, Tag, Tooltip, Space } from 'antd';
+import { Row, Col, Card, Slider, Table, Alert, Tag, Tooltip, Space, Flex } from 'antd';
 import { CalculatorOutlined, WarningOutlined, PercentageOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { S } from '../../data/constants.js';
@@ -9,6 +9,7 @@ import { PageHeader, PhaseTag, StatusTag, ProductCell } from '../../components/c
 import { territoryOf } from '../../lib/rules.js';
 import { dayjs, money } from '../../lib/format.js';
 import { G } from '../../theme.js';
+import { useDesign } from '../../design/base/components/DesignProvider';
 
 // Assumed labour rates and shipping (USD equivalents) - placeholders until inMusic supplies real ones.
 const LABOUR_RATE = { US: 60, CA: 60, AU: 60, JP: 60, UK: 55, IE: 55 };
@@ -25,6 +26,7 @@ const shipFor = (country) => SHIPPING[country] ?? EU_SHIPPING;
 export default function Margin() {
   const { state, productById } = useStore();
   const nav = useNavigate();
+  const { gap } = useDesign();
   const [threshold, setThreshold] = useState(40);
 
   const rows = useMemo(() => state.rmas
@@ -106,56 +108,59 @@ export default function Margin() {
         desc="Is a repair worth it? Repair cost from the parts used (BOM cost), logged labour at the territory rate and shipping, compared with the product's cost and trade price."
         wbs={['margin', 'productDb']}
       />
-      <Alert type="warning" showIcon style={{ marginBottom: 16 }}
-        title={<span><b>Profitability &amp; Margin Analysis - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
-        description={`Assumed rates (placeholders to confirm with inMusic): labour USD 60/h in the US, Canada and Japan, 55 in the UK, 58 in the EU; shipping USD 25 US, 30 CA, 18 UK, 22 EU. All amounts in USD equivalents.`} />
+      <Flex vertical gap={24}>
+        <Alert type="warning" showIcon
+          title={<span><b>Profitability &amp; Margin Analysis - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
+          description={`Assumed rates (placeholders to confirm with inMusic): labour USD 60/h in the US, Canada and Japan, 55 in the UK, 58 in the EU; shipping USD 25 US, 30 CA, 18 UK, 22 EU. All amounts in USD equivalents.`} />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} md={12}>
-          <Card style={{ height: '100%' }}>
+        <Card>
+          <div style={{ maxWidth: '75ch' }}>
             <div className="metric-label">Flag repairs that cost more than</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6 }}>
               <div className="metric-value" style={{ color: G.accentPressed, marginTop: 0, minWidth: 80 }}>{threshold}%</div>
               <Slider style={{ flex: 1 }} min={10} max={100} step={5} value={threshold} onChange={setThreshold} tooltip={{ formatter: (v) => `${v}% of cost price` }} />
             </div>
             <div className="metric-sub">of the product&apos;s cost price in that territory. Above it, the portal recommends crediting the customer instead of repairing.</div>
-          </Card>
-        </Col>
-        <Col xs={12} md={6}><MetricCard label="Flagged" value={`${flagged.length} / ${rows.length}`} sub="Repairs above the threshold" tone={flagged.length ? 'neg' : 'pos'} icon={<WarningOutlined />} /></Col>
-        <Col xs={12} md={6}><MetricCard label="Avg repair cost" value={`${avgPct}%`} sub="of cost price, across these units" tone="primary" icon={<PercentageOutlined />} /></Col>
-      </Row>
+          </div>
+        </Card>
 
-      <Card title="Open and recently completed repairs" style={{ marginTop: 16 }} extra={<span className="muted small"><CalculatorOutlined /> Read-only analysis</span>}>
-        <Table className="clickable-rows" rowKey={(x) => x.r.id} size="small" columns={columns} dataSource={rows}
-          pagination={rows.length > 10 ? { pageSize: 10, showSizeChanger: false } : false} scroll={{ x: 1180 }}
-          onRow={(x) => ({ onClick: () => nav(`/rmas/${x.r.id}`) })} />
-      </Card>
+        <Row gutter={[gap, gap]}>
+          <Col xs={24} md={12}><MetricCard label="Flagged" value={`${flagged.length} / ${rows.length}`} sub="Repairs above the threshold" tone={flagged.length ? 'neg' : 'pos'} icon={<WarningOutlined />} /></Col>
+          <Col xs={24} md={12}><MetricCard label="Avg repair cost" value={`${avgPct}%`} sub="of cost price, across these units" tone="primary" icon={<PercentageOutlined />} /></Col>
+        </Row>
 
-      <Card title="Do Not Repair suggestions per territory" style={{ marginTop: 16 }}
-        extra={<span className="muted small">Typical repair = average stocked part + labour for the repairability band + shipping</span>}>
-        <Table size="small" rowKey={(x) => x.p.id} pagination={false} dataSource={dnrRows} scroll={{ x: 820 }}
-          columns={[
-            { title: 'Product', key: 'p', render: (_, x) => <ProductCell product={x.p} sub={`${x.p.brand} · repairability ${x.p.repairability}`} /> },
-            ...['USA', 'Canada', 'Europe', 'Japan'].map((t, i) => ({
-              title: t, key: t, align: 'center',
-              render: (_, x) => {
-                const c = x.cells[i];
-                return (
-                  <Tooltip title={`Typical repair is ${c.pct}% of cost price. ${c.current ? 'Currently flagged DNR.' : 'Currently repairable.'}`}>
-                    <Space orientation="vertical" size={2}>
-                      <span className="small" style={{ fontWeight: 700 }}>{c.pct}%</span>
-                      {c.suggest && !c.current ? <Tag style={{ background: G.warnMuted, color: G.warnPressed, border: 'none', marginInlineEnd: 0 }}>Suggest DNR</Tag> : null}
-                      {c.current ? <Tag style={{ background: G.bgMuted, color: G.ink2, border: 'none', marginInlineEnd: 0 }}>DNR set</Tag> : null}
-                      {!c.suggest && !c.current ? <span className="muted small">repair</span> : null}
-                    </Space>
-                  </Tooltip>
-                );
-              },
-            })),
-          ]}
-        />
-        <div className="muted small" style={{ marginTop: 8 }}>Suggestions only. The Super Admin sets the DNR flag per territory on the product record.</div>
-      </Card>
+        <Card title="Open and recently completed repairs" extra={<span className="muted small"><CalculatorOutlined /> Read-only analysis</span>}>
+          <Table className="clickable-rows" rowKey={(x) => x.r.id} size="small" columns={columns} dataSource={rows}
+            pagination={rows.length > 10 ? { pageSize: 10, showSizeChanger: false } : false} scroll={{ x: 1180 }}
+            onRow={(x) => ({ onClick: () => nav(`/rmas/${x.r.id}`) })} />
+        </Card>
+
+        <Card title="Do Not Repair suggestions per territory"
+          extra={<span className="muted small">Typical repair = average stocked part + labour for the repairability band + shipping</span>}>
+          <Table size="small" rowKey={(x) => x.p.id} pagination={false} dataSource={dnrRows} scroll={{ x: 820 }}
+            columns={[
+              { title: 'Product', key: 'p', render: (_, x) => <ProductCell product={x.p} sub={`${x.p.brand} · repairability ${x.p.repairability}`} /> },
+              ...['USA', 'Canada', 'Europe', 'Japan'].map((t, i) => ({
+                title: t, key: t, align: 'center',
+                render: (_, x) => {
+                  const c = x.cells[i];
+                  return (
+                    <Tooltip title={`Typical repair is ${c.pct}% of cost price. ${c.current ? 'Currently flagged DNR.' : 'Currently repairable.'}`}>
+                      <Space orientation="vertical" size={2}>
+                        <span className="small" style={{ fontWeight: 700 }}>{c.pct}%</span>
+                        {c.suggest && !c.current ? <Tag style={{ background: G.warnMuted, color: G.warnPressed, border: 'none', marginInlineEnd: 0 }}>Suggest DNR</Tag> : null}
+                        {c.current ? <Tag style={{ background: G.bgMuted, color: G.ink2, border: 'none', marginInlineEnd: 0 }}>DNR set</Tag> : null}
+                        {!c.suggest && !c.current ? <span className="muted small">repair</span> : null}
+                      </Space>
+                    </Tooltip>
+                  );
+                },
+              })),
+            ]}
+          />
+          <div className="muted small" style={{ marginTop: 8 }}>Suggestions only. The Super Admin sets the DNR flag per territory on the product record.</div>
+        </Card>
+      </Flex>
     </div>
   );
 }

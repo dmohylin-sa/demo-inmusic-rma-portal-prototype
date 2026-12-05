@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Row, Col, Card, Table, Segmented, Button, Select, Modal, Form, Input, Radio, Tooltip, Alert, Space, Empty, App as AntdApp } from 'antd';
+import { Row, Col, Card, Table, Segmented, Button, Select, Modal, Form, Input, Radio, Tooltip, Alert, Space, Empty, Flex, App as AntdApp } from 'antd';
 import {
   ToolOutlined, InboxOutlined, PauseCircleOutlined, CheckCircleOutlined, ClockCircleOutlined, PlusOutlined,
   WarningFilled, StopOutlined, UserAddOutlined,
@@ -9,6 +9,8 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { S } from '../../data/constants.js';
 import MetricCard from '../../components/MetricCard.jsx';
 import { PageHeader, StatusTag, HeatDays, ProductThumb, PhaseTag } from '../../components/common.jsx';
+import { useDesign } from '../../design/base/components/DesignProvider';
+import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { territoryOf } from '../../lib/rules.js';
 import { makeSerial } from '../../lib/serial.js';
 import { dayjs, fmtHours, nowIso, uid } from '../../lib/format.js';
@@ -22,6 +24,7 @@ export default function Jobs() {
   const { state, me, visibleRmas, productById, centreById, userById, assignRma, update } = useStore();
   const { message } = AntdApp.useApp();
   const nav = useNavigate();
+  const { gap } = useDesign();
   const isAdmin = me.role === 'admin';
   const [centreFilter, setCentreFilter] = useState('all');
   const [view, setView] = useState(isAdmin ? 'open' : 'mine');
@@ -155,51 +158,59 @@ export default function Jobs() {
           ? 'Every unit in the repair lifecycle across internal and 3P service centres. Super Admin can open and override any job.'
           : `Units assigned to you at ${centre?.name}. Open a job to start the repair clock, log parts and faults, and close it out.`}
         wbs={['diagnosis', 'techAccess', 'serviceData', 'outcome']}
-        extra={[
-          isAdmin ? (
-            <Select key="c" value={centreFilter} onChange={setCentreFilter} style={{ minWidth: 240 }}
-              options={[{ value: 'all', label: 'All service centres' }, ...state.centres.map((c) => ({ value: c.id, label: c.name }))]} />
-          ) : null,
-          <Button key="r" icon={<PlusOutlined />} onClick={() => setRefurbOpen(true)}>Create internal refurb job (UBS to B-Stock)</Button>,
-        ].filter(Boolean)}
+        extra={<Button icon={<PlusOutlined />} onClick={() => setRefurbOpen(true)}>Create internal refurb job (UBS to B-Stock)</Button>}
       />
 
-      {me.thirdParty ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          title={<span><b>3P service centre view</b> - only RMAs routed to {centre?.name} are visible. <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
-          description="The WBS does not yet say whether 3P technicians are limited to their own centre's RMAs. The prototype assumes they are; to confirm with inMusic."
-        />
-      ) : null}
-
-      <Row gutter={[16, 16]}>
-        <Col xs={12} md={8} xl={{ flex: '20%' }}><MetricCard label="Waiting" value={mine.filter((r) => r.status === S.RECEIVED).length} sub={isAdmin ? 'Received, not started' : 'Assigned to me, not started'} tone="primary" icon={<InboxOutlined />} onClick={() => setView(isAdmin ? 'open' : 'mine')} /></Col>
-        <Col xs={12} md={8} xl={{ flex: '20%' }}><MetricCard label="In progress" value={mine.filter((r) => r.status === S.WITH_TECH).length} sub="With Technician" icon={<ToolOutlined />} /></Col>
-        <Col xs={12} md={8} xl={{ flex: '20%' }}><MetricCard label="In isolation" value={lists.iso.length} sub="Spares or more info" icon={<PauseCircleOutlined />} tone={lists.iso.length ? 'warn' : 'neutral'} onClick={() => setView('iso')} /></Col>
-        <Col xs={12} md={12} xl={{ flex: '20%' }}><MetricCard label="Completed (30 days)" value={completed30.length} sub="Date Completed in the last 30 days" icon={<CheckCircleOutlined />} tone="pos" onClick={() => setView('done')} /></Col>
-        <Col xs={24} md={12} xl={{ flex: '20%' }}><MetricCard label={isAdmin ? 'Avg repair time' : 'My avg repair time'} value={fmtHours(avgRepair)} sub="With Technician to Complete" icon={<ClockCircleOutlined />} /></Col>
-      </Row>
-
-      <Card style={{ marginTop: 16 }}>
-        <div style={{ overflowX: 'auto', marginBottom: 14 }}>
-          <Segmented value={view} onChange={setView} options={segOptions} />
-        </div>
-        {view === 'unassigned' && !isAdmin ? (
-          <div className="muted small" style={{ marginBottom: 10 }}>The scope says technicians choose the RMA they work on; goods-in can also assign. Pick a unit up to move it to your list.</div>
+      <Flex vertical gap={24}>
+        {me.thirdParty ? (
+          <Alert
+            type="info"
+            showIcon
+            title={<span><b>3P service centre view</b> - only RMAs routed to {centre?.name} are visible. <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
+            description="The WBS does not yet say whether 3P technicians are limited to their own centre's RMAs. The prototype assumes they are; to confirm with inMusic."
+          />
         ) : null}
-        <Table
-          className="clickable-rows"
-          rowKey="id"
-          columns={columns}
-          dataSource={rows}
-          pagination={rows.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
-          onRow={(r) => ({ onClick: () => nav(`/jobs/${r.id}`) })}
-          scroll={{ x: 960 }}
-          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No jobs in this list" /> }}
-        />
-      </Card>
+
+        {/* Five KPI tiles: three per row on desktop, never five squeezed into one row. */}
+        <Row gutter={[gap, gap]}>
+          <Col xs={24} sm={12} lg={8}><MetricCard label="Waiting" value={mine.filter((r) => r.status === S.RECEIVED).length} sub={isAdmin ? 'Received, not started' : 'Assigned to me, not started'} tone="primary" icon={<InboxOutlined />} onClick={() => setView(isAdmin ? 'open' : 'mine')} /></Col>
+          <Col xs={24} sm={12} lg={8}><MetricCard label="In progress" value={mine.filter((r) => r.status === S.WITH_TECH).length} sub="With Technician" icon={<ToolOutlined />} /></Col>
+          <Col xs={24} sm={12} lg={8}><MetricCard label="In isolation" value={lists.iso.length} sub="Spares or more info" icon={<PauseCircleOutlined />} tone={lists.iso.length ? 'warn' : 'neutral'} onClick={() => setView('iso')} /></Col>
+          <Col xs={24} sm={12} lg={8}><MetricCard label="Completed (30 days)" value={completed30.length} sub="Date Completed in the last 30 days" icon={<CheckCircleOutlined />} tone="pos" onClick={() => setView('done')} /></Col>
+          <Col xs={24} sm={12} lg={8}><MetricCard label={isAdmin ? 'Avg repair time' : 'My avg repair time'} value={fmtHours(avgRepair)} sub="With Technician to Complete" icon={<ClockCircleOutlined />} /></Col>
+        </Row>
+
+        <Card>
+          {/* List toolbar: the job lists as tabs; the service-centre filter (Super Admin only) behind one Filter button. */}
+          <Flex justify="space-between" align="center" gap={10} wrap style={{ marginBottom: 14 }}>
+            <div style={{ overflowX: 'auto', minWidth: 0, maxWidth: '100%' }}>
+              <Segmented value={view} onChange={setView} options={segOptions} />
+            </div>
+            {isAdmin ? (
+              <FilterDrawer activeCount={centreFilter !== 'all' ? 1 : 0} onReset={() => setCentreFilter('all')}>
+                <div>
+                  <div className="small muted" style={{ fontWeight: 700, marginBottom: 4 }}>Service centre</div>
+                  <Select value={centreFilter} onChange={setCentreFilter} style={{ width: '100%' }}
+                    options={[{ value: 'all', label: 'All service centres' }, ...state.centres.map((c) => ({ value: c.id, label: c.name }))]} />
+                </div>
+              </FilterDrawer>
+            ) : null}
+          </Flex>
+          {view === 'unassigned' && !isAdmin ? (
+            <div className="muted small" style={{ marginBottom: 10 }}>The scope says technicians choose the RMA they work on; goods-in can also assign. Pick a unit up to move it to your list.</div>
+          ) : null}
+          <Table
+            className="clickable-rows"
+            rowKey="id"
+            columns={columns}
+            dataSource={rows}
+            pagination={rows.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
+            onRow={(r) => ({ onClick: () => nav(`/jobs/${r.id}`) })}
+            scroll={{ x: 960 }}
+            locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No jobs in this list" /> }}
+          />
+        </Card>
+      </Flex>
 
       <Modal open={refurbOpen} onCancel={() => setRefurbOpen(false)} title="Create internal refurb job" okText="Create job" onOk={() => form.submit()}>
         <p style={{ marginTop: 0, color: G.ink2 }}>

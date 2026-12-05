@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Row, Col, Card, Button, Space, Empty } from 'antd';
+import { Row, Col, Card, Button, Space, Empty, Flex } from 'antd';
 import {
   UnorderedListOutlined, ClockCircleOutlined, CarOutlined, CheckCircleOutlined, PlusCircleOutlined,
   CloudUploadOutlined, PrinterOutlined, FileTextOutlined, AppstoreOutlined, ArrowRightOutlined, BellOutlined,
@@ -12,10 +12,12 @@ import { RmaTable, RmaDocumentModal } from '../../components/rma.jsx';
 import { S, OPEN_STATUSES } from '../../data/constants.js';
 import { daysSince, fmtAgo, fmtDate, money } from '../../lib/format.js';
 import { G } from '../../theme.js';
+import { useDesign } from '../../design/base/components/DesignProvider';
 
 export default function RetailerDashboard() {
   const { me, accountById, visibleRmas, productById, visibleProducts, myNotifications } = useStore();
   const nav = useNavigate();
+  const { gap } = useDesign();
   const [doc, setDoc] = useState(null);
   const acc = accountById(me.accountId);
   const rows = visibleRmas();
@@ -42,80 +44,77 @@ export default function RetailerDashboard() {
           <Button size="large" icon={<CloudUploadOutlined />} onClick={() => nav('/rma/bulk')} ghost>Bulk upload (CSV)</Button>
         </Space>
       </div>
-      <WbsChips keys={['access', 'partnerAccess', 'singleRma', 'bulkRma', 'b2bLookup']} style={{ marginBottom: 6 }} />
+      <WbsChips keys={['access', 'partnerAccess', 'singleRma', 'bulkRma', 'b2bLookup']} style={{ marginTop: 12 }} />
 
-      <Row gutter={[16, 16]} style={{ marginTop: 14 }}>
-        <Col xs={12} lg={6}><MetricCard label="Open RMAs" value={open.length} sub="across all your stores" icon={<UnorderedListOutlined />} tone="primary" onClick={() => nav('/rmas')} /></Col>
-        <Col xs={12} lg={6}><MetricCard label="Pending approval" value={pending.length} sub="under review by inMusic CX" icon={<ClockCircleOutlined />} tone="warn" onClick={() => nav('/rmas')} /></Col>
-        <Col xs={12} lg={6}><MetricCard label="Awaiting delivery" value={awaiting.length} sub="approved - ship these units" icon={<CarOutlined />} tone="neutral" onClick={() => nav('/rmas')} /></Col>
-        <Col xs={12} lg={6}><MetricCard label="Completed (30 days)" value={done30.length} sub="repaired, replaced or credited" icon={<CheckCircleOutlined />} tone="pos" onClick={() => nav('/rmas')} /></Col>
-      </Row>
-
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col xs={24} lg={15}>
-          <Card title="Needs your action" extra={<span className="muted small">{actions.length} item(s)</span>} style={{ height: '100%' }}>
-            {actions.length ? actions.map((r) => {
-              const p = productById(r.productId);
-              const est = r.service?.estimate;
-              return (
-                <div key={r.id} className="file-row" style={{ flexWrap: 'wrap' }}>
-                  <ProductThumb product={p} size={38} />
-                  <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-                    <div style={{ fontWeight: 800 }}>{r.rmaNo} <span className="muted small" style={{ fontWeight: 600 }}>· {p?.name}</span></div>
-                    <div className="small" style={{ color: G.ink2 }}>
-                      {r.status === S.APPROVED
-                        ? `Approved ${fmtAgo(r.approvedAt)} - print the paperwork and ship to the service centre.`
-                        : `Out-of-warranty estimate: ${money((est?.parts || 0) + (est?.labour || 0) + (est?.shipping || 0), est?.currency || 'USD')} - accept or decline.`}
-                    </div>
-                  </div>
-                  <StatusTag status={r.status} b2b />
-                  {r.status === S.APPROVED ? (
-                    <Button icon={<PrinterOutlined />} onClick={() => setDoc(r)}>Paperwork</Button>
-                  ) : (
-                    <Button type="primary" icon={<FileTextOutlined />} onClick={() => nav(`/rmas/${r.id}`)}>Respond</Button>
-                  )}
-                </div>
-              );
-            }) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing waiting on you" />}
-          </Card>
-        </Col>
-        <Col xs={24} lg={9}>
-          <Card title={<span><BellOutlined /> Latest updates</span>} style={{ height: '100%' }}>
-            {notes.length ? notes.map((n) => (
-              <div key={n.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--ant-color-fill-tertiary)', cursor: n.rmaId ? 'pointer' : 'default' }} onClick={() => n.rmaId && nav(`/rmas/${n.rmaId}`)}>
-                <div style={{ fontWeight: 700, fontSize: 13 }}>{n.title}</div>
-                <div className="small" style={{ color: G.ink2 }}>{n.text}</div>
-                <div className="muted small">{fmtAgo(n.at)}</div>
-              </div>
-            )) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No updates" />}
-            <div className="muted small" style={{ marginTop: 10 }}>Every status change also emails you through the Freshdesk ticket.</div>
-          </Card>
-        </Col>
-      </Row>
-
-      <Card title="Recent RMAs" style={{ marginTop: 16 }} extra={<Button type="link" onClick={() => nav('/rmas')}>All my RMAs <ArrowRightOutlined /></Button>}>
-        <RmaTable rows={recent} audience="b2b" onOpen={(r) => nav(`/rmas/${r.id}`)} pageSize={5} />
-      </Card>
-
-      <Card title={<span><AppstoreOutlined /> Marketing and sales material</span>} style={{ marginTop: 16 }}
-        extra={<Button type="link" onClick={() => nav('/products')}>Product library <ArrowRightOutlined /></Button>}>
-        <p className="small" style={{ color: G.ink2, marginTop: 0 }}>Images, sales decks and spec sheets for the brands inMusic supplies to {acc?.name}. Unreleased products stay hidden until their embargo date.</p>
-        <Row gutter={[12, 12]}>
-          {marketing.map((p) => (
-            <Col xs={24} md={8} key={p.id}>
-              <Card hoverable onClick={() => nav(`/products/${p.id}`)} styles={{ body: { padding: 14 } }}>
-                <Space size={12}>
-                  <ProductThumb product={p} size={44} />
-                  <div>
-                    <div style={{ fontWeight: 800 }}>{p.name}</div>
-                    <div className="muted small">{p.brand} · {p.files.marketing.length} files · updated {fmtDate(p.lastModified?.at)}</div>
-                  </div>
-                </Space>
-              </Card>
-            </Col>
-          ))}
+      <Flex vertical gap={24} style={{ marginTop: 24 }}>
+        <Row gutter={[gap, gap]}>
+          <Col xs={24} sm={12} xl={6}><MetricCard label="Open RMAs" value={open.length} sub="across all your stores" icon={<UnorderedListOutlined />} tone="primary" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} xl={6}><MetricCard label="Pending approval" value={pending.length} sub="under review by inMusic CX" icon={<ClockCircleOutlined />} tone="warn" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} xl={6}><MetricCard label="Awaiting delivery" value={awaiting.length} sub="approved - ship these units" icon={<CarOutlined />} tone="neutral" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} xl={6}><MetricCard label="Completed (30 days)" value={done30.length} sub="repaired, replaced or credited" icon={<CheckCircleOutlined />} tone="pos" onClick={() => nav('/rmas')} /></Col>
         </Row>
-      </Card>
+
+        <Card title="Needs your action" extra={<span className="muted small">{actions.length} item(s)</span>}>
+          {actions.length ? actions.map((r) => {
+            const p = productById(r.productId);
+            const est = r.service?.estimate;
+            return (
+              <div key={r.id} className="file-row" style={{ flexWrap: 'wrap' }}>
+                <ProductThumb product={p} size={38} />
+                <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+                  <div style={{ fontWeight: 800 }}>{r.rmaNo} <span className="muted small" style={{ fontWeight: 600 }}>· {p?.name}</span></div>
+                  <div className="small" style={{ color: G.ink2 }}>
+                    {r.status === S.APPROVED
+                      ? `Approved ${fmtAgo(r.approvedAt)} - print the paperwork and ship to the service centre.`
+                      : `Out-of-warranty estimate: ${money((est?.parts || 0) + (est?.labour || 0) + (est?.shipping || 0), est?.currency || 'USD')} - accept or decline.`}
+                  </div>
+                </div>
+                <StatusTag status={r.status} b2b />
+                {r.status === S.APPROVED ? (
+                  <Button icon={<PrinterOutlined />} onClick={() => setDoc(r)}>Paperwork</Button>
+                ) : (
+                  <Button icon={<FileTextOutlined />} onClick={() => nav(`/rmas/${r.id}`)}>Respond</Button>
+                )}
+              </div>
+            );
+          }) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing waiting on you" />}
+        </Card>
+
+        <Card title={<span><BellOutlined /> Latest updates</span>}>
+          {notes.length ? notes.map((n) => (
+            <div key={n.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--ant-color-fill-tertiary)', cursor: n.rmaId ? 'pointer' : 'default' }} onClick={() => n.rmaId && nav(`/rmas/${n.rmaId}`)}>
+              <div style={{ fontWeight: 700, fontSize: 13 }}>{n.title}</div>
+              <div className="small" style={{ color: G.ink2, maxWidth: '75ch' }}>{n.text}</div>
+              <div className="muted small">{fmtAgo(n.at)}</div>
+            </div>
+          )) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No updates" />}
+          <div className="muted small" style={{ marginTop: 10 }}>Every status change also emails you through the Freshdesk ticket.</div>
+        </Card>
+
+        <Card title="Recent RMAs" extra={<Button type="link" onClick={() => nav('/rmas')}>All my RMAs <ArrowRightOutlined /></Button>}>
+          <RmaTable rows={recent} audience="b2b" onOpen={(r) => nav(`/rmas/${r.id}`)} pageSize={5} />
+        </Card>
+
+        <Card title={<span><AppstoreOutlined /> Marketing and sales material</span>}
+          extra={<Button type="link" onClick={() => nav('/products')}>Product library <ArrowRightOutlined /></Button>}>
+          <p className="small" style={{ color: G.ink2, marginTop: 0, maxWidth: '75ch' }}>Images, sales decks and spec sheets for the brands inMusic supplies to {acc?.name}. Unreleased products stay hidden until their embargo date.</p>
+          <Row gutter={[gap, gap]}>
+            {marketing.map((p) => (
+              <Col xs={24} md={12} xl={8} key={p.id}>
+                <Card hoverable onClick={() => nav(`/products/${p.id}`)} styles={{ body: { padding: 14 } }} style={{ height: '100%' }}>
+                  <Space size={12}>
+                    <ProductThumb product={p} size={44} />
+                    <div>
+                      <div style={{ fontWeight: 800 }}>{p.name}</div>
+                      <div className="muted small">{p.brand} · {p.files.marketing.length} files · updated {fmtDate(p.lastModified?.at)}</div>
+                    </div>
+                  </Space>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        </Card>
+      </Flex>
 
       <RmaDocumentModal rma={doc} open={!!doc} onClose={() => setDoc(null)} kind="rma" />
     </div>

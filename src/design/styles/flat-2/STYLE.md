@@ -22,7 +22,7 @@ glows and shadows. The effects change the look, never the interaction model. Whe
 - One loud accent gradient (135deg, in oklab, with a 1px lit top edge) on exactly three kinds: the page primary button, the active nav item and the selected filter chip. Only the primary button and the active nav item glow.
 - Place rule: a control on the canvas is a raised white plate (sm shadow); the same control on a card, in a dialog or in the sidebar is a flat grey plate.
 - Hover is EITHER a lift (1px up + one shadow step) for controls and cards, OR a cool brand tint for rows, menu items, tabs and fields in a card. Never both.
-- The sidebar floats as a card (radius 24, `md` shadow) 24px from the edge; the header sits on the canvas with no bar.
+- The sidebar floats as a card (radius 24, `md` shadow) 24px from the edge. A dense nav (`nav: 'pinned'`) makes it a full-height panel on the screen edge in the sidebar tone with the `sm` shadow. The header sits on the canvas with no bar.
 - Dark mode: a charcoal ladder (page < card < inset), cards on a 1px top light plus a contact shadow, menus and dialogs lifted one tone, glows that read as light.
 
 ## Settings
@@ -40,7 +40,7 @@ glows and shadows. The effects change the look, never the interaction model. Whe
 - Very dark primary: the dark-mode deep end stays at L 0.48 or more and dark glows are lifted to L 0.62, so the accent still reads on the charcoal ground. An accent under 3:1 on white is darkened in light mode.
 
 ## Building pages in this style
-- Page shell: canvas, floating sidebar card, header on the canvas. Keep `html`, `#root` and every full-height wrapper transparent, or the Grey Brand canvas glows are hidden.
+- Page shell: canvas, sidebar, header on the canvas. The sidebar floats as a card for a light nav and is pinned to the edge for a dense one (`nav: 'pinned'`, references/ux-layout.md UX8). Keep `html`, `#root` and every full-height wrapper transparent, or the Grey Brand canvas glows are hidden.
 - Group content in cards 8 apart (`gap`), padding 24 (16 on phone). Never put a raised card inside a raised card; inside a card, use the inset grey plate or dividers.
 - A table lives in a card: title zone at the top, rows in the inset well 8px from the card edges, caps 10px column heads, 1px row dividers, no zebra, numbers in tabular figures.
 - Spend the budget on the first viewport: at most 3 loud gradient kinds and 2 glows. The hero band is a loud moment; then use plain or inverse buttons on it. A primary inside a card, dialog or drawer has the gradient and the lit edge but no glow.
@@ -52,7 +52,7 @@ glows and shadows. The effects change the look, never the interaction model. Whe
 2. S2 place shadows: a control on the canvas is raised (sm, chips xs) and steps up one on hover; on a card it has no resting shadow.
 3. S3 glow budget: only the page primary and the active nav item glow; the selected chip and a primary in a card or overlay do not.
 4. S4 lit edge: every accent fill carries a 1px white top edge at rest, a brighter edge running round it on hover.
-5. S5 floating sidebar: the desktop sidebar floats as a card with the md shadow; the header band is the canvas tone.
+5. S5 sidebar: with a light nav the desktop sidebar floats as a card with the md shadow; with `nav: 'pinned'` it is a full-height panel on the screen edge (sm shadow, no float). The header band is the canvas tone.
 6. S6 marks under edge: a checked checkbox, radio, switch and the current step paint the control pair under their own edge.
 7. S7 soft current: the segment, tab and toggle that is on take the soft accent gradient with the accent ink label.
 8. S8 deeper danger: the destructive button rests one step deeper than the base red.

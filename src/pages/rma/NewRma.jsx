@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
-  Row, Col, Card, Input, Select, Button, Checkbox, Radio, Segmented, DatePicker, Upload, Tabs, Modal, Space, Alert, Switch, Tag, Tooltip, App as AntdApp,
+  Row, Col, Flex, Card, Input, Select, Button, Checkbox, Radio, Segmented, DatePicker, Upload, Tabs, Modal, Space, Alert, Switch, Tag, Tooltip, App as AntdApp,
 } from 'antd';
 import {
   ScanOutlined, UploadOutlined, CheckCircleFilled, CloseCircleFilled, WarningFilled, FilePdfOutlined, PrinterOutlined,
@@ -225,279 +225,276 @@ export default function NewRma() {
         style={{ marginBottom: 4 }}
       />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={16}>
-          {isAgent && (
-            <Card title="1. Raise for" style={{ marginBottom: 16 }}>
-              <Segmented
-                value={d.target.kind}
-                onChange={(k) => changeTarget(k === 'proforma' ? { kind: 'proforma', id: state.proforma[0]?.id } : { kind: 'account', id: 'ACC-1001' })}
-                options={[{ value: 'account', label: 'Retail account' }, { value: 'proforma', label: 'PROFORMA end user / artist' }]}
-                style={{ marginBottom: 12 }}
-              />
-              <Row gutter={12}>
-                <Col xs={24} md={14}>
-                  {d.target.kind === 'account' ? (
-                    <Select
-                      style={{ width: '100%' }} value={d.target.id} onChange={(id) => changeTarget({ kind: 'account', id })}
-                      options={state.accounts.map((a) => ({
-                        value: a.id, disabled: a.type !== 'retailer',
-                        label: `${a.name} (${a.country})${a.type !== 'retailer' ? ' - distributor, no RMA rights' : a.repairRights ? '' : ' - no auto repair rights'}`,
-                      }))}
-                    />
-                  ) : (
-                    <Space.Compact style={{ width: '100%' }}>
-                      <Select style={{ width: '100%' }} value={d.target.id} onChange={(id) => changeTarget({ kind: 'proforma', id })}
-                        options={state.proforma.map((p) => ({ value: p.id, label: `${p.name} - ${p.kind} (${p.country})` }))} />
-                      <Button icon={<UserAddOutlined />} onClick={() => nav('/proforma')}>New</Button>
-                    </Space.Compact>
-                  )}
-                </Col>
-                <Col xs={24} md={10}>
-                  <Input value={d.ticketNo} onChange={(e) => set({ ticketNo: e.target.value })} placeholder="Freshdesk ticket # (optional)" prefix={<PaperClipOutlined />} />
-                  <div className="muted small" style={{ marginTop: 4 }}>Left empty, a new ticket is created and populated.</div>
-                </Col>
-              </Row>
-              {pf ? <Alert style={{ marginTop: 12 }} type="info" showIcon title="PROFORMA contact: repair or like-for-like replacement only - credit is not offered to end users." /> : null}
-            </Card>
-          )}
-
-          <Card title={`${isAgent ? '2' : '1'}. Customer and return address`} style={{ marginBottom: 16 }}>
-            <Row gutter={[12, 12]}>
-              <Col xs={24} md={12}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Account</div>
-                <Input value={pf ? 'PROFORMA' : account?.name} disabled />
-              </Col>
-              <Col xs={24} md={12}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Store location / ref</div>
-                {pf ? <Input value="-" disabled /> : (
-                  <Select style={{ width: '100%' }} value={d.storeId}
-                    onChange={(storeId) => { const st = account?.stores?.find((s) => s.id === storeId); set({ storeId, customerAddress: st?.address || d.customerAddress }); }}
-                    options={(account?.stores || []).map((s) => ({ value: s.id, label: s.name }))} />
+      {/* The form first, full width; the live check sits right above the submit block (UX12). */}
+      <Flex vertical gap={24}>
+        {isAgent && (
+          <Card title="1. Raise for">
+            <Segmented
+              value={d.target.kind}
+              onChange={(k) => changeTarget(k === 'proforma' ? { kind: 'proforma', id: state.proforma[0]?.id } : { kind: 'account', id: 'ACC-1001' })}
+              options={[{ value: 'account', label: 'Retail account' }, { value: 'proforma', label: 'PROFORMA end user / artist' }]}
+              style={{ marginBottom: 12 }}
+            />
+            <Row gutter={12}>
+              <Col xs={24} md={14}>
+                {d.target.kind === 'account' ? (
+                  <Select
+                    style={{ width: '100%' }} value={d.target.id} onChange={(id) => changeTarget({ kind: 'account', id })}
+                    options={state.accounts.map((a) => ({
+                      value: a.id, disabled: a.type !== 'retailer',
+                      label: `${a.name} (${a.country})${a.type !== 'retailer' ? ' - distributor, no RMA rights' : a.repairRights ? '' : ' - no auto repair rights'}`,
+                    }))}
+                  />
+                ) : (
+                  <Space.Compact style={{ width: '100%' }}>
+                    <Select style={{ width: '100%' }} value={d.target.id} onChange={(id) => changeTarget({ kind: 'proforma', id })}
+                      options={state.proforma.map((p) => ({ value: p.id, label: `${p.name} - ${p.kind} (${p.country})` }))} />
+                    <Button icon={<UserAddOutlined />} onClick={() => nav('/proforma')}>New</Button>
+                  </Space.Compact>
                 )}
               </Col>
-              <Col xs={24} md={12}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Customer ref *</div>
-                <Input value={d.customerRef} onChange={(e) => set({ customerRef: e.target.value })} placeholder="Your own reference for this return" status={errors.customerRef ? 'error' : ''} />
-                {err('customerRef')}
-              </Col>
-              <Col xs={24} md={12}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Customer name</div>
-                <Input value={d.customerName} onChange={(e) => set({ customerName: e.target.value })} placeholder="Store stock or the end user's name" />
-              </Col>
-              <Col xs={24}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Customer address</div>
-                <Input value={d.customerAddress} onChange={(e) => set({ customerAddress: e.target.value })} />
-              </Col>
-              <Col xs={24}>
-                <Space align="center">
-                  <Switch size="small" checked={d.returnDifferent} onChange={(v) => set({ returnDifferent: v })} />
-                  <span className="small" style={{ fontWeight: 600 }}>Return the unit to a different address (same country), e.g. straight to the end user</span>
-                </Space>
-                {d.returnDifferent ? (
-                  <>
-                    <Input style={{ marginTop: 8 }} value={d.returnAddress} onChange={(e) => set({ returnAddress: e.target.value })} placeholder={`Return address in ${country}`} status={errors.returnAddress ? 'error' : ''} />
-                    {err('returnAddress')}
-                  </>
-                ) : null}
-              </Col>
-              <Col xs={24} md={12}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Telephone</div>
-                <Input value={d.phone} onChange={(e) => set({ phone: e.target.value })} />
-              </Col>
-              <Col xs={24} md={12}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Email</div>
-                <Input value={d.email} onChange={(e) => set({ email: e.target.value })} />
-              </Col>
-              <Col xs={24}>
-                <div className="panel small" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span><b>Ship-to service centre:</b> {shipTo?.name} <span className="muted">({d.serviceCentreId ? 'changed by agent' : `auto from ${country}${store?.zip ? ` / ZIP ${store.zip}` : ''}`})</span></span>
-                  {isAgent ? (
-                    <Select size="small" style={{ minWidth: 220, marginLeft: 'auto' }} value={d.serviceCentreId || autoCentre}
-                      onChange={(v) => set({ serviceCentreId: v === autoCentre ? null : v })}
-                      options={state.centres.map((c) => ({ value: c.id, label: c.name }))} />
-                  ) : null}
-                </div>
+              <Col xs={24} md={10}>
+                <Input value={d.ticketNo} onChange={(e) => set({ ticketNo: e.target.value })} placeholder="Freshdesk ticket # (optional)" prefix={<PaperClipOutlined />} />
+                <div className="muted small" style={{ marginTop: 4 }}>Left empty, a new ticket is created and populated.</div>
               </Col>
             </Row>
+            {pf ? <Alert style={{ marginTop: 12 }} type="info" showIcon title="PROFORMA contact: repair or like-for-like replacement only - credit is not offered to end users." /> : null}
           </Card>
+        )}
 
-          <Card title={`${isAgent ? '3' : '2'}. Product`} style={{ marginBottom: 16 }}>
-            <Row gutter={[12, 12]}>
-              <Col xs={24} md={14}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Product serial number *</div>
-                <Space.Compact style={{ width: '100%' }}>
-                  <Input value={d.tba ? 'TBA' : d.serial} disabled={d.tba} onChange={(e) => onSerial(e.target.value)} placeholder={`e.g. ${EXAMPLE_SERIAL}`} className="mono" status={errors.serial ? 'error' : ''} />
-                  <Button icon={<ScanOutlined />} onClick={scan} disabled={d.tba}>Scan barcode</Button>
-                </Space.Compact>
-                <Checkbox style={{ marginTop: 6 }} checked={d.tba} onChange={(e) => set({ tba: e.target.checked, serial: '' })}>Serial unknown (TBA)</Checkbox>
-                {err('serial')}
-                <div className="muted small" style={{ marginTop: 4 }}>Format: (21) + 2-character prefix + YYMM build date + 4-digit product ID + 5-digit unit number, e.g. {EXAMPLE_SERIAL}</div>
-              </Col>
-              <Col xs={24} md={10}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Decoded from the serial</div>
-                <div className="panel small" style={{ minHeight: 64 }}>
-                  {d.tba ? <span>Serial TBA - select the product manually. The request will be reviewed by an agent.</span>
-                    : !d.serial ? <span className="muted">Type or scan a serial to see the build date and product.</span>
-                      : decoded?.valid ? (
-                        <div>
-                          <div><b>{decoded.label}</b></div>
-                          <div>Product ID {decoded.pid}: {state.products.find((p) => p.pid === decoded.pid)?.name || <span style={{ color: G.negPressed }}>unknown product</span>}</div>
-                          {priorRmas.length ? <div style={{ color: G.warnPressed, fontWeight: 700 }}>This unit already has {priorRmas.length} RMA(s) - consider Re-Repair.</div> : null}
-                        </div>
-                      ) : <span style={{ color: G.negPressed }}>Not in the inMusic format - the request will need agent review.</span>}
-                </div>
-              </Col>
-              <Col xs={24} md={14}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Product *</div>
-                <Select
-                  showSearch optionFilterProp="label" style={{ width: '100%' }} value={d.productId} placeholder="Auto-filled from the serial, or pick from your account's list"
-                  onChange={(productId) => set({ productId })} status={errors.productId ? 'error' : ''}
-                  options={productChoices.map((p) => ({ value: p.id, label: `${p.brand} - ${p.name}` }))}
-                />
-                {err('productId')}
-                <div className="muted small" style={{ marginTop: 4 }}>{pf ? 'All released products.' : `Only brands inMusic supplies to ${account?.name}: ${(account?.brands || []).join(', ')}.`}</div>
-              </Col>
-              <Col xs={24} md={10}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Brand</div>
-                <Input value={product?.brand || ''} disabled placeholder="From the product" />
-              </Col>
-              <Col xs={24} md={10}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Purchase date</div>
-                <DatePicker style={{ width: '100%' }} format="DD MMM YYYY" value={d.purchaseDate ? dayjs(d.purchaseDate) : null}
-                  disabledDate={(cur) => cur && cur > dayjs().endOf('day')}
-                  onChange={(v) => set({ purchaseDate: v ? v.hour(12).toISOString() : null })} />
-              </Col>
-              <Col xs={24} md={14}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Proof of purchase {me.role === 'retailer' ? '*' : '(missing POP sends the request to the queue)'}</div>
-                <Space wrap>
-                  <Upload accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" showUploadList={false} beforeUpload={(f) => { set({ popFile: f.name }); return false; }}>
-                    <Button icon={<UploadOutlined />} danger={!!errors.popFile}>Upload POP</Button>
-                  </Upload>
-                  <Button type="link" style={{ padding: 0 }} onClick={() => set({ popFile: `Invoice-${d.customerRef || 'HMS-0000'}.pdf` })}>Use sample POP</Button>
-                  {d.popFile ? <Tag closable onClose={() => set({ popFile: null })} style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, border: 'none' }}><FilePdfOutlined /> {d.popFile}</Tag> : null}
-                </Space>
-                {err('popFile')}
-              </Col>
-            </Row>
-          </Card>
-
-          <Card title={`${isAgent ? '4' : '3'}. The problem`} style={{ marginBottom: 16 }}>
-            <Row gutter={[12, 14]}>
-              <Col xs={24}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Fault description *</div>
-                <Input.TextArea rows={3} value={d.faultDescription} onChange={(e) => set({ faultDescription: e.target.value })} placeholder="What happens, when, and what you already tried" status={errors.faultDescription ? 'error' : ''} />
-                {err('faultDescription')}
-              </Col>
-              <Col xs={24}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Product condition *</div>
-                <Radio.Group value={d.condition} onChange={(e) => set({ condition: e.target.value })} optionType="button" buttonStyle="solid"
-                  options={CONDITIONS.map((c) => ({ value: c, label: c }))} />
-                {d.condition !== 'Like New' ? (
-                  <>
-                    <Input style={{ marginTop: 8 }} value={d.conditionComment} onChange={(e) => set({ conditionComment: e.target.value })} placeholder={`Comment required for ${d.condition}`} status={errors.conditionComment ? 'error' : ''} />
-                    {err('conditionComment')}
-                  </>
+        <Card title={`${isAgent ? '2' : '1'}. Customer and return address`}>
+          <Row gutter={[12, 12]}>
+            <Col xs={24} md={12}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Account</div>
+              <Input value={pf ? 'PROFORMA' : account?.name} disabled />
+            </Col>
+            <Col xs={24} md={12}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Store location / ref</div>
+              {pf ? <Input value="-" disabled /> : (
+                <Select style={{ width: '100%' }} value={d.storeId}
+                  onChange={(storeId) => { const st = account?.stores?.find((s) => s.id === storeId); set({ storeId, customerAddress: st?.address || d.customerAddress }); }}
+                  options={(account?.stores || []).map((s) => ({ value: s.id, label: s.name }))} />
+              )}
+            </Col>
+            <Col xs={24} md={12}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Customer ref *</div>
+              <Input value={d.customerRef} onChange={(e) => set({ customerRef: e.target.value })} placeholder="Your own reference for this return" status={errors.customerRef ? 'error' : ''} />
+              {err('customerRef')}
+            </Col>
+            <Col xs={24} md={12}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Customer name</div>
+              <Input value={d.customerName} onChange={(e) => set({ customerName: e.target.value })} placeholder="Store stock or the end user's name" />
+            </Col>
+            <Col xs={24}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Customer address</div>
+              <Input value={d.customerAddress} onChange={(e) => set({ customerAddress: e.target.value })} />
+            </Col>
+            <Col xs={24}>
+              <Space align="center">
+                <Switch size="small" checked={d.returnDifferent} onChange={(v) => set({ returnDifferent: v })} />
+                <span className="small" style={{ fontWeight: 600 }}>Return the unit to a different address (same country), e.g. straight to the end user</span>
+              </Space>
+              {d.returnDifferent ? (
+                <>
+                  <Input style={{ marginTop: 8 }} value={d.returnAddress} onChange={(e) => set({ returnAddress: e.target.value })} placeholder={`Return address in ${country}`} status={errors.returnAddress ? 'error' : ''} />
+                  {err('returnAddress')}
+                </>
+              ) : null}
+            </Col>
+            <Col xs={24} md={12}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Telephone</div>
+              <Input value={d.phone} onChange={(e) => set({ phone: e.target.value })} />
+            </Col>
+            <Col xs={24} md={12}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Email</div>
+              <Input value={d.email} onChange={(e) => set({ email: e.target.value })} />
+            </Col>
+            <Col xs={24}>
+              <div className="panel small" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span><b>Ship-to service centre:</b> {shipTo?.name} <span className="muted">({d.serviceCentreId ? 'changed by agent' : `auto from ${country}${store?.zip ? ` / ZIP ${store.zip}` : ''}`})</span></span>
+                {isAgent ? (
+                  <Select size="small" style={{ minWidth: 220, marginLeft: 'auto' }} value={d.serviceCentreId || autoCentre}
+                    onChange={(v) => set({ serviceCentreId: v === autoCentre ? null : v })}
+                    options={state.centres.map((c) => ({ value: c.id, label: c.name }))} />
                 ) : null}
-              </Col>
-              <Col xs={24} md={10}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Sold as *</div>
-                <Segmented value={d.soldAs} onChange={(v) => set({ soldAs: v })} options={SOLD_AS} />
-              </Col>
-              <Col xs={24} md={14}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Work order requested *</div>
-                <Select style={{ width: '100%' }} value={d.workOrder}
-                  onChange={(v) => set({ workOrder: v })} options={workOrders.map((w) => ({ value: w, label: w }))} />
-                <div className="muted small" style={{ marginTop: 4 }}>
-                  {warranty.inWarranty === false ? 'Out of warranty by purchase or build date - repair on estimate only.' : 'Options follow the purchase date and serial validation.'}
-                  {pf ? ' Credit is not available for PROFORMA contacts.' : ''}
-                </div>
-              </Col>
-              <Col xs={24}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Accessories provided *</div>
-                {product ? (
-                  <div className="small" style={{ marginBottom: 8, color: G.ink2 }}><InfoCircleOutlined style={{ color: G.accent }} /> In the box from new: {product.accessories.join(', ')}</div>
-                ) : null}
-                <Checkbox.Group value={d.accessories} onChange={(v) => set({ accessories: v })} style={{ width: '100%' }}>
-                  <Row gutter={[8, 6]}>
-                    {RETURN_ACCESSORIES.map((a) => <Col xs={24} sm={12} key={a}><Checkbox value={a}>{a}</Checkbox></Col>)}
-                  </Row>
-                </Checkbox.Group>
-                {err('accessories')}
-              </Col>
-              <Col xs={24}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Media - photos or videos of the unit or issue</div>
-                <Space wrap align="start">
-                  <Upload multiple accept="image/*,video/*" showUploadList={false} beforeUpload={(f) => { setDrafts((all) => all.map((x) => (x.key === d.key ? { ...x, media: [...x.media, f.name] } : x))); return false; }}>
-                    <Button icon={<UploadOutlined />}>Add media</Button>
-                  </Upload>
-                  <MediaStrip items={d.media} emptyText="" />
-                </Space>
-              </Col>
-              <Col xs={24}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Other notes</div>
-                <Input.TextArea rows={2} value={d.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Anything else the service team should know" />
-              </Col>
-            </Row>
-          </Card>
-
-          <Card>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              <Button icon={<PlusOutlined />} onClick={addUnit}>Add another unit (keeps contact and ship-to)</Button>
-              <div style={{ flex: 1 }} />
-              {drafts.length > 1 ? <Button onClick={() => submit(drafts.map((x) => x.key))}>Submit all {drafts.length} units</Button> : null}
-              <Button type="primary" size="large" icon={<SendOutlined />} onClick={() => submit([d.key])} disabled={outcome === 'denied'}>Submit this unit</Button>
-            </div>
-          </Card>
-        </Col>
-
-        <Col xs={24} lg={8}>
-          <div style={{ position: 'sticky', top: 84 }}>
-            <Card title={<span><ThunderboltOutlined /> Live rules check</span>} extra={<PhaseTag phase="Auto" />}>
-              <div className="panel" style={{
-                background: outcome === 'approved' ? 'var(--ant-color-success-bg)' : outcome === 'denied' ? 'var(--ant-color-error-bg)' : 'var(--ant-color-warning-bg)',
-                color: outcome === 'approved' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : outcome === 'denied' ? G.negPressed : 'var(--ant-color-text-heading)', marginBottom: 12,
-              }}>
-                <div style={{ fontWeight: 900, fontSize: 15 }}>
-                  {outcome === 'approved' ? <><CheckCircleFilled /> Will be auto-approved</> : outcome === 'denied' ? <><StopOutlined /> Request denied</> : <><ClockCircleOutlined /> Goes to Pending Approval</>}
-                </div>
-                <div className="small" style={{ marginTop: 2 }}>
-                  {outcome === 'approved' ? 'RMA number, PDF and label are issued the moment you submit.' : outcome === 'denied' ? evaluation.reasons[0] : 'A CX agent reviews it - usually the same working day.'}
-                </div>
               </div>
-              {evaluation.checks.map((c) => (
-                <div key={c.id} style={{ display: 'flex', gap: 8, marginBottom: 8, fontSize: 13 }}>
+            </Col>
+          </Row>
+        </Card>
+
+        <Card title={`${isAgent ? '3' : '2'}. Product`}>
+          <Row gutter={[12, 12]}>
+            <Col xs={24} md={14}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Product serial number *</div>
+              <Space.Compact style={{ width: '100%' }}>
+                <Input value={d.tba ? 'TBA' : d.serial} disabled={d.tba} onChange={(e) => onSerial(e.target.value)} placeholder={`e.g. ${EXAMPLE_SERIAL}`} className="mono" status={errors.serial ? 'error' : ''} />
+                <Button icon={<ScanOutlined />} onClick={scan} disabled={d.tba}>Scan barcode</Button>
+              </Space.Compact>
+              <Checkbox style={{ marginTop: 6 }} checked={d.tba} onChange={(e) => set({ tba: e.target.checked, serial: '' })}>Serial unknown (TBA)</Checkbox>
+              {err('serial')}
+              <div className="muted small" style={{ marginTop: 4 }}>Format: (21) + 2-character prefix + YYMM build date + 4-digit product ID + 5-digit unit number, e.g. {EXAMPLE_SERIAL}</div>
+            </Col>
+            <Col xs={24} md={10}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Decoded from the serial</div>
+              <div className="panel small" style={{ minHeight: 64 }}>
+                {d.tba ? <span>Serial TBA - select the product manually. The request will be reviewed by an agent.</span>
+                  : !d.serial ? <span className="muted">Type or scan a serial to see the build date and product.</span>
+                    : decoded?.valid ? (
+                      <div>
+                        <div><b>{decoded.label}</b></div>
+                        <div>Product ID {decoded.pid}: {state.products.find((p) => p.pid === decoded.pid)?.name || <span style={{ color: G.negPressed }}>unknown product</span>}</div>
+                        {priorRmas.length ? <div style={{ color: G.warnPressed, fontWeight: 700 }}>This unit already has {priorRmas.length} RMA(s) - consider Re-Repair.</div> : null}
+                      </div>
+                    ) : <span style={{ color: G.negPressed }}>Not in the inMusic format - the request will need agent review.</span>}
+              </div>
+            </Col>
+            <Col xs={24} md={14}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Product *</div>
+              <Select
+                showSearch optionFilterProp="label" style={{ width: '100%' }} value={d.productId} placeholder="Auto-filled from the serial, or pick from your account's list"
+                onChange={(productId) => set({ productId })} status={errors.productId ? 'error' : ''}
+                options={productChoices.map((p) => ({ value: p.id, label: `${p.brand} - ${p.name}` }))}
+              />
+              {err('productId')}
+              <div className="muted small" style={{ marginTop: 4 }}>{pf ? 'All released products.' : `Only brands inMusic supplies to ${account?.name}: ${(account?.brands || []).join(', ')}.`}</div>
+            </Col>
+            <Col xs={24} md={10}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Brand</div>
+              <Input value={product?.brand || ''} disabled placeholder="From the product" />
+            </Col>
+            <Col xs={24} md={10}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Purchase date</div>
+              <DatePicker style={{ width: '100%' }} format="DD MMM YYYY" value={d.purchaseDate ? dayjs(d.purchaseDate) : null}
+                disabledDate={(cur) => cur && cur > dayjs().endOf('day')}
+                onChange={(v) => set({ purchaseDate: v ? v.hour(12).toISOString() : null })} />
+            </Col>
+            <Col xs={24} md={14}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Proof of purchase {me.role === 'retailer' ? '*' : '(missing POP sends the request to the queue)'}</div>
+              <Space wrap>
+                <Upload accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" showUploadList={false} beforeUpload={(f) => { set({ popFile: f.name }); return false; }}>
+                  <Button icon={<UploadOutlined />} danger={!!errors.popFile}>Upload POP</Button>
+                </Upload>
+                <Button type="link" style={{ padding: 0 }} onClick={() => set({ popFile: `Invoice-${d.customerRef || 'HMS-0000'}.pdf` })}>Use sample POP</Button>
+                {d.popFile ? <Tag closable onClose={() => set({ popFile: null })} style={{ background: 'var(--ant-color-primary-bg)', color: G.accentPressed, border: 'none' }}><FilePdfOutlined /> {d.popFile}</Tag> : null}
+              </Space>
+              {err('popFile')}
+            </Col>
+          </Row>
+        </Card>
+
+        <Card title={`${isAgent ? '4' : '3'}. The problem`}>
+          <Row gutter={[12, 14]}>
+            <Col xs={24}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Fault description *</div>
+              <Input.TextArea rows={3} value={d.faultDescription} onChange={(e) => set({ faultDescription: e.target.value })} placeholder="What happens, when, and what you already tried" status={errors.faultDescription ? 'error' : ''} />
+              {err('faultDescription')}
+            </Col>
+            <Col xs={24}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Product condition *</div>
+              <Radio.Group value={d.condition} onChange={(e) => set({ condition: e.target.value })} optionType="button" buttonStyle="solid"
+                options={CONDITIONS.map((c) => ({ value: c, label: c }))} />
+              {d.condition !== 'Like New' ? (
+                <>
+                  <Input style={{ marginTop: 8 }} value={d.conditionComment} onChange={(e) => set({ conditionComment: e.target.value })} placeholder={`Comment required for ${d.condition}`} status={errors.conditionComment ? 'error' : ''} />
+                  {err('conditionComment')}
+                </>
+              ) : null}
+            </Col>
+            <Col xs={24} md={10}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Sold as *</div>
+              <Segmented value={d.soldAs} onChange={(v) => set({ soldAs: v })} options={SOLD_AS} />
+            </Col>
+            <Col xs={24} md={14}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Work order requested *</div>
+              <Select style={{ width: '100%' }} value={d.workOrder}
+                onChange={(v) => set({ workOrder: v })} options={workOrders.map((w) => ({ value: w, label: w }))} />
+              <div className="muted small" style={{ marginTop: 4 }}>
+                {warranty.inWarranty === false ? 'Out of warranty by purchase or build date - repair on estimate only.' : 'Options follow the purchase date and serial validation.'}
+                {pf ? ' Credit is not available for PROFORMA contacts.' : ''}
+              </div>
+            </Col>
+            <Col xs={24}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Accessories provided *</div>
+              {product ? (
+                <div className="small" style={{ marginBottom: 8, color: G.ink2 }}><InfoCircleOutlined style={{ color: G.accent }} /> In the box from new: {product.accessories.join(', ')}</div>
+              ) : null}
+              <Checkbox.Group value={d.accessories} onChange={(v) => set({ accessories: v })} style={{ width: '100%' }}>
+                <Row gutter={[8, 6]}>
+                  {RETURN_ACCESSORIES.map((a) => <Col xs={24} sm={12} key={a}><Checkbox value={a}>{a}</Checkbox></Col>)}
+                </Row>
+              </Checkbox.Group>
+              {err('accessories')}
+            </Col>
+            <Col xs={24}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Media - photos or videos of the unit or issue</div>
+              <Space wrap align="start">
+                <Upload multiple accept="image/*,video/*" showUploadList={false} beforeUpload={(f) => { setDrafts((all) => all.map((x) => (x.key === d.key ? { ...x, media: [...x.media, f.name] } : x))); return false; }}>
+                  <Button icon={<UploadOutlined />}>Add media</Button>
+                </Upload>
+                <MediaStrip items={d.media} emptyText="" />
+              </Space>
+            </Col>
+            <Col xs={24}>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Other notes</div>
+              <Input.TextArea rows={2} value={d.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Anything else the service team should know" />
+            </Col>
+          </Row>
+        </Card>
+
+        <Card title={<span><ThunderboltOutlined /> Live rules check</span>} extra={<PhaseTag phase="Auto" />}>
+          <div className="panel" style={{
+            background: outcome === 'approved' ? 'var(--ant-color-success-bg)' : outcome === 'denied' ? 'var(--ant-color-error-bg)' : 'var(--ant-color-warning-bg)',
+            color: outcome === 'approved' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : outcome === 'denied' ? G.negPressed : 'var(--ant-color-text-heading)', marginBottom: 12,
+          }}>
+            <div style={{ fontWeight: 900, fontSize: 15 }}>
+              {outcome === 'approved' ? <><CheckCircleFilled /> Will be auto-approved</> : outcome === 'denied' ? <><StopOutlined /> Request denied</> : <><ClockCircleOutlined /> Goes to Pending Approval</>}
+            </div>
+            <div className="small" style={{ marginTop: 2 }}>
+              {outcome === 'approved' ? 'RMA number, PDF and label are issued the moment you submit.' : outcome === 'denied' ? evaluation.reasons[0] : 'A CX agent reviews it - usually the same working day.'}
+            </div>
+          </div>
+          <Row gutter={[24, 8]}>
+            {evaluation.checks.map((c) => (
+              <Col xs={24} md={12} key={c.id}>
+                <div style={{ display: 'flex', gap: 8, fontSize: 13 }}>
                   <span style={{ marginTop: 2 }}>{checkIcon(c.pass)}</span>
                   <div>
                     <div style={{ fontWeight: 700 }}>{c.label}</div>
                     <div className="small" style={{ color: G.ink2 }}>{c.detail}</div>
                   </div>
                 </div>
-              ))}
-              <div className="small" style={{ borderTop: '1px solid var(--ant-color-fill-tertiary)', paddingTop: 10, marginTop: 4, color: G.ink2 }}>
-                <div><b>Warranty status:</b> {evaluation.warranty || '-'}</div>
-                <div><b>Ship-to:</b> {shipTo?.name}</div>
-              </div>
-            </Card>
-            <Card size="small" style={{ marginTop: 12 }} title="On submit">
-              <ul className="small" style={{ margin: 0, paddingLeft: 18, color: G.ink2 }}>
-                <li>Freshdesk ticket {d.ticketNo ? `#${d.ticketNo} updated` : 'created'} with RMA number, product and serial</li>
-                <li>Approved: RMA number per unit, PDF with QR code and barcode</li>
-                <li>{account?.labelEligible ? `Courier label (${shipTo?.courier}) - inMusic-paid collection` : 'No prepaid label for this account'}</li>
-                <li>"RMA Approved" email with the documents attached</li>
-              </ul>
-            </Card>
+              </Col>
+            ))}
+          </Row>
+          <div className="small" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, borderTop: '1px solid var(--ant-color-fill-tertiary)', paddingTop: 10, marginTop: 12, color: G.ink2 }}>
             {product ? (
-              <Card size="small" style={{ marginTop: 12 }}>
-                <Space>
-                  <ProductThumb product={product} size={40} />
-                  <div className="small"><b>{product.name}</b><div className="muted">{product.brand} · {product.category}</div></div>
-                </Space>
-              </Card>
+              <Space>
+                <ProductThumb product={product} size={40} />
+                <div><b>{product.name}</b><div className="muted">{product.brand} · {product.category}</div></div>
+              </Space>
             ) : null}
+            <div>
+              <div><b>Warranty status:</b> {evaluation.warranty || '-'}</div>
+              <div><b>Ship-to:</b> {shipTo?.name}</div>
+            </div>
           </div>
-        </Col>
-      </Row>
+        </Card>
+
+        <Card title="On submit">
+          <ul className="small" style={{ margin: '0 0 16px', paddingLeft: 18, color: G.ink2 }}>
+            <li>Freshdesk ticket {d.ticketNo ? `#${d.ticketNo} updated` : 'created'} with RMA number, product and serial</li>
+            <li>Approved: RMA number per unit, PDF with QR code and barcode</li>
+            <li>{account?.labelEligible ? `Courier label (${shipTo?.courier}) - inMusic-paid collection` : 'No prepaid label for this account'}</li>
+            <li>"RMA Approved" email with the documents attached</li>
+          </ul>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Button icon={<PlusOutlined />} onClick={addUnit}>Add another unit (keeps contact and ship-to)</Button>
+            <div style={{ flex: 1 }} />
+            {drafts.length > 1 ? <Button onClick={() => submit(drafts.map((x) => x.key))}>Submit all {drafts.length} units</Button> : null}
+            <Button type="primary" size="large" icon={<SendOutlined />} onClick={() => submit([d.key])} disabled={outcome === 'denied'}>Submit this unit</Button>
+          </div>
+        </Card>
+      </Flex>
 
       <Modal
         open={!!results}

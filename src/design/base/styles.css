@@ -9,6 +9,9 @@
      shell   .app-header .brand .brand-mark .brand-name .app-sider .content-wrap
      blocks  .hero .eyebrow .section-title .section-desc .icon-chip .avatar-initials
      data    .metric-card .metric-label .metric-value .metric-sub .metric-chip .rail*
+             .status-count .status-count-label .status-count-value .status-count-bar
+     nav     :root[data-nav="pinned"] (dense nav, references/ux-layout.md UX8): a style that floats
+             .app-sider must attach it to the screen edge at full height under this attribute
      antd    .ant-card .ant-btn .ant-input .ant-select .ant-table .ant-tag .ant-menu ...
    ============================================================================ */
 
@@ -54,6 +57,9 @@ code, kbd, pre, samp, .mono { font-family: var(--ds-font-mono); }
 .app-sider.ant-layout-sider-below { position: fixed; inset-inline-start: 0; top: var(--ds-header-h, 60px); z-index: 20; }
 .app-sider.ant-layout-sider-below:not(.ant-layout-sider-zero-width) { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); }
 .app-sider .ant-menu-root { font-weight: 500; }
+/* A collapsed phone sider is 0 wide, but its menu still overflows it: group titles and padding leak a
+   strip of text at the screen edge. Hide the content until the sider opens (the trigger is a sibling). */
+.app-sider.ant-layout-sider-zero-width > .ant-layout-sider-children { visibility: hidden; overflow: hidden; }
 .content-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px; }
 
 /* ---- Cards: soft elevation + hover lift ---- */
@@ -123,6 +129,21 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 .metric-card.tone-primary .metric-chip { color: var(--ant-color-primary); }
 .metric-card.tone-primary .metric-chip { background: var(--ant-color-primary-bg); }
 
+/* ---- Status count (StatusCount): label and number on one line, the colour bar under both (UX5) ---- */
+.ant-card.ant-card-small.status-count > .ant-card-body { padding: 12px 14px; } /* compact in every style */
+.status-count-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.status-count-label {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13px; font-weight: 600; color: var(--ant-color-text-secondary);
+}
+.status-count-value {
+  flex: none; font-size: 20px; font-weight: 700; line-height: 1.2;
+  font-variant-numeric: tabular-nums; color: var(--ant-color-text-heading);
+}
+.status-count-bar { display: block; height: 4px; margin-top: 10px; border-radius: 999px; background: var(--status-color, var(--ant-color-text-quaternary)); }
+.status-count.is-active { outline: 2px solid var(--ant-color-primary); outline-offset: -2px; }
+.status-count[role="button"]:focus-visible { outline: 2px solid var(--ant-color-primary); outline-offset: 2px; }
+
 /* ---- Generic icon chip (feature cards, diagram nodes) ---- */
 .icon-chip {
   width: 46px; height: 46px; border-radius: 14px;
@@ -159,6 +180,11 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
   .app-header { gap: 10px; padding-inline: 12px; }
   .brand-name { display: none; }
   .content-wrap { padding: 16px 16px 48px; }
+  /* A card head with controls (search, Filter) wraps on a phone: the title keeps its own line and the
+     controls go under it, instead of squeezing the title to nothing (references/ux-layout.md UX4). */
+  .ant-card-head-wrapper:has(> .ant-card-extra) { flex-wrap: wrap; row-gap: 10px; }
+  .ant-card-head-wrapper:has(> .ant-card-extra) > .ant-card-head-title { flex: 1 0 100%; }
+  .ant-card-head-wrapper > .ant-card-extra { margin-inline-start: 0; max-width: 100%; }
   .rail-label { display: none; }
   .rail-label.active { display: block; }
   .hero { padding: 26px 22px 24px; }

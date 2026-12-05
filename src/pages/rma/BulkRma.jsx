@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Row, Col, Card, Button, Upload, Table, Select, Space, Alert, Tag, App as AntdApp } from 'antd';
+import { Row, Col, Flex, Card, Button, Upload, Table, Select, Space, Alert, Tag, App as AntdApp } from 'antd';
 import {
   DownloadOutlined, InboxOutlined, ExperimentOutlined, SendOutlined, CheckCircleFilled, ClockCircleOutlined,
   CloseCircleFilled, ReloadOutlined, FileTextOutlined,
@@ -9,6 +9,8 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader } from '../../components/common.jsx';
 import StageRail from '../../components/StageRail.jsx';
 import MetricCard from '../../components/MetricCard.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
+import { useDesign } from '../../design/base/components/DesignProvider';
 import { CONDITIONS, WORK_ORDERS } from '../../data/constants.js';
 import { evaluateRequest } from '../../lib/rules.js';
 import { decodeSerial, makeSerial } from '../../lib/serial.js';
@@ -40,6 +42,7 @@ export default function BulkRma() {
   const { state, me, accountById, submitRma } = useStore();
   const { message } = AntdApp.useApp();
   const nav = useNavigate();
+  const { gap } = useDesign();
   const isAgent = me.role !== 'retailer';
   const [accountId, setAccountId] = useState(isAgent ? 'ACC-1001' : me.accountId);
   const [fileName, setFileName] = useState(null);
@@ -157,98 +160,104 @@ export default function BulkRma() {
         extra={[<Button key="n" onClick={() => nav('/rma/new')}>Single request instead</Button>]}
       />
 
-      <Card style={{ marginBottom: 16 }}>
-        <StageRail stages={STEPS} current={step} />
-      </Card>
-
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={9}>
-          <Card title="1. Account and template" style={{ height: '100%' }}>
-            {isAgent ? (
-              <>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Upload on behalf of</div>
-                <Select style={{ width: '100%', marginBottom: 12 }} value={accountId} onChange={(v) => { setAccountId(v); setRows(null); setSummary(null); }}
-                  options={state.accounts.map((a) => ({ value: a.id, disabled: a.type !== 'retailer', label: `${a.name}${a.type !== 'retailer' ? ' - no RMA rights' : ''}` }))} />
-              </>
-            ) : (
-              <div className="panel small" style={{ marginBottom: 12 }}><b>{account?.name}</b> · {account?.stores?.length} store(s) · {account?.repairRights ? 'repair rights on' : 'reviewed by CX'}</div>
-            )}
-            <p className="small" style={{ color: G.ink2 }}>Columns: {BULK_TEMPLATE_HEADER.join(', ')}. Separate several accessories with a semicolon. Use TBA when the serial is unknown.</p>
-            <Button icon={<DownloadOutlined />} onClick={downloadTemplate} block>Download CSV template</Button>
-          </Card>
-        </Col>
-        <Col xs={24} lg={15}>
-          <Card title="2. Upload your file" style={{ height: '100%' }}>
-            <Upload.Dragger accept=".csv,text/csv" showUploadList={false} beforeUpload={readFile}>
-              <p className="ant-upload-drag-icon"><InboxOutlined style={{ color: G.accent }} /></p>
-              <p className="ant-upload-text" style={{ fontWeight: 700 }}>Drop a .csv file here or click to choose</p>
-              <p className="ant-upload-hint">The file is read in your browser - nothing is sent anywhere in this prototype.</p>
-            </Upload.Dragger>
-            <Space wrap style={{ marginTop: 12 }}>
-              <Button icon={<ExperimentOutlined />} onClick={useSample}>Use sample file (6 mixed lines)</Button>
-              {fileName ? <span className="small"><FileTextOutlined /> {fileName} · {rows?.length} line(s)</span> : null}
-            </Space>
-          </Card>
-        </Col>
-      </Row>
-
-      {rows && !summary ? (
-        <Card title="3. Validation preview" style={{ marginTop: 16 }}
-          extra={<Space wrap>
-            <span className="small"><b style={{ color: G.posText }}>{counts.auto}</b> auto-approve · <b style={{ color: G.warnPressed }}>{counts.pending}</b> to the queue · <b style={{ color: G.negPressed }}>{counts.errors}</b> with errors</span>
-            <Button type="primary" icon={<SendOutlined />} onClick={submit} disabled={counts.auto + counts.pending === 0}>Submit {counts.auto + counts.pending} valid line(s)</Button>
-          </Space>}>
-          <Table
-            rowKey="line" size="small" pagination={false} scroll={{ x: 980 }} dataSource={lines}
-            columns={[
-              { title: '#', dataIndex: 'line', width: 44 },
-              { title: 'Customer ref', key: 'cr', render: (_, l) => l.raw.customer_ref || <span className="muted">-</span> },
-              { title: 'Serial', key: 's', render: (_, l) => <span className="mono">{l.raw.serial_number || '-'}</span> },
-              { title: 'Product', key: 'p', render: (_, l) => l.product ? <span><b>{l.product.name}</b><div className="muted small">{l.product.brand}</div></span> : <span style={{ color: G.negPressed }}>not found</span> },
-              { title: 'Purchased', key: 'd', render: (_, l) => <span className="small">{l.raw.purchase_date || '-'}</span> },
-              { title: 'Work order', key: 'w', render: (_, l) => <span className="small">{l.form.workOrder}</span> },
-              {
-                title: 'Predicted outcome', key: 'o', width: 320,
-                render: (_, l) => (l.errors.length ? (
-                  <div>{outcomeTag('Rejected')}<div className="small" style={{ color: G.negPressed, marginTop: 4 }}>{l.errors.join('; ')}</div></div>
-                ) : l.ev.approved ? outcomeTag('Auto-approved') : (
-                  <div>{outcomeTag('Pending Approval')}<div className="small" style={{ color: G.ink2, marginTop: 4 }}>{l.ev.reasons.join('; ')}</div></div>
-                )),
-              },
-            ]}
-          />
+      {/* Steps stack one under the other (UX2); each next step sits at the bottom right of its block. */}
+      <Flex vertical gap={24}>
+        <Card>
+          <StageRail stages={STEPS} current={step} />
         </Card>
-      ) : null}
 
-      {summary ? (
-        <div style={{ marginTop: 16 }}>
-          <Row gutter={[16, 16]}>
-            <Col xs={24} md={8}><MetricCard label="Auto-approved" value={summary.filter((s) => s.outcome === 'Auto-approved').length} sub="RMA number, PDF and label issued" tone="pos" icon={<CheckCircleFilled />} /></Col>
-            <Col xs={24} md={8}><MetricCard label="Routed for manual review" value={summary.filter((s) => s.outcome === 'Pending Approval').length} sub="in the CX approval queue" tone="warn" icon={<ClockCircleOutlined />} /></Col>
-            <Col xs={24} md={8}><MetricCard label="Rejected lines" value={summary.filter((s) => s.outcome === 'Rejected').length} sub="fix and upload again" tone="neg" icon={<CloseCircleFilled />} /></Col>
-          </Row>
-          <Card title="4. Summary report" style={{ marginTop: 16 }}
-            extra={<Space wrap>
-              <Button icon={<DownloadOutlined />} onClick={downloadSummary}>Download summary CSV</Button>
-              <Button icon={<ReloadOutlined />} onClick={() => { setRows(null); setSummary(null); setFileName(null); }}>Upload another file</Button>
-              <Button type="primary" onClick={() => nav('/rmas')}>Go to RMAs</Button>
-            </Space>}>
-            <Alert type="info" showIcon style={{ marginBottom: 12 }} title="One Freshdesk ticket per line was created and every approved line got its own RMA number and paperwork, emailed automatically." />
-            <Table
-              rowKey="line" size="small" pagination={false} scroll={{ x: 860 }} dataSource={summary} className="clickable-rows"
-              onRow={(r) => ({ onClick: () => r.id && nav(`/rmas/${r.id}`) })}
-              columns={[
-                { title: '#', dataIndex: 'line', width: 44 },
-                { title: 'Customer ref', dataIndex: 'customerRef' },
-                { title: 'RMA / request', key: 'ref', render: (_, r) => <b style={{ color: G.accentPressed }}>{r.ref}</b> },
-                { title: 'Product', dataIndex: 'product' },
-                { title: 'Outcome', key: 'o', render: (_, r) => outcomeTag(r.outcome) },
-                { title: 'Detail', dataIndex: 'detail', render: (v) => <span className="small">{v}</span> },
-              ]}
-            />
-          </Card>
-        </div>
-      ) : null}
+        <Card title="1. Account and template">
+          {isAgent ? (
+            <>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Upload on behalf of</div>
+              <Select style={{ width: '100%', maxWidth: 480, marginBottom: 12 }} value={accountId} onChange={(v) => { setAccountId(v); setRows(null); setSummary(null); }}
+                options={state.accounts.map((a) => ({ value: a.id, disabled: a.type !== 'retailer', label: `${a.name}${a.type !== 'retailer' ? ' - no RMA rights' : ''}` }))} />
+            </>
+          ) : (
+            <div className="panel small" style={{ marginBottom: 12 }}><b>{account?.name}</b> · {account?.stores?.length} store(s) · {account?.repairRights ? 'repair rights on' : 'reviewed by CX'}</div>
+          )}
+          <p className="small" style={{ color: G.ink2, maxWidth: '75ch' }}>Columns: {BULK_TEMPLATE_HEADER.join(', ')}. Separate several accessories with a semicolon. Use TBA when the serial is unknown.</p>
+          <Flex justify="flex-end">
+            <Button icon={<DownloadOutlined />} onClick={downloadTemplate}>Download CSV template</Button>
+          </Flex>
+        </Card>
+
+        <Card title="2. Upload your file">
+          <Upload.Dragger accept=".csv,text/csv" showUploadList={false} beforeUpload={readFile}>
+            <p className="ant-upload-drag-icon"><InboxOutlined style={{ color: G.accent }} /></p>
+            <p className="ant-upload-text" style={{ fontWeight: 700 }}>Drop a .csv file here or click to choose</p>
+            <p className="ant-upload-hint">The file is read in your browser - nothing is sent anywhere in this prototype.</p>
+          </Upload.Dragger>
+          <Space wrap style={{ marginTop: 12 }}>
+            <Button icon={<ExperimentOutlined />} onClick={useSample}>Use sample file (6 mixed lines)</Button>
+            {fileName ? <span className="small"><FileTextOutlined /> {fileName} · {rows?.length} line(s)</span> : null}
+          </Space>
+        </Card>
+
+        {rows && !summary ? (
+          <>
+            <Row gutter={[gap, gap]}>
+              <Col xs={12} lg={6}><StatusCount label="Auto-approve" value={counts.auto} tone="success" /></Col>
+              <Col xs={12} lg={6}><StatusCount label="To the queue" value={counts.pending} tone="warning" /></Col>
+              <Col xs={12} lg={6}><StatusCount label="With errors" value={counts.errors} tone="error" /></Col>
+            </Row>
+            <Card title="3. Validation preview">
+              <Table
+                rowKey="line" size="small" pagination={false} scroll={{ x: 980 }} dataSource={lines}
+                columns={[
+                  { title: '#', dataIndex: 'line', width: 44 },
+                  { title: 'Customer ref', key: 'cr', render: (_, l) => l.raw.customer_ref || <span className="muted">-</span> },
+                  { title: 'Serial', key: 's', render: (_, l) => <span className="mono">{l.raw.serial_number || '-'}</span> },
+                  { title: 'Product', key: 'p', render: (_, l) => l.product ? <span><b>{l.product.name}</b><div className="muted small">{l.product.brand}</div></span> : <span style={{ color: G.negPressed }}>not found</span> },
+                  { title: 'Purchased', key: 'd', render: (_, l) => <span className="small">{l.raw.purchase_date || '-'}</span> },
+                  { title: 'Work order', key: 'w', render: (_, l) => <span className="small">{l.form.workOrder}</span> },
+                  {
+                    title: 'Predicted outcome', key: 'o', width: 320,
+                    render: (_, l) => (l.errors.length ? (
+                      <div>{outcomeTag('Rejected')}<div className="small" style={{ color: G.negPressed, marginTop: 4 }}>{l.errors.join('; ')}</div></div>
+                    ) : l.ev.approved ? outcomeTag('Auto-approved') : (
+                      <div>{outcomeTag('Pending Approval')}<div className="small" style={{ color: G.ink2, marginTop: 4 }}>{l.ev.reasons.join('; ')}</div></div>
+                    )),
+                  },
+                ]}
+              />
+              <Flex justify="flex-end" style={{ marginTop: 16 }}>
+                <Button type="primary" icon={<SendOutlined />} onClick={submit} disabled={counts.auto + counts.pending === 0}>Submit {counts.auto + counts.pending} valid line(s)</Button>
+              </Flex>
+            </Card>
+          </>
+        ) : null}
+
+        {summary ? (
+          <>
+            <Row gutter={[gap, gap]}>
+              <Col xs={24} xl={8}><MetricCard label="Auto-approved" value={summary.filter((s) => s.outcome === 'Auto-approved').length} sub="RMA number, PDF and label issued" tone="pos" icon={<CheckCircleFilled />} /></Col>
+              <Col xs={24} xl={8}><MetricCard label="Routed for manual review" value={summary.filter((s) => s.outcome === 'Pending Approval').length} sub="in the CX approval queue" tone="warn" icon={<ClockCircleOutlined />} /></Col>
+              <Col xs={24} xl={8}><MetricCard label="Rejected lines" value={summary.filter((s) => s.outcome === 'Rejected').length} sub="fix and upload again" tone="neg" icon={<CloseCircleFilled />} /></Col>
+            </Row>
+            <Card title="4. Summary report">
+              <Alert type="info" showIcon style={{ marginBottom: 12 }} title="One Freshdesk ticket per line was created and every approved line got its own RMA number and paperwork, emailed automatically." />
+              <Table
+                rowKey="line" size="small" pagination={false} scroll={{ x: 860 }} dataSource={summary} className="clickable-rows"
+                onRow={(r) => ({ onClick: () => r.id && nav(`/rmas/${r.id}`) })}
+                columns={[
+                  { title: '#', dataIndex: 'line', width: 44 },
+                  { title: 'Customer ref', dataIndex: 'customerRef' },
+                  { title: 'RMA / request', key: 'ref', render: (_, r) => <b style={{ color: G.accentPressed }}>{r.ref}</b> },
+                  { title: 'Product', dataIndex: 'product' },
+                  { title: 'Outcome', key: 'o', render: (_, r) => outcomeTag(r.outcome) },
+                  { title: 'Detail', dataIndex: 'detail', render: (v) => <span className="small">{v}</span> },
+                ]}
+              />
+              <Flex justify="flex-end" gap={8} wrap style={{ marginTop: 16 }}>
+                <Button icon={<DownloadOutlined />} onClick={downloadSummary}>Download summary CSV</Button>
+                <Button icon={<ReloadOutlined />} onClick={() => { setRows(null); setSummary(null); setFileName(null); }}>Upload another file</Button>
+                <Button type="primary" onClick={() => nav('/rmas')}>Go to RMAs</Button>
+              </Flex>
+            </Card>
+          </>
+        ) : null}
+      </Flex>
     </div>
   );
 }

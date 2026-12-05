@@ -23,4 +23,6 @@ export const design: DesignConfig = {
     "headingFontFamily": "Raleway"
   },
   defaultMode: 'light',
+  // 'pinned' when the nav has more than 7 items, group headings or submenus (references/ux-layout.md UX8).
+  nav: 'pinned',
 };
