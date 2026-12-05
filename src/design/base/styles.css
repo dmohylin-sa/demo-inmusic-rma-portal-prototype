@@ -88,6 +88,8 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 
 /* ---- Count badges ---- */
 .ant-badge .ant-badge-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* antd sizes the digit box of a small badge from the large one (22px): the number sat 1px low */
+.ant-badge .ant-badge-count-sm .ant-scroll-number-only { height: var(--ant-badge-indicator-height-sm, 20px); }
 
 /* ---- Tags as pills (the round corners come from the theme: Tag.borderRadiusSM) ---- */
 .ant-tag { font-weight: 600; padding-inline: 10px; }
