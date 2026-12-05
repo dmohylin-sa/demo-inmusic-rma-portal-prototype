@@ -1,0 +1,11 @@
+{
+  "name": "inMusic Service Portal",
+  "mark": "iM",
+  "primary": "#FF7700",
+  "secondary": "#1A1A1A",
+  "palette": ["#7A7A7A", "#C9C9C9"],
+  "fontFamily": "Inter",
+  "headingFontFamily": "Roboto",
+  "logo": "./inmusic-logo.svg",
+  "_source": "Taken from inmusicbrands.com on 2026-12-05: accent #FF7700 (headings, accent fills), black nav, greys #454545 / #D1D1D1, body font Inter, headings Roboto, monochrome logo (svgs/inmusic-logo-black.svg)."
+}

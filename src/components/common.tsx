@@ -1,0 +1,152 @@
+// Small building blocks shared by every role's screens.
+import type { ReactNode } from 'react';
+import { Button, Empty, Flex, Tag, Tooltip, Typography } from 'antd';
+import { ArrowLeftOutlined, LockOutlined } from '@ant-design/icons';
+import { useNavigate } from 'react-router';
+import DsStatusTag from '../design/base/components/StatusTag';
+import { statusMap } from '../data/constants';
+import type { Phase, Product, StatusKey } from '../data/types';
+import { decodeSerial, prettySerial } from '../lib/serial';
+import { daysSince } from '../lib/format';
+import { useUi } from '../store/UiContext';
+
+/** Page title row: title and context top left, the one page action top right (UX1), way back above (B2). */
+export function PageHeader({ title, desc, extra, back, eyebrow }: {
+  title: ReactNode; desc?: ReactNode; extra?: ReactNode; back?: { label: string; to: string }; eyebrow?: ReactNode;
+}) {
+  const nav = useNavigate();
+  return (
+    <div className="page-header">
+      {back ? (
+        <Button type="link" icon={<ArrowLeftOutlined />} onClick={() => nav(back.to)} className="page-back">{back.label}</Button>
+      ) : null}
+      <Flex justify="space-between" align="flex-start" gap={16} wrap>
+        <div style={{ minWidth: 0, flex: '1 1 420px' }}>
+          {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
+          <h2 className="section-title">{title}</h2>
+          {desc ? <p className="section-desc">{desc}</p> : null}
+        </div>
+        {extra ? <Flex gap={8} wrap align="center">{extra}</Flex> : null}
+      </Flex>
+    </div>
+  );
+}
+
+/** RMA status pill; partners see the shorter B2B wording. */
+export function RmaStatus({ status, b2b = false }: { status: StatusKey; b2b?: boolean }) {
+  return <span className="status-pill"><DsStatusTag status={status} map={statusMap(b2b)} /></span>;
+}
+
+/** Serial in a mono face; hovering shows the manufacture date decoded from it (row 43). */
+export function SerialText({ serial, hover = true }: { serial: string; hover?: boolean }) {
+  const d = decodeSerial(serial);
+  const text = <span className="mono">{prettySerial(serial)}</span>;
+  if (!hover) return text;
+  const tip = d?.tba ? 'Serial unknown (TBA)' : d?.valid ? `${d.label} - product ID ${d.pid}` : 'Not in the inMusic serial format';
+  return <Tooltip title={tip}><span className="serial-hover">{text}</span></Tooltip>;
+}
+
+/** Days in the system with a heat bar, 30 days = full (row 44). */
+export function DaysHeat({ from, closed = false }: { from?: string | null; closed?: boolean }) {
+  if (closed) return <span className="muted small">closed</span>;
+  const d = daysSince(from);
+  const pct = Math.min(1, d / 30);
+  const tone = d >= 21 ? 'error' : d >= 10 ? 'warning' : 'success';
+  return (
+    <Tooltip title={`${d} day${d === 1 ? '' : 's'} in the system (30 days = full bar)`}>
+      <span className="days-heat">
+        <span className="days-heat-track"><span className={`days-heat-fill tone-${tone}`} style={{ width: `${Math.max(6, pct * 100)}%` }} /></span>
+        <span className="days-heat-num">{d}d</span>
+      </span>
+    </Tooltip>
+  );
+}
+
+/** Label / value pairs in a responsive grid. */
+export function Kv({ rows, columns = 2 }: { rows: [ReactNode, ReactNode][]; columns?: 1 | 2 | 3 }) {
+  return (
+    <dl className={`kv kv-${columns}`}>
+      {rows.map(([k, v], i) => (
+        <div className="kv-row" key={i}>
+          <dt>{k}</dt>
+          <dd>{v === null || v === undefined || v === '' ? '-' : v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Product image stand-in: brand initials on a tinted tile. */
+export function ProductThumb({ product, size = 40 }: { product?: Product | null; size?: number }) {
+  const ini = (product?.short || product?.name || '?').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return <span className="product-thumb" style={{ width: size, height: size, fontSize: size * 0.34 }} aria-hidden="true">{ini}</span>;
+}
+
+export function ProductCell({ product, sub }: { product?: Product | null; sub?: ReactNode }) {
+  return (
+    <Flex gap={10} align="center" style={{ minWidth: 0 }}>
+      <ProductThumb product={product} size={34} />
+      <div style={{ minWidth: 0, lineHeight: 1.25 }}>
+        <div className="ellipsis" style={{ fontWeight: 600 }}>{product?.name || '-'}</div>
+        <div className="muted small ellipsis">{sub ?? product?.brand}</div>
+      </div>
+    </Flex>
+  );
+}
+
+/** "Phase 2" or "Future" pill. MVP shows nothing. */
+export function PhasePill({ phase }: { phase: Phase }) {
+  if (phase === 'MVP') return null;
+  return <Tag className={`phase-pill phase-${phase === 'Future' ? 'future' : 'p2'}`}>{phase === 'Future' ? 'Future' : 'Phase 2'}</Tag>;
+}
+
+/** Renders children only when the header switch includes that phase. */
+export function InScope({ phase, children, fallback = null }: { phase: Phase; children: ReactNode; fallback?: ReactNode }) {
+  const { inScope } = useUi();
+  return <>{inScope(phase) ? children : fallback}</>;
+}
+
+/**
+ * A Future-phase feature shown as a preview: only with "MVP + Phase 2" on, always marked, never clickable (B1: a
+ * disabled control says why). The content is a static picture of the idea.
+ */
+export function FuturePreview({ title, children, row }: { title: string; children?: ReactNode; row?: number }) {
+  const { scope } = useUi();
+  if (scope !== 'p2') return null;
+  return (
+    <div className="future-preview" data-wbs-row={row}>
+      <Flex align="center" gap={8} wrap className="future-preview-head">
+        <PhasePill phase="Future" />
+        <b>{title}</b>
+        <span className="muted small"><LockOutlined /> Preview of a later phase - not part of this delivery</span>
+      </Flex>
+      {children ? <div className="future-preview-body">{children}</div> : null}
+    </div>
+  );
+}
+
+/** Empty state that says why and carries the next action (B7, B11). */
+export function EmptyState({ text, action }: { text: ReactNode; action?: ReactNode }) {
+  return (
+    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={<span className="muted">{text}</span>}>
+      {action}
+    </Empty>
+  );
+}
+
+/** Error text at the field (B10). */
+export function FieldError({ show, text }: { show: boolean; text?: string | null }) {
+  if (!show || !text) return null;
+  return <div className="field-error" role="alert">{text}</div>;
+}
+
+/** A field label; required ones are marked, optional ones say so (B11). */
+export function FieldLabel({ children, required, optional, hint }: { children: ReactNode; required?: boolean; optional?: boolean; hint?: ReactNode }) {
+  return (
+    <div className="field-label">
+      {children}{required ? <span className="req" aria-hidden="true"> *</span> : null}
+      {optional ? <span className="muted opt"> (optional)</span> : null}
+      {hint ? <Typography.Text type="secondary" className="field-hint">{hint}</Typography.Text> : null}
+    </div>
+  );
+}

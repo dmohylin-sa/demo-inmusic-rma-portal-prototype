@@ -1,0 +1,115 @@
+/* The app's own classes. Colours only from tokens (var(--ant-...) / var(--ds-...)), so dark mode, the style and
+   the brand keep working. Never edit src/design for one screen. */
+
+.small { font-size: 12.5px; }
+.muted { color: var(--ant-color-text-secondary); }
+.nowrap { white-space: nowrap; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; letter-spacing: -0.01em; }
+.copy { max-width: 75ch; }
+
+/* Page header (UX1) */
+.page-header { margin-bottom: 20px; }
+.page-header .page-back { padding: 0; height: auto; margin-bottom: 8px; }
+.page-header .eyebrow { margin-bottom: 4px; }
+.page-header .section-title { font-size: 22px; }
+.page-header .section-desc { margin: 6px 0 0; max-width: 75ch; color: var(--ant-color-text-secondary); }
+
+/* Status pills never wrap (UX5) */
+.status-pill .ant-tag { white-space: nowrap; margin-inline-end: 0; }
+.phase-pill.ant-tag { margin-inline-end: 0; font-weight: 600; border: none; white-space: nowrap; }
+.phase-pill.phase-p2 { background: var(--ant-color-primary-bg); color: var(--ant-color-text-heading); }
+.phase-pill.phase-future { background: var(--ant-color-fill-secondary); color: var(--ant-color-text-secondary); }
+
+/* RMA table */
+.rma-ref { font-weight: 700; color: var(--ant-color-text-heading); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.follow-star { color: var(--ant-color-warning); }
+.serial-hover { border-bottom: 1px dotted var(--ant-color-text-tertiary); cursor: help; }
+
+.days-heat { display: inline-flex; align-items: center; gap: 8px; }
+.days-heat-track { width: 56px; height: 6px; border-radius: 99px; background: var(--ant-color-fill-secondary); overflow: hidden; }
+.days-heat-fill { display: block; height: 100%; border-radius: 99px; }
+.days-heat-fill.tone-success { background: var(--ant-color-success); }
+.days-heat-fill.tone-warning { background: var(--ant-color-warning); }
+.days-heat-fill.tone-error { background: var(--ant-color-error); }
+.days-heat-num { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ant-color-text-secondary); min-width: 26px; }
+
+/* Label / value lists */
+.kv { display: grid; gap: 10px 24px; margin: 0; }
+.kv-1 { grid-template-columns: 1fr; }
+.kv-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kv-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kv-row { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 12px; align-items: baseline; min-width: 0; }
+.kv-row dt { color: var(--ant-color-text-secondary); font-size: 12.5px; }
+.kv-row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 767px) { .kv-2, .kv-3 { grid-template-columns: 1fr; } }
+
+.product-thumb {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 10px; font-weight: 700;
+  background: color-mix(in srgb, var(--ant-color-primary) 14%, var(--ant-color-bg-container)); color: var(--ant-color-text-heading);
+}
+
+/* Forms */
+.field-label { font-weight: 600; font-size: 13px; margin-bottom: 6px; color: var(--ant-color-text-heading); }
+.field-label .req { color: var(--ant-color-error); }
+.field-label .opt { font-weight: 400; }
+.field-label .field-hint { display: block; font-weight: 400; font-size: 12px; margin-top: 2px; }
+.field-error { color: var(--ant-color-error-text); font-weight: 600; font-size: 12.5px; margin-top: 4px; }
+
+/* Previews of later phases */
+.future-preview { border: 1px dashed var(--ant-color-border); border-radius: 12px; padding: 12px 14px; background: var(--ant-color-fill-quaternary); }
+.future-preview-body { margin-top: 10px; opacity: 0.85; }
+
+/* Notes */
+.note { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--ant-color-fill-quaternary); }
+.note-internal { border: 1px dashed var(--ant-color-border); }
+.note-tag.ant-tag { margin-left: 8px; border: none; background: var(--ant-color-fill-secondary); }
+
+/* Paperwork preview */
+.paper { border: 1px solid var(--ant-color-border-secondary); border-radius: 12px; padding: 20px; background: var(--ant-color-bg-container); }
+.paper-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ant-color-text-secondary); }
+.paper-no { font-size: 24px; font-weight: 700; color: var(--ant-color-text-heading); margin: 4px 0; font-variant-numeric: tabular-nums; }
+.paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 18px 0; }
+.paper-bar { color: var(--ant-color-text-heading); margin: 12px 0; }
+@media (max-width: 575px) { .paper-grid { grid-template-columns: 1fr; } }
+
+.media-tile {
+  width: 112px; height: 76px; border-radius: 10px; padding: 8px; display: inline-flex; flex-direction: column; justify-content: space-between;
+  background: var(--ant-color-fill-tertiary); color: var(--ant-color-text-secondary); font-size: 11px; font-weight: 600;
+}
+
+/* Reason lines: a sentence is not a tag (UX13) */
+.reason-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.reason-list li { display: flex; gap: 8px; align-items: baseline; }
+.reason-list .anticon { color: var(--ant-color-warning); }
+
+/* Shell extras */
+.brand-wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--ant-color-text-heading); text-decoration: none; }
+.brand-wordmark .brand-sub { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ant-color-text-secondary); white-space: nowrap; }
+.nav-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nav-item .nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.header-tools { display: flex; align-items: center; gap: 8px; }
+.notif-list { width: 340px; max-width: calc(100vw - 32px); }
+.notif-item { padding: 8px 6px; border-radius: 8px; cursor: pointer; }
+.notif-item:hover { background: var(--ant-color-fill-tertiary); }
+.notif-item.is-unread { font-weight: 600; }
+.menu-switch { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+.presenter-row { padding: 10px 0; border-top: 1px solid var(--ant-color-border-secondary); }
+.clickable-row { cursor: pointer; border-radius: 8px; padding: 6px 8px; margin: 0 -8px; }
+.clickable-row:hover { background: var(--ant-color-fill-tertiary); }
+@media (max-width: 767px) { .hide-sm { display: none !important; } }
+.avatar-button { border: none; cursor: pointer; padding: 0; }
+
+/* Sign-in */
+.login-page { min-height: 100vh; }
+.login-page .brand-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ant-color-text-secondary); }
+.login-aside { padding: 16px 18px; border-radius: 16px; background: var(--ant-color-fill-quaternary); height: 100%; }
+
+/* Phone shell: a closed sidebar shows nothing (its group titles must not show through), and the header keeps room
+   for its tools by dropping the wordmark's tag line. */
+.app-sider.ant-layout-sider-collapsed { overflow: hidden; }
+.app-sider.ant-layout-sider-collapsed .ant-menu { display: none; }
+@media (max-width: 991px) {
+  .app-header .brand-wordmark .brand-sub { display: none; }
+  .app-header { gap: 8px; }
+}

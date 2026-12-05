@@ -213,7 +213,9 @@ function surfacesOf(ctx: StyleContext): Surfaces {
 type Effects = 'balanced' | 'bright' | 'vivid';
 type Layer = [y: number, blur: number, spread: number, a: number];
 type Ladder = { xs: Layer[]; sm: Layer[]; md: Layer[]; lg: Layer[]; xl: Layer[]; card1: Layer[]; card2: Layer[] };
-type GlowSet = { primary: Layer[]; hover: Layer[]; chip: Layer[]; nav: Layer[]; navHover: Layer[] };
+// nav: the active menu item's glow. It is tight (negative spread) so it stays under the item and inside the 16px
+// room the menu gives it (style.css), and it never grows on hover (nav items never lift): blur + spread <= 16.
+type GlowSet = { primary: Layer[]; hover: Layer[]; chip: Layer[]; nav: Layer[] };
 
 const SHADOWS: Record<Effects, Record<ThemeMode, Ladder>> = {
   balanced: {
@@ -280,28 +282,26 @@ const SHADOWS: Record<Effects, Record<ThemeMode, Ladder>> = {
 
 const GLOWS: Record<Effects, Record<ThemeMode, GlowSet>> = {
   balanced: {
-    light: { primary: [[6, 20, 0, 35]], hover: [[8, 24, 0, 45]], chip: [[4, 12, 0, 25]], nav: [[4, 12, 0, 25]], navHover: [[8, 24, 0, 45]] },
-    dark: { primary: [[2, 14, 0, 30]], hover: [[2, 18, 0, 38]], chip: [[2, 12, 0, 26]], nav: [[2, 12, 0, 26]], navHover: [[2, 18, 0, 38]] },
+    light: { primary: [[6, 20, 0, 35]], hover: [[8, 24, 0, 45]], chip: [[4, 12, 0, 25]], nav: [[4, 12, -4, 28]] },
+    dark: { primary: [[2, 14, 0, 30]], hover: [[2, 18, 0, 38]], chip: [[2, 12, 0, 26]], nav: [[2, 12, -3, 26]] },
   },
   bright: {
     light: {
       primary: [[2, 6, 0, 22], [6, 18, 0, 34]],
       hover: [[2, 6, 0, 26], [8, 24, 0, 46]],
       chip: [[4, 14, 0, 30]],
-      nav: [[2, 6, 0, 26], [8, 24, 0, 44]],
-      navHover: [[2, 8, 0, 30], [10, 30, 0, 54]],
+      nav: [[2, 6, -2, 24], [6, 16, -6, 38]],
     },
-    dark: { primary: [[2, 16, 0, 36]], hover: [[2, 20, 0, 44]], chip: [[2, 12, 0, 30]], nav: [[2, 16, 0, 40]], navHover: [[2, 20, 0, 48]] },
+    dark: { primary: [[2, 16, 0, 36]], hover: [[2, 20, 0, 44]], chip: [[2, 12, 0, 30]], nav: [[2, 14, -3, 40]] },
   },
   vivid: {
     light: {
       primary: [[2, 8, 0, 28], [8, 22, 0, 44]],
       hover: [[3, 10, 0, 32], [10, 28, 0, 56]],
       chip: [[4, 14, 0, 34]],
-      nav: [[2, 8, 0, 34], [10, 26, 0, 54]],
-      navHover: [[3, 10, 0, 38], [12, 32, 0, 64]],
+      nav: [[2, 8, -2, 30], [8, 20, -7, 48]],
     },
-    dark: { primary: [[2, 16, 0, 42]], hover: [[2, 20, 0, 50]], chip: [[2, 12, 0, 34]], nav: [[2, 16, 0, 46]], navHover: [[2, 20, 0, 54]] },
+    dark: { primary: [[2, 16, 0, 42]], hover: [[2, 20, 0, 50]], chip: [[2, 12, 0, 34]], nav: [[2, 16, -3, 46]] },
   },
 };
 
@@ -420,7 +420,6 @@ function derive(ctx: StyleContext) {
     hover: shadow(glowInk, gs.hover),
     chip: shadow(glowInk, gs.chip),
     nav: shadow(glowInk, gs.nav),
-    navHover: shadow(glowInk, gs.navHover),
   };
 
   // ---- canvas glows (S1): Grey Brand only; two corner lights, glow 2 is the accent +25deg ----
@@ -868,7 +867,6 @@ function varsOf(d: Design): Record<string, string> {
     '--ds-f2-glow-hover': d.glow.hover,
     '--ds-f2-glow-chip': d.glow.chip,
     '--ds-f2-glow-nav': d.glow.nav,
-    '--ds-f2-glow-nav-hover': d.glow.navHover,
     '--ds-f2-canvas-glows': d.canvasGlows,
   };
 }

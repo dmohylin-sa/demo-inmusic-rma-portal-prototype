@@ -353,6 +353,11 @@
 /* ============================== Sidebar menu ============================== */
 
 :root[data-design-style="flat-2"] .app-sider .ant-menu { background: transparent; border-inline-end: 0; }
+/* The menu is the sidebar's scroll box (base: overflow hidden / auto), and a scroll box clips its children. Hand it
+   back the sidebar's 16px inline padding, plus a little above and below, so the active item's glow renders whole
+   instead of being cut into a hard-edged slab. The negative margin keeps every item where it was; width: auto
+   undoes antd's inline-menu width: 100%, so the menu stretches into that room instead of only shifting left. */
+:root[data-design-style="flat-2"] .app-sider .ant-menu-root { width: auto; margin-inline: -16px; padding: 4px 16px 12px; }
 :root[data-design-style="flat-2"] .ant-menu .ant-menu-item {
   font-weight: 500;
   /* only the glow fades: fill and label switch at once (a gradient cannot animate) */
@@ -365,7 +370,8 @@
   box-shadow: var(--ds-f2-hl), var(--ds-f2-glow-nav);
 }
 :root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected :is(.ant-menu-item-icon, .ant-menu-title-content, a) { color: var(--ds-f2-on-primary); }
-:root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected:hover { box-shadow: var(--ds-f2-hl), var(--ds-f2-glow-nav-hover); }
+/* hover on the active item only brightens its lit edge (S4); the glow keeps its size, nav items never lift */
+:root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected:hover { box-shadow: var(--ds-f2-hl-hover), var(--ds-f2-glow-nav); }
 :root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected:active { box-shadow: var(--ds-f2-press); }
 /* other items hover with the tint only: no shadow and no lift */
 :root[data-design-style="flat-2"] .ant-menu .ant-menu-item:not(.ant-menu-item-selected):hover { box-shadow: none; transform: none; }

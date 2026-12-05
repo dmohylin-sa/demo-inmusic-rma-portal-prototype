@@ -49,7 +49,7 @@ glows and shadows. The effects change the look, never the interaction model. Whe
 ## Signature rules
 1. S1 canvas glows: with Grey Brand, two soft accent glows sit in the canvas corners on one fixed layer behind the page.
 2. S2 place shadows: a control on the canvas is raised (sm, chips xs) and steps up one on hover; on a card it has no resting shadow.
-3. S3 glow budget: only the page primary and the active nav item glow; the selected chip and a primary in a card or overlay do not.
+3. S3 glow budget: only the page primary and the active nav item glow; the selected chip and a primary in a card or overlay do not. The nav glow is tight (negative spread), sits under the item, fits the 16px room the menu gives it and keeps its size on hover: hover only brightens the lit edge.
 4. S4 lit edge: every accent fill carries a 1px white top edge at rest, a brighter edge running round it on hover.
 5. S5 sidebar: with a light nav the desktop sidebar floats as a card with the md shadow; with `nav: 'pinned'` it is a full-height panel on the screen edge (sm shadow, no float). The header band is the canvas tone.
 6. S6 marks under edge: a checked checkbox, radio, switch and the current step paint the control pair under their own edge.
@@ -66,6 +66,7 @@ glows and shadows. The effects change the look, never the interaction model. Whe
 - No fourth loud gradient kind or third glow on the first viewport without a reason; no glow under body text or as the only signifier.
 - No coloured shadows in Balanced, no neutral grey glows.
 - No border on a resting card or field; never border plus shadow on a resting card.
-- No resting shadow on controls inside cards; never a tint and a lift on the same hover; nav items never lift.
+- No resting shadow on controls inside cards; never a tint and a lift on the same hover; nav items never lift, so the active item's glow never grows on hover.
+- No nav glow wider than the menu's room: the menu is a scroll box and clips, and a clipped glow shows as a hard-edged slab under the item.
 - No gradient on chart bars, wide bands (selected rows) or chat bubbles; no body text on the loud gradient; no gradient-filled text below display size.
 - No glass, blur or texture (the Grey Brand dark card blur is the one exception); disabled never uses opacity; no zebra rows.
