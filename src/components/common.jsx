@@ -28,8 +28,9 @@ export function StatusTag({ status, b2b = false, style }) {
   );
 }
 
+/** Phase label (MVP, Phase 2, Not estimated ...): one pill, no outer chip. */
 export function PhaseTag({ phase, style }) {
-  return <span className={`wbs-chip`} style={{ borderStyle: 'solid', padding: '1px 8px', ...style }}><span className={`ph ${PHASE_CLASS[phase] || 'ph-mvp'}`}>{PHASE_LABEL[phase] || phase}</span></span>;
+  return <span className={`ph ${PHASE_CLASS[phase] || 'ph-mvp'}`} style={{ display: 'inline-block', verticalAlign: 'middle', ...style }}>{PHASE_LABEL[phase] || phase}</span>;
 }
 
 /** WBS story chips. keys = keys of WBS in constants.js. Hidden when the viewer turns annotations off. */
