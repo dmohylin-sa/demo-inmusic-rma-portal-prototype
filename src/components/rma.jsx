@@ -1,7 +1,7 @@
 // RMA building blocks shared by the retailer, CX, goods-in, technician and admin views.
 import { useEffect, useState } from 'react';
-import { Modal, Button, Timeline, Input, Segmented, Table, Tag, Empty, App as AntdApp, Tooltip, Grid } from 'antd';
-import { PrinterOutlined, LockOutlined, GlobalOutlined, SendOutlined, ApiOutlined, MailOutlined, AlertOutlined, EditOutlined, CheckCircleOutlined, PlusCircleOutlined } from '@ant-design/icons';
+import { Modal, Button, Timeline, Input, Segmented, Table, Tag, Empty, App as AntdApp, Tooltip, Grid, Dropdown } from 'antd';
+import { PrinterOutlined, LockOutlined, GlobalOutlined, SendOutlined, ApiOutlined, MailOutlined, AlertOutlined, EditOutlined, CheckCircleOutlined, PlusCircleOutlined, StarFilled, StarOutlined, SnippetsOutlined } from '@ant-design/icons';
 import QRCode from 'qrcode';
 import { useStore } from '../store/StoreContext.jsx';
 import { code39Bars } from '../lib/barcode.js';
@@ -147,6 +147,15 @@ export function ActivityFeed({ rma, audience = 'internal', max }) {
  * Conversation on an RMA, synced to the Freshdesk ticket.
  * mode: 'retailer' (public thread + Contact Support) | 'staff' (internal + public)
  */
+// Replies CX sends again and again: one click fills the note (ux-behaviour B8). The count is how often
+// colleagues used each one this month, so the usual choice stands out (B13). Fictional figures.
+const NOTE_TEMPLATES = [
+  { key: 'received', label: 'Unit received, being checked', used: 41, text: (ref) => `We have received ${ref} at our service centre. A technician will check it shortly and we will update you here.` },
+  { key: 'pop', label: 'Proof of purchase needed', used: 23, text: (ref) => `To continue with ${ref} we need the proof of purchase (invoice or receipt, PDF or photo). Please reply here with it attached.` },
+  { key: 'acc', label: 'Accessories missing', used: 12, text: (ref) => `${ref} arrived without some of the accessories listed on the request. Could you confirm whether they were sent, or send them quoting ${ref}?` },
+  { key: 'done', label: 'Repair complete, shipping back', used: 37, text: (ref) => `Good news: ${ref} has been repaired and is on its way back to you. The tracking number follows by email.` },
+].sort((a, b) => b.used - a.used);
+
 export function NotesPanel({ rma, mode = 'staff', readOnly = false }) {
   const { addNote } = useStore();
   const { message } = AntdApp.useApp();
@@ -189,11 +198,39 @@ export function NotesPanel({ rma, mode = 'staff', readOnly = false }) {
             placeholder={mode === 'retailer' ? 'Ask the CX team about this RMA...' : vis === 'internal' ? 'Private note for inMusic staff and service centres...' : 'Message the customer (posted on the Freshdesk ticket)...'} />
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span className="muted small"><ApiOutlined /> Synced to Freshdesk ticket #{rma.ticketNo}</span>
-            <Button type="primary" icon={<SendOutlined />} onClick={send}>{mode === 'retailer' ? 'Contact Support' : 'Post note'}</Button>
+            <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>
+              {mode !== 'retailer' ? (
+                <Dropdown trigger={['click']} menu={{
+                  items: NOTE_TEMPLATES.map((t, i) => ({ key: t.key, label: <span>{t.label} <span className="muted small">· used {t.used} times this month{i === 0 ? ' · most used' : ''}</span></span> })),
+                  onClick: ({ key }) => { const t = NOTE_TEMPLATES.find((x) => x.key === key); setVis('public'); setText(t.text(rma.rmaNo || rma.reqNo)); },
+                }}>
+                  <Button icon={<SnippetsOutlined />}>Use a template</Button>
+                </Dropdown>
+              ) : null}
+              <Button type="primary" icon={<SendOutlined />} onClick={send}>{mode === 'retailer' ? 'Contact Support' : 'Post note'}</Button>
+            </span>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/** Star an RMA to come back to it: it shows in the Follow-up tab of the RMA list (ux-behaviour B2, B12). */
+export function FollowButton({ rma }) {
+  const { me, toggleFollow } = useStore();
+  const { message } = AntdApp.useApp();
+  const on = (rma.followBy || []).includes(me.id);
+  const ref = rma.rmaNo || rma.reqNo;
+  const list = me.role === 'retailer' ? 'My RMAs' : 'RMA lookup';
+  const toggle = () => {
+    const now = toggleFollow(rma.id);
+    message.success(now ? `${ref} marked for follow-up - find it in ${list}, Follow-up tab` : `${ref} removed from your follow-ups`);
+  };
+  return (
+    <Button icon={on ? <StarFilled style={{ color: 'var(--ant-color-warning)' }} /> : <StarOutlined />} aria-pressed={on} onClick={toggle}>
+      {on ? 'Following up' : 'Follow up'}
+    </Button>
   );
 }
 
@@ -211,14 +248,17 @@ export function RmaRail({ rma }) {
  * scrolls sideways only when it truly does not fit (phones).
  */
 export function RmaTable({ rows, audience = 'agent', onOpen, pageSize = 8, extraColumns = [], size, preview = false }) {
-  const { productById, centreById, userById } = useStore();
+  const { productById, centreById, userById, me } = useStore();
   const wide = preview ? false : ['xxl'];
   const cols = [
     {
       title: 'RMA', key: 'ref', width: 160, fixed: 'left',
       render: (_, r) => (
         <div>
-          <div style={{ fontWeight: 800, color: G.accentPressed, whiteSpace: 'nowrap' }}>{r.rmaNo || r.reqNo}</div>
+          <div style={{ fontWeight: 800, color: G.accentPressed, whiteSpace: 'nowrap' }}>
+            {r.rmaNo || r.reqNo}
+            {(r.followBy || []).includes(me?.id) ? <StarFilled aria-label="Marked for follow-up" title="Marked for follow-up" style={{ color: 'var(--ant-color-warning)', marginLeft: 6 }} /> : null}
+          </div>
           <div className="muted small">{r.rmaNo ? r.reqNo : 'request'}</div>
         </div>
       ),

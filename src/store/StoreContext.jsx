@@ -462,6 +462,19 @@ export function StoreProvider({ children }) {
         return id;
       },
       addField(f) { update((d) => { d.fields.push({ ...f, custom: true }); }); },
+      // Follow-up star: a person flags an RMA to come back to it (ux-behaviour B2, B12). Per person, never shared.
+      toggleFollow(rmaId) {
+        let on = false;
+        update((d) => {
+          const r = d.rmas.find((x) => x.id === rmaId);
+          if (!r) return;
+          const me = d.currentUserId;
+          const list = r.followBy || [];
+          on = !list.includes(me);
+          r.followBy = on ? [...list, me] : list.filter((x) => x !== me);
+        });
+        return on;
+      },
 
       // ---- undo (skill references/ux-behaviour.md B5): take the state before a routine change, put it back on Undo.
       // The signed-in person stays as they are now.

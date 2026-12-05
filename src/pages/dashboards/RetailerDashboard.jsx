@@ -5,6 +5,7 @@ import {
   PlusCircleOutlined, CloudUploadOutlined, PrinterOutlined, FileTextOutlined, AppstoreOutlined, ArrowRightOutlined, BellOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import ParkedWork from '../../components/ParkedWork.jsx';
 import StatusCount from '../../design/base/components/StatusCount';
 import { WbsChips, StatusTag, ProductThumb } from '../../components/common.jsx';
 import { RmaTable, RmaDocumentModal } from '../../components/rma.jsx';
@@ -46,6 +47,7 @@ export default function RetailerDashboard() {
       <WbsChips keys={['access', 'partnerAccess', 'singleRma', 'bulkRma', 'b2bLookup']} style={{ marginTop: 12 }} />
 
       <Flex vertical gap={24} style={{ marginTop: 24 }}>
+        <ParkedWork />
         <Row gutter={[gap, gap]}>
           <Col xs={24} sm={12} lg={6}><StatusCount label="Open RMAs" hint="Across all your stores" value={open.length} tone="processing" onClick={() => nav('/rmas')} /></Col>
           <Col xs={24} sm={12} lg={6}><StatusCount label="Pending approval" hint="Under review by inMusic CX" value={pending.length} tone="warning" onClick={() => nav('/rmas')} /></Col>

@@ -15,22 +15,17 @@ import { evaluateRequest, centreForCountry, warrantyFor } from '../../lib/rules.
 import { decodeSerial, makeSerial } from '../../lib/serial.js';
 import { dayjs, fmtAgo } from '../../lib/format.js';
 import { G } from '../../theme.js';
+import { draftKey, hasInput, readDraft } from '../../store/rmaDraft.js';
 
 const EXAMPLE_SERIAL = '(21)B52509267000066';
 let draftSeq = 1;
 
 // An unfinished request is kept per person and comes back on the next visit (ux-behaviour B12).
-const draftKey = (userId) => `rma-proto-new-rma-draft:${userId}`;
-const hasInput = (x) => !!(x.customerRef.trim() || x.serial.trim() || x.productId || x.faultDescription.trim() || x.popFile
-  || x.media.length || x.conditionComment.trim() || x.notes.trim());
 function loadSaved(userId) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(draftKey(userId)) || 'null');
-    if (!saved?.drafts?.length) return null;
-    // New unit keys must not collide with the restored ones.
-    draftSeq = Math.max(draftSeq, ...saved.drafts.map((x) => Number(String(x.key).slice(1)) + 1 || 1));
-    return saved;
-  } catch { return null; }
+  const saved = readDraft(userId);
+  // New unit keys must not collide with the restored ones.
+  if (saved) draftSeq = Math.max(draftSeq, ...saved.drafts.map((x) => Number(String(x.key).slice(1)) + 1 || 1));
+  return saved;
 }
 
 function contactFrom(target, accounts, proforma, storeId) {
@@ -413,7 +408,7 @@ export default function NewRma() {
               <Input value={product?.brand || ''} disabled placeholder="From the product" />
             </Col>
             <Col xs={24} md={10}>
-              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Purchase date</div>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Purchase date <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></div>
               <DatePicker style={{ width: '100%' }} format="DD MMM YYYY" value={d.purchaseDate ? dayjs(d.purchaseDate) : null}
                 disabledDate={(cur) => cur && cur > dayjs().endOf('day')}
                 onChange={(v) => set({ purchaseDate: v ? v.hour(12).toISOString() : null })} />
@@ -476,7 +471,7 @@ export default function NewRma() {
               {err('accessories')}
             </Col>
             <Col xs={24}>
-              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Media - photos or videos of the unit or issue</div>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Media - photos or videos of the unit or issue <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></div>
               <Space wrap align="start">
                 <Upload multiple accept="image/*,video/*" showUploadList={false} beforeUpload={(f) => { setDrafts((all) => all.map((x) => (x.key === d.key ? { ...x, media: [...x.media, f.name] } : x))); return false; }}>
                   <Button icon={<UploadOutlined />}>Add media</Button>
@@ -485,7 +480,7 @@ export default function NewRma() {
               </Space>
             </Col>
             <Col xs={24}>
-              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Other notes</div>
+              <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Other notes <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></div>
               <Input.TextArea rows={2} value={d.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Anything else the service team should know" />
             </Col>
           </Row>

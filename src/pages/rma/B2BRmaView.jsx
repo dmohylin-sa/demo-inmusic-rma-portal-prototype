@@ -6,7 +6,7 @@ import {
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader, StatusTag, HeatDays, Kv, MediaStrip, ProductCell, PhaseTag, SerialText, WbsChips, KvColumns, WbsOnly } from '../../components/common.jsx';
-import { RmaRail, RmaDocumentModal, NotesPanel, ActivityFeed } from '../../components/rma.jsx';
+import { RmaRail, RmaDocumentModal, NotesPanel, ActivityFeed, FollowButton } from '../../components/rma.jsx';
 import { S } from '../../data/constants.js';
 import { fmtDate, money } from '../../lib/format.js';
 import { G } from '../../theme.js';
@@ -70,10 +70,11 @@ export default function B2BRmaView() {
         title={<span>{r.rmaNo || r.reqNo} <StatusTag status={r.status} b2b style={{ verticalAlign: 'middle', marginLeft: 8 }} /></span>}
         desc={`${product?.brand} ${product?.name} · your ref ${r.customerRef || '-'} · raised ${fmtDate(r.createdAt)}`}
         wbs={['b2bLookup', 'partnerAccess', 'comms']}
-        extra={approved ? [
-          <Button key="pdf" icon={<FilePdfOutlined />} onClick={() => setDoc('rma')}>RMA PDF</Button>,
-          acc?.labelEligible ? <Button key="lbl" icon={<PrinterOutlined />} onClick={() => setDoc('label')}>Return label</Button> : null,
-        ].filter(Boolean) : null}
+        extra={[
+          <FollowButton key="follow" rma={r} />,
+          approved ? <Button key="pdf" icon={<FilePdfOutlined />} onClick={() => setDoc('rma')}>RMA PDF</Button> : null,
+          approved && acc?.labelEligible ? <Button key="lbl" icon={<PrinterOutlined />} onClick={() => setDoc('label')}>Return label</Button> : null,
+        ].filter(Boolean)}
       />
 
       {/* The RMA first (status rail, next-step notice, record), then media and the secondary panels, all full width. */}

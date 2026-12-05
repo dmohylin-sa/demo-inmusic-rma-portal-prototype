@@ -11,7 +11,7 @@ import {
 import { useStore } from '../../store/StoreContext.jsx';
 import { useUndo } from '../../components/useUndo.jsx';
 import { PageHeader, StatusTag, SerialText, Kv, MediaStrip, HeatDays, ProductThumb, repairSecondsNow, useNow, KvColumns } from '../../components/common.jsx';
-import { RmaDocumentModal, ActivityFeed, NotesPanel, RmaRail } from '../../components/rma.jsx';
+import { RmaDocumentModal, ActivityFeed, NotesPanel, RmaRail, FollowButton } from '../../components/rma.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { S, STATUS, WORK_ORDERS, WARRANTY } from '../../data/constants.js';
 import { fmtDate, fmtDateTime, fmtDuration, money } from '../../lib/format.js';
@@ -355,6 +355,7 @@ export default function AgentRmaView() {
         desc={`Agent view - every field from the scope's agent field list. ${readOnly ? 'Read-only for department admins.' : 'Amend data, re-assign the service centre or override the status.'}`}
         wbs={['correction', 'history', 'comms', 'docs', readOnly ? 'deptAdmin' : 'cxAccess']}
         extra={[
+          <FollowButton key="follow" rma={rma} />,
           rma.rmaNo ? <Button key="pdf" icon={<FilePdfOutlined />} onClick={() => setDoc('rma')}>RMA PDF</Button> : null,
           rma.rmaNo ? <Button key="lbl" icon={<TagOutlined />} onClick={() => setDoc('label')}>Return label</Button> : null,
           !readOnly ? <Button key="edit" icon={<EditOutlined />} onClick={() => setEditOpen(true)}>Amend</Button> : null,

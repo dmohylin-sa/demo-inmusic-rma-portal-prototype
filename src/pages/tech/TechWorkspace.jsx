@@ -12,6 +12,7 @@ import {
 import { useStore } from '../../store/StoreContext.jsx';
 import { useUndo } from '../../components/useUndo.jsx';
 import { S, WARRANTY, FAULT_CATEGORIES, STATUS } from '../../data/constants.js';
+import { modelFaults } from '../../data/repairStats.js';
 import {
   PageHeader, StatusTag, SerialText, MediaStrip, FileList, PhaseTag, useNow, repairSecondsNow, ProductThumb,
   KvColumns, WbsOnly } from '../../components/common.jsx';
@@ -98,6 +99,7 @@ export default function TechWorkspace() {
   const secs = repairSecondsNow(r, now);
   const running = r.status === S.WITH_TECH && !!r.repairStartedAt;
   const closed = r.status === S.COMPLETE;
+  const common = modelFaults(product, state.rmas, r.id);
   const notReceived = r.status === S.APPROVED;
   const assignedTo = userById(r.techId);
   const canPickUp = me.role === 'tech' && r.status === S.RECEIVED && !r.techId;
@@ -308,6 +310,18 @@ export default function TechWorkspace() {
                 <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Fault categories</div>
                 <Select mode="multiple" value={faults} onChange={setFaults} disabled={closed} style={{ width: '100%' }} placeholder="Pick one or more"
                   options={FAULT_CATEGORIES.map((c) => ({ value: c, label: c }))} />
+                {/* What colleagues found on this model, one click to add (ux-behaviour B13, B8). */}
+                {!closed && common.top.length ? (
+                  <div className="small" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                    <span className="muted">Most found on this model, {common.repairs} earlier repairs:</span>
+                    {common.top.map(({ cat, n }) => (
+                      <Tag.CheckableTag key={cat} checked={faults.includes(cat)} style={{ marginInlineEnd: 0, ...(faults.includes(cat) ? {} : { background: 'var(--ant-color-fill-tertiary)' }) }}
+                        onChange={(on) => setFaults((f) => (on ? [...f, cat] : f.filter((x) => x !== cat)))}>
+                        {cat} · {n}
+                      </Tag.CheckableTag>
+                    ))}
+                  </div>
+                ) : null}
               </Col>
               <Col xs={24} xl={12}>
                 <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Labour time (minutes)</div>

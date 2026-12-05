@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Card, Input, Select, Segmented, DatePicker, Flex, Form, Button, Space, Alert } from 'antd';
-import { SearchOutlined, PlusCircleOutlined, CloudUploadOutlined, HistoryOutlined } from '@ant-design/icons';
+import { SearchOutlined, PlusCircleOutlined, CloudUploadOutlined, HistoryOutlined, StarFilled } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { useViewState } from '../../store/useViewState.js';
 import { PageHeader, SerialText } from '../../components/common.jsx';
@@ -21,7 +21,7 @@ export default function RmaLookup() {
   const isB2B = me.role === 'retailer';
   // Tab, search and filters survive a visit to an RMA and Back; a ?q= link wins (ux-behaviour B5).
   const [q, setQ] = useViewState('rmas.q', '', params.get('q'));
-  const [scope, setScope] = useViewState('rmas.scope', 'Open', params.get('q') ? 'All' : null);
+  const [scope, setScope] = useViewState('rmas.scope', 'Open', params.get('view') === 'follow' ? 'Follow' : params.get('q') ? 'All' : null);
   const [status, setStatus] = useViewState('rmas.status', []);
   const [brand, setBrand] = useViewState('rmas.brand', []);
   const [centre, setCentre] = useViewState('rmas.centre', null);
@@ -36,6 +36,7 @@ export default function RmaLookup() {
     return all.filter((r) => {
       if (scope === 'Open' && !OPEN_STATUSES.includes(r.status)) return false;
       if (scope === 'Closed' && OPEN_STATUSES.includes(r.status)) return false;
+      if (scope === 'Follow' && !(r.followBy || []).includes(me.id)) return false;
       if (status.length && !status.includes(r.status)) return false;
       if (brand.length && !brand.includes(r.brand)) return false;
       if (centre && r.serviceCentreId !== centre) return false;
@@ -52,7 +53,7 @@ export default function RmaLookup() {
       const extra = [r.accountName, r.customerName, r.customerAddress, r.returnAddress, r.ticketNo, r.email, ...(acc?.stores || []).map((s) => s.zip)].join(' ').toLowerCase();
       return extra.includes(needle);
     });
-  }, [all, q, scope, status, brand, centre, range, isB2B, accountById]);
+  }, [all, q, scope, status, brand, centre, range, isB2B, accountById, me.id]);
 
   // Secondary filters live in the Filter drawer (UX10); they apply at once, as before.
   const activeFilters = (status.length ? 1 : 0) + (brand.length ? 1 : 0) + (centre ? 1 : 0) + (range && range[0] && range[1] ? 1 : 0);
@@ -80,7 +81,7 @@ export default function RmaLookup() {
         {/* List toolbar (UX10): the main tabs left, one search and the Filter drawer right. */}
         <Card>
           <Flex justify="space-between" align="center" gap={12} wrap>
-            <Segmented value={scope} onChange={setScope} options={[{ value: 'Open', label: `Open (${all.filter((r) => OPEN_STATUSES.includes(r.status)).length})` }, { value: 'All', label: `All (${all.length})` }, { value: 'Closed', label: 'Closed' }]} />
+            <Segmented value={scope} onChange={setScope} options={[{ value: 'Open', label: `Open (${all.filter((r) => OPEN_STATUSES.includes(r.status)).length})` }, { value: 'All', label: `All (${all.length})` }, { value: 'Closed', label: 'Closed' }, { value: 'Follow', label: <span><StarFilled style={{ color: 'var(--ant-color-warning)' }} /> Follow-up ({all.filter((r) => (r.followBy || []).includes(me.id)).length})</span> }]} />
             <Flex gap={8} align="center" style={{ flex: '1 1 320px', maxWidth: 480 }}>
               <Input allowClear prefix={<SearchOutlined />} value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, minWidth: 0 }}
                 placeholder={isB2B ? 'RMA no, product, serial or your reference' : 'RMA no, serial, product, company, ZIP, ticket #'} />

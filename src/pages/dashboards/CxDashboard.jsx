@@ -6,6 +6,7 @@ import {
   SearchOutlined, ApiOutlined, MailOutlined, ArrowRightOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import ParkedWork from '../../components/ParkedWork.jsx';
 import StatusCount from '../../design/base/components/StatusCount';
 import { WbsChips, HeatDays, ProductThumb, ReasonList } from '../../components/common.jsx';
 import { S } from '../../data/constants.js';
@@ -53,6 +54,7 @@ export default function CxDashboard() {
       <WbsChips keys={['cxAccess', 'review', 'history', 'comms', 'proforma']} style={{ marginTop: 12 }} />
 
       <Flex vertical gap={24} style={{ marginTop: 24 }}>
+        <ParkedWork />
         {/* Status counts (UX5): label and number on top, the status colour in the bar under them. */}
         <Row gutter={[gap, gap]}>
           <Col xs={24} sm={12} lg={6}><StatusCount label="Pending approval" hint="Failed the automatic checks" value={pending.length} tone="warning" onClick={() => nav('/queue')} /></Col>

@@ -58,6 +58,16 @@ export default function Alerts() {
       readMatching(rma.id, 'mismatch');
     });
   };
+  // Several discrepancies checked in one sitting: one click for all, with Undo (ux-behaviour B8, B5).
+  const markAllReviewed = () => {
+    const list = openDisc;
+    undo(`${list.length} discrepancies marked as reviewed`, () => {
+      list.forEach((rma) => {
+        updateRma(rma.id, { received: { ...rma.received, reviewed: true, reviewedBy: me.name, reviewedAt: nowIso() } }, { text: 'Goods-in discrepancy reviewed by CX' });
+        readMatching(rma.id, 'mismatch');
+      });
+    });
+  };
   const process = (rma) => {
     undo(`${rma.rmaNo}: ${rma.erpHandoff.type.toLowerCase()} marked as processed in the ERP`, () => {
       processHandoff(rma.id);
@@ -135,6 +145,11 @@ export default function Alerts() {
               children: (
                 <Flex vertical gap={16}>
                   <Alert type="info" showIcon title="Raised automatically when the condition or accessories recorded at goods-in differ from what the customer stated. An internal note is posted to the Freshdesk ticket." />
+                  {openDisc.length > 1 ? (
+                    <Flex justify="flex-end">
+                      <Button icon={<CheckOutlined />} onClick={markAllReviewed}>Mark all {openDisc.length} reviewed</Button>
+                    </Flex>
+                  ) : null}
                   {openDisc.length ? cardGrid(openDisc, discCard, false) : <Card><Empty description="No open discrepancies" /></Card>}
                   {reviewedDisc.length ? <div><h3 style={{ fontSize: 14, color: G.ink3, margin: '8px 0 8px' }}>Reviewed</h3>{cardGrid(reviewedDisc, discCard, true)}</div> : null}
                 </Flex>

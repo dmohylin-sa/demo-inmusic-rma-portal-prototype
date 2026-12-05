@@ -59,14 +59,23 @@ top, colour bar below) with measures in their own row, one accent per tile row, 
 1440 px screen (secondary columns appear from 1600 px), queue reasons as text lines rather than tags, list filters
 behind one Filter button, and detail pages with the record first and its activity, files and notes below it.
 
-Behaviour follows the skill's behaviour standard (`references/ux-behaviour.md`: the NN/g usability heuristics and the
-cognitive behaviour patterns): every action ends in a message that names the RMA and the outcome; routine reversible
-actions (mark a discrepancy reviewed, mark a hand-off processed in the ERP, pick up a job, remove a unit, clear a draft)
-run at once with **Undo** in the message, while customer-facing or costly ones still confirm; list tabs, search and
-filters survive opening a record and going Back; a half-filled **New RMA request** is kept as a draft and comes back on
-the next visit (with Start over); goods-in validation errors show at the field; a disabled button says why in a tooltip;
-the browser tab names the page or the RMA; `/` jumps to the page's search field. Estimate notes (WBS chips, open scope
-questions, "not estimated" remarks) are off by default and appear with **WBS notes on screens** in the Demo menu.
+Behaviour follows the skill's behaviour standard (`references/ux-behaviour.md`), built from Nielsen's 10 usability
+heuristics (NN/g) and Danny Sapio's "10 Behavior Patterns for UX Design" (UX Collective):
+- **Feedback and safe exploration:** every action ends in a message that names the RMA and the outcome. Routine
+  reversible actions (mark a discrepancy reviewed, mark all of them reviewed, mark a hand-off processed in the ERP,
+  pick up a job, remove a unit, clear a draft) run at once with **Undo**; customer-facing or costly ones still
+  confirm. List tabs, search and filters survive opening a record and going Back.
+- **Keep it for later:** a half-filled **New RMA request** is kept as a draft and restored (with Start over). Any RMA
+  can be starred with **Follow up**; starred RMAs get a Follow-up tab in the RMA list and a star in the table. The
+  retailer and CX dashboards open with **Pick up where you left off** (the draft and the follow-ups).
+- **Repeated work and social proof:** CX notes have **Use a template** (the four usual replies, with how often
+  colleagues used each this month). The technician's fault picker shows the faults most found on that model in earlier
+  repairs, one click to add (fictional history plus the demo's own RMAs).
+- **Errors and help:** goods-in validation errors show at the field; a disabled button says why in a tooltip; optional
+  form fields are marked.
+- **Orientation:** the browser tab names the page or the RMA; `/` jumps to the page's search field. Estimate notes
+  (WBS chips, open scope questions, "not estimated" remarks) are off by default and appear with **WBS notes on
+  screens** in the Demo menu.
 
 Key folders: `src/data` (roles, statuses, WBS map, sample data), `src/lib` (serial
 decoder, rules engine, CSV, barcode), `src/store` (shared state and actions), `src/pages` (one folder per area).
