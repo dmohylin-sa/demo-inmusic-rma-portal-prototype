@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { App, Button, Card, Col, Flex, Input, Modal, Row, Steps } from 'antd';
+import EntityCard from '../design/base/components/EntityCard';
+import ClampText from '../design/base/components/ClampText';
 import { WindowsOutlined, LockOutlined, MailOutlined, SafetyOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useStore } from '../store/StoreContext';
 import { DEMO_PASSWORD } from '../data/seed';
@@ -97,7 +99,7 @@ export default function Login() {
 
               {step === 'email' ? (
                 <form onSubmit={(e) => { e.preventDefault(); next(); }}>
-                  <FieldLabel required>Work email</FieldLabel>
+                  <FieldLabel hint="Staff continue with company SSO, partners with a password." required>Work email</FieldLabel>
                   <Input size="large" prefix={<MailOutlined />} value={email} autoFocus onChange={(e) => { setEmail(e.target.value); setError(null); }}
                     placeholder="name@company.com" status={error ? 'error' : undefined} autoComplete="username" />
                   <FieldError show={!!error} text={error} />
@@ -118,7 +120,7 @@ export default function Login() {
               {step === 'password' && user ? (
                 <form onSubmit={(e) => { e.preventDefault(); checkPassword(); }}>
                   <p>Signing in as <b>{user.email}</b>.</p>
-                  <FieldLabel required>Password</FieldLabel>
+                  <FieldLabel hint="Next, we email you a 6-digit code." required>Password</FieldLabel>
                   <Input.Password size="large" prefix={<LockOutlined />} value={password} autoFocus onChange={(e) => { setPassword(e.target.value); setError(null); }}
                     status={error ? 'error' : undefined} autoComplete="current-password" />
                   <FieldError show={!!error} text={error} />
@@ -166,13 +168,15 @@ export default function Login() {
               const org = u.orgId ? db.orgs.find((o) => o.id === u.orgId) : null;
               return (
                 <Col xs={24} sm={12} lg={8} key={u.id}>
-                  <Card hoverable size="small" onClick={() => pick(u)} style={{ height: '100%' }}
-                    role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(u); } }}>
-                    <div style={{ fontWeight: 600 }}>{ROLES[u.role].label}{u.dept ? ` - ${u.dept}` : ''}{u.role === 'tech' && u.orgId ? ' (3P centre)' : ''}</div>
-                    <div className="small">{u.name}{org ? ` · ${org.name}` : ''}</div>
-                    <div className="small muted" style={{ marginTop: 6 }}>{ROLES[u.role].blurb}</div>
-                    <div className="small muted" style={{ marginTop: 6 }}>{u.auth === 'sso' ? 'Company SSO' : 'Password + 2FA'}</div>
-                  </Card>
+                  <EntityCard hoverable size="small" onClick={() => pick(u)}
+                    role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(u); } }}
+                    note={u.auth === 'sso' ? 'Company SSO' : 'Password + 2FA'}>
+                    <div>
+                      <ClampText strong>{ROLES[u.role].label}{u.dept ? ` - ${u.dept}` : ''}{u.role === 'tech' && u.orgId ? ' (3P centre)' : ''}</ClampText>
+                      <ClampText className="small">{u.name}{org ? ` · ${org.name}` : ''}</ClampText>
+                    </div>
+                    <ClampText lines={2} className="small muted">{ROLES[u.role].blurb}</ClampText>
+                  </EntityCard>
                 </Col>
               );
             })}

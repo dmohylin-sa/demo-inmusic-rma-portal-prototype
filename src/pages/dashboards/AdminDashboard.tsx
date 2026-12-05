@@ -13,6 +13,7 @@ import { PageHeader, PhasePill, PhoneTable } from '../../components/common';
 import ParkedWork from '../../components/ParkedWork';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
+import ClampText from '../../design/base/components/ClampText';
 import type { LoginEvent, Phase } from '../../data/types';
 import { dayjs, fmtAgo, fmtDateTime, plural } from '../../lib/format';
 
@@ -37,7 +38,7 @@ function AreaCard({ a }: { a: Area }) {
             <span style={{ fontSize: 26, lineHeight: 1.2, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--ant-color-text-heading)' }}>{a.value}</span>
             <span className="muted small">{a.unit}</span>
           </Flex>
-          <div className="muted small ellipsis">{a.sub}</div>
+          <ClampText className="muted small">{a.sub}</ClampText>
         </div>
       </Flex>
     </Card>

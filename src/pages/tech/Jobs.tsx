@@ -237,17 +237,17 @@ export default function Jobs() {
               <Input allowClear prefix={<SearchOutlined />} placeholder="Search RMA, serial, product" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 230 }} aria-label="Search jobs" />
               <FilterDrawer activeCount={activeFilters} onReset={() => setFilters(NO_FILTERS)} title="Filter jobs">
                 <div>
-                  <FieldLabel>Brand</FieldLabel>
+                  <FieldLabel hint="Jobs for products of these brands.">Brand</FieldLabel>
                   <Select mode="multiple" allowClear placeholder="Any brand" value={filters.brands} onChange={(v: string[]) => setFilters({ ...filters, brands: v })}
                     options={brandsInUse.map((b) => ({ value: b, label: b }))} style={{ width: '100%' }} aria-label="Brand" />
                 </div>
                 <div>
-                  <FieldLabel>Job type</FieldLabel>
+                  <FieldLabel hint="Customer RMAs or internal jobs.">Job type</FieldLabel>
                   <Radio.Group optionType="button" value={filters.kind} onChange={(e) => setFilters({ ...filters, kind: e.target.value as Filters['kind'] })}
                     options={[{ value: 'all', label: 'All' }, { value: 'customer', label: 'Customer RMAs' }, { value: 'internal', label: 'Internal jobs' }]} />
                 </div>
                 <div>
-                  <FieldLabel>Flags</FieldLabel>
+                  <FieldLabel hint="Jobs that need extra care.">Flags</FieldLabel>
                   <Checkbox.Group value={filters.flags} onChange={(v) => setFilters({ ...filters, flags: v as Flag[] })}
                     options={[{ value: 'clock', label: 'Repair clock running' }, { value: 'dnr', label: 'Do Not Repair' }, { value: 'recall', label: 'Active recall' }]}
                     style={{ display: 'grid', gap: 8 }} />
@@ -273,7 +273,7 @@ export default function Jobs() {
         <Flex vertical gap={16}>
           <p className="muted small" style={{ margin: 0 }}>For B-Stock refurbishment or internal rework. No customer, no proof of purchase and no Freshdesk ticket; parts, faults and photos are logged as on any job.</p>
           <div>
-            <FieldLabel required>Product</FieldLabel>
+            <FieldLabel hint="The unit the job is for." required>Product</FieldLabel>
             <Select
               showSearch={{ optionFilterProp: 'label' }}
               placeholder="Search a product"
@@ -287,7 +287,7 @@ export default function Jobs() {
             <FieldError show={jobTried} text={jobErr.product} />
           </div>
           <div>
-            <FieldLabel required>Serial number</FieldLabel>
+            <FieldLabel hint="From the label on the unit." required>Serial number</FieldLabel>
             <Space.Compact style={{ width: '100%' }}>
               <Input className="mono" value={job.serial} onChange={(e) => setJob({ ...job, serial: e.target.value })} placeholder="(21)B5 2509 1234 00066"
                 status={jobTried && jobErr.serial ? 'error' : undefined} aria-label="Serial number" />
@@ -310,12 +310,12 @@ export default function Jobs() {
             <FieldError show={jobTried} text={jobErr.centre} />
           </div>
           <div>
-            <FieldLabel required>Purpose</FieldLabel>
+            <FieldLabel hint="Refurbish for B-Stock sale, or rework in-house." required>Purpose</FieldLabel>
             <Radio.Group optionType="button" value={job.purpose} onChange={(e) => setJob({ ...job, purpose: e.target.value as JobForm['purpose'] })}
               options={[{ value: 'B-Stock', label: 'B-Stock refurbishment' }, { value: 'rework', label: 'Internal rework' }]} />
           </div>
           <div>
-            <FieldLabel required>What needs doing</FieldLabel>
+            <FieldLabel hint="The steps for the technician." required>What needs doing</FieldLabel>
             <Input.TextArea rows={3} value={job.what} onChange={(e) => setJob({ ...job, what: e.target.value })} placeholder="Replace worn pads, update firmware, full function test"
               status={jobTried && jobErr.what ? 'error' : undefined} aria-label="What needs doing" />
             <FieldError show={jobTried} text={jobErr.what} />

@@ -233,8 +233,47 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 .ant-table-wrapper { min-width: 0; max-width: 100%; }
 /* A table fills its card: scroll={{ x: 'max-content' }} would leave a narrow table short of the card's edge (UX19). */
 .ant-table-content > table, .ant-table-body > table, .ant-table-header > table { min-width: 100%; }
-/* Cards that share a row are as tall as the tallest one (UX18). */
-.ant-row > .ant-col > .ant-card { height: 100%; }
+/* Cards that share a row are as tall as the tallest one (UX18), and their body fills that height, so anything
+   pushed to the bottom of a card (margin-top: auto) lines up across the row. */
+.ant-row > .ant-col > .ant-card { height: 100%; display: flex; flex-direction: column; }
+.ant-row > .ant-col > .ant-card > .ant-card-body { flex: 1 1 auto; }
+
+/* ---- Entity cards: one skeleton per row, the footer pinned to the bottom (UX20) ---- */
+.entity-card { height: 100%; display: flex; flex-direction: column; }
+.entity-card > .ant-card-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.entity-card-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.entity-card-footer {
+  margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ant-color-border-secondary);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0;
+}
+.entity-card-note { flex: 1 1 160px; min-width: 0; color: var(--ant-color-text-secondary); font-size: 12.5px; }
+.entity-card-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.entity-card-actions:only-child { flex: 1 1 auto; } /* no note: the controls own the row (a full-width input fits) */
+
+/* ---- Cropped text and lists: "..." and the full text on hover, only when cut (UX18, UX20) ---- */
+.clamp-text { min-width: 0; max-width: 100%; color: inherit; font-size: inherit; }
+/* One line is a block of its own (antd makes it inline-block, so two short ones would share a line). More lines keep
+   antd's -webkit-box: a display here would undo the line clamp. */
+span.clamp-text { display: block; }
+div.clamp-text, .clamp-text.ant-typography { margin: 0; }
+.clamp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-width: 0; }
+.clamp-list-item { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.clamp-list-item > .clamp-text { flex: 1 1 auto; }
+.clamp-list-icon { flex: none; }
+.clamp-list-full { max-width: 340px; }
+.clamp-more { all: unset; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ant-color-primary); border-radius: 4px; }
+.clamp-more:hover { text-decoration: underline; }
+.clamp-more:focus-visible { outline: 2px solid var(--ant-color-primary); outline-offset: 2px; }
+
+/* ---- Field head: label, mark and a one-line description above every input (UX21) ---- */
+.field-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-bottom: 6px; }
+.field-head-label { font-weight: 600; font-size: 13px; color: var(--ant-color-text-heading); }
+.field-head-req { color: var(--ant-color-error); }
+.field-head-opt { font-weight: 400; color: var(--ant-color-text-secondary); }
+.field-head-hint { display: block; font-weight: 400; font-size: 12px; line-height: 1.5; color: var(--ant-color-text-secondary); }
+/* Inside an antd Form.Item the field head is the whole label: full width, its own height, no extra margin. */
+.ant-form-item-label > label:has(> .field-head) { display: flex; width: 100%; height: auto; }
+.ant-form-item-label .field-head { width: 100%; margin-bottom: 0; }
 
 /* ---- Phone: popups and controls fit the screen (references/ux-layout.md UX16, UX17) ---- */
 /* The open phone nav dims the page behind it; a tap on the dimmed page closes it. */
@@ -268,6 +307,9 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
   /* Action bar of a work page (class="action-bar"): full-width buttons, the primary last, nearest the thumb. */
   .action-bar { flex-direction: column !important; align-items: stretch !important; width: 100%; }
   .action-bar > *, .action-bar .ant-btn, .action-bar .ant-dropdown-trigger { width: 100%; }
+  /* An entity card's footer controls stack full width the same way (UX20); its note keeps the line above them. */
+  .entity-card-actions { flex: 1 1 100%; flex-direction: column; align-items: stretch; }
+  .entity-card-actions > *, .entity-card-actions > .ant-btn { width: 100%; }
 }
 
 /* ---- Reduced motion ---- */

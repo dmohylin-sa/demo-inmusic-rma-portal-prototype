@@ -12,7 +12,7 @@ import FilterDrawer from '../../design/base/components/FilterDrawer';
 import StatusCount from '../../design/base/components/StatusCount';
 import MetricCard from '../../design/base/components/MetricCard';
 import BarList, { type BarDatum } from '../../design/base/components/BarList';
-import { DaysHeat, EmptyState, PageHeader, ProductCell, RmaStatus, PhoneTable } from '../../components/common';
+import { DaysHeat, EmptyState, FieldLabel, PageHeader, ProductCell, RmaStatus, PhoneTable } from '../../components/common';
 import { OPEN_STATUSES, STATUS, TERRITORIES } from '../../data/constants';
 import type { Rma, StatusKey, Territory } from '../../data/types';
 import { territoryOf } from '../../lib/rules';
@@ -105,28 +105,28 @@ export default function OpsDashboard() {
         desc="Throughput and bottlenecks across the service centres: where RMAs wait, how long repairs take and which parts open units need."
         extra={
           <FilterDrawer activeCount={activeCount} onReset={() => setFilters(NO_FILTERS)}>
-            <Form layout="vertical" component="div">
-              <Form.Item label="Service centre">
+            <Form layout="vertical" component="div" requiredMark={false}>
+              <Form.Item label={<FieldLabel hint="RMAs handled at any of these centres.">Service centre</FieldLabel>}>
                 <Select mode="multiple" allowClear placeholder="All centres" value={filters.centres}
                   onChange={(v: string[]) => setFilters({ ...filters, centres: v })}
                   options={db.centres.map((c) => ({ value: c.id, label: `${c.code} - ${c.name}` }))} />
               </Form.Item>
-              <Form.Item label="Brand">
+              <Form.Item label={<FieldLabel hint="RMAs for products of these brands.">Brand</FieldLabel>}>
                 <Select mode="multiple" allowClear placeholder="All brands" value={filters.brands}
                   onChange={(v: string[]) => setFilters({ ...filters, brands: v })}
                   options={[...new Set(db.products.map((p) => p.brand))].sort().map((b) => ({ value: b, label: b }))} />
               </Form.Item>
-              <Form.Item label="Region">
+              <Form.Item label={<FieldLabel hint="RMAs from customers in these markets.">Region</FieldLabel>}>
                 <Select mode="multiple" allowClear placeholder="All regions" value={filters.regions}
                   onChange={(v: Territory[]) => setFilters({ ...filters, regions: v })}
                   options={TERRITORIES.map((t) => ({ value: t, label: t }))} />
               </Form.Item>
-              <Form.Item label="CX agent" extra="RMAs the agent raised or approved.">
+              <Form.Item label={<FieldLabel hint="RMAs the agent raised or approved.">CX agent</FieldLabel>}>
                 <Select mode="multiple" allowClear placeholder="All agents" value={filters.agents}
                   onChange={(v: string[]) => setFilters({ ...filters, agents: v })}
                   options={agents.map((a) => ({ value: a, label: a }))} />
               </Form.Item>
-              <Form.Item label="Product">
+              <Form.Item label={<FieldLabel hint="RMAs for these products only.">Product</FieldLabel>}>
                 <Select mode="multiple" allowClear showSearch optionFilterProp="label" placeholder="All products" value={filters.products}
                   onChange={(v: string[]) => setFilters({ ...filters, products: v })}
                   options={db.products.map((p) => ({ value: p.id, label: `${p.name} (${p.sku})` }))} />

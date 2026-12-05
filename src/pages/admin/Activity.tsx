@@ -107,23 +107,23 @@ export default function Activity() {
             <Input prefix={<SearchOutlined />} placeholder="Search person, record or detail" allowClear value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260 }} />
             <FilterDrawer activeCount={activeFilters} onReset={() => setFilters(NO_FILTERS)}>
               <div>
-                <FieldLabel>Person</FieldLabel>
+                <FieldLabel hint="Who made the change.">Person</FieldLabel>
                 <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Anyone" value={filters.people}
                   onChange={(v) => setFilters({ ...filters, people: v })} options={people.map((p) => ({ value: p, label: p }))} />
               </div>
               <div>
-                <FieldLabel>Action</FieldLabel>
+                <FieldLabel hint="What they did to the record.">Action</FieldLabel>
                 <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any action" value={filters.actions}
                   onChange={(v) => setFilters({ ...filters, actions: v })} options={actions.map((a) => ({ value: a, label: a }))} />
               </div>
               <div>
-                <FieldLabel>Record type</FieldLabel>
+                <FieldLabel hint="The kind of record that changed.">Record type</FieldLabel>
                 <Select<Entity[]> mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any record" value={filters.entities}
                   onChange={(v) => setFilters({ ...filters, entities: v })}
                   options={(Object.keys(ENTITY_LABEL) as Entity[]).map((e) => ({ value: e, label: ENTITY_LABEL[e] }))} />
               </div>
               <div>
-                <FieldLabel>Date range</FieldLabel>
+                <FieldLabel hint="When the change was made.">Date range</FieldLabel>
                 <DatePicker.RangePicker style={{ width: '100%' }} value={range} disabledDate={(d) => d.isAfter(dayjs(), 'day')}
                   onChange={(v) => setFilters({ ...filters, from: v?.[0]?.toISOString() || null, to: v?.[1]?.toISOString() || null })} />
               </div>

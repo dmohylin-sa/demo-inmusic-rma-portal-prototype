@@ -152,7 +152,7 @@ export default function ReportExport() {
         >
           <Row gutter={[24, 16]}>
             <Col xs={24} lg={12}>
-              <FieldLabel optional>Dates</FieldLabel>
+              <FieldLabel hint="When the RMA was raised. Empty means all dates." optional>Dates</FieldLabel>
               <Flex gap={8} wrap align="center">
                 <DatePicker.RangePicker
                   value={[criteria.from ? dayjs(criteria.from) : null, criteria.to ? dayjs(criteria.to) : null]}
@@ -170,19 +170,19 @@ export default function ReportExport() {
               </Flex>
             </Col>
             <Col xs={24} lg={12}>
-              <FieldLabel optional>Service centres</FieldLabel>
+              <FieldLabel hint="Empty means every centre." optional>Service centres</FieldLabel>
               <Select mode="multiple" allowClear placeholder="All centres" style={{ width: '100%' }} value={criteria.centres}
                 onChange={(v: string[]) => setCriteria({ ...criteria, centres: v })}
                 options={db.centres.map((c) => ({ value: c.id, label: `${c.name}${c.type === '3P' ? ' (3P)' : ''}` }))} />
             </Col>
             <Col xs={24} lg={12}>
-              <FieldLabel optional>Statuses</FieldLabel>
+              <FieldLabel hint="Empty means every status." optional>Statuses</FieldLabel>
               <Select mode="multiple" allowClear placeholder="All statuses" style={{ width: '100%' }} value={criteria.statuses}
                 onChange={(v: StatusKey[]) => setCriteria({ ...criteria, statuses: v })}
                 options={(Object.keys(STATUS) as StatusKey[]).map((k) => ({ value: k, label: STATUS[k].label }))} />
             </Col>
             <Col xs={24} lg={12}>
-              <FieldLabel optional>Brands</FieldLabel>
+              <FieldLabel hint="Empty means every brand." optional>Brands</FieldLabel>
               <Select mode="multiple" allowClear placeholder="All brands" style={{ width: '100%' }} value={criteria.brands}
                 onChange={(v: string[]) => setCriteria({ ...criteria, brands: v })}
                 options={brands.map((b) => ({ value: b, label: b }))} />

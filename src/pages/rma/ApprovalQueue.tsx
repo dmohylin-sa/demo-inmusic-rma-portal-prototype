@@ -179,7 +179,7 @@ function ReviewBody({ rma, form, set }: { rma: Rma; form: ReviewForm; set: (p: P
           <span className="eyebrow">Decision</span>
           <Row gutter={[16, 16]}>
             <Col xs={24} md={12}>
-              <FieldLabel required>Serial number</FieldLabel>
+              <FieldLabel hint="Correct it if the customer typed it wrong." required>Serial number</FieldLabel>
               <Input value={form.serial} onChange={(e) => set({ serial: e.target.value })} className="mono" status={serialError ? 'error' : undefined} />
               <FieldError show={!!serialError} text={serialError} />
               {d?.valid ? <div className="muted small" style={{ marginTop: 4 }}>{d.label} - product ID {d.pid}</div> : null}
@@ -192,13 +192,13 @@ function ReviewBody({ rma, form, set }: { rma: Rma; form: ReviewForm; set: (p: P
               ) : null}
             </Col>
             <Col xs={24} md={12}>
-              <FieldLabel required>Product</FieldLabel>
+              <FieldLabel hint="The brand follows the product." required>Product</FieldLabel>
               <Select showSearch={{ optionFilterProp: 'label' }} value={form.productId} onChange={(v) => set({ productId: v })} style={{ width: '100%' }}
                 options={products().map((p) => ({ value: p.id, label: `${p.brand} ${p.name}` }))} />
-              <div className="muted small" style={{ marginTop: 4 }}>Brand: {chosen?.brand || '-'} (follows the product)</div>
+              <div className="muted small" style={{ marginTop: 4 }}>Brand: {chosen?.brand || '-'}</div>
             </Col>
             <Col xs={24} md={12}>
-              <FieldLabel required>Service centre</FieldLabel>
+              <FieldLabel hint="Where the unit is sent for repair." required>Service centre</FieldLabel>
               <Select value={form.centreId} onChange={(v) => set({ centreId: v })} style={{ width: '100%' }}
                 options={db.centres.map((c) => ({ value: c.id, label: `${c.code} - ${c.name}` }))} />
               <div className="muted small" style={{ marginTop: 4 }}>
@@ -207,13 +207,13 @@ function ReviewBody({ rma, form, set }: { rma: Rma; form: ReviewForm; set: (p: P
               </div>
             </Col>
             <Col xs={24} md={12}>
-              <FieldLabel required>Work order</FieldLabel>
+              <FieldLabel hint="Repair, replace, credit or estimate." required>Work order</FieldLabel>
               <Select<WorkOrder> value={form.workOrder} onChange={(v) => set({ workOrder: v })} style={{ width: '100%' }} status={woError ? 'error' : undefined}
                 options={WORK_ORDERS.map((x) => ({ value: x, label: x, disabled: proforma && x === 'Credit', title: proforma && x === 'Credit' ? 'Not available for PROFORMA contacts' : undefined }))} />
               <FieldError show={!!woError} text={woError} />
             </Col>
             <Col xs={24}>
-              <FieldLabel required>Warranty</FieldLabel>
+              <FieldLabel hint="Decides who pays for the repair." required>Warranty</FieldLabel>
               <Segmented<Warranty> value={form.warranty} onChange={(v) => set({ warranty: v })}
                 orientation={screens.sm === false ? 'vertical' : 'horizontal'}
                 options={[{ value: 'Warranty', label: 'Warranty' }, { value: 'GOGW', label: 'Goodwill (GOGW)' }, { value: 'Cost Estimate', label: 'Cost estimate' }]} />
@@ -388,13 +388,13 @@ export default function ApprovalQueue() {
         title={rma ? `Decline ${rma.reqNo}?` : 'Decline request'} okText="Decline request" okButtonProps={{ danger: true }}>
         <Flex vertical gap={16}>
           <div>
-            <FieldLabel required>Reason</FieldLabel>
+            <FieldLabel hint="The customer sees it in the email." required>Reason</FieldLabel>
             <Select value={reason || undefined} onChange={setReason} placeholder="Choose the reason the customer sees" style={{ width: '100%' }}
               status={tried && !reason ? 'error' : undefined} options={DECLINE_REASONS.map((x) => ({ value: x, label: x }))} />
             <FieldError show={tried && !reason} text="Choose a reason: the customer sees it in the email." />
           </div>
           <div>
-            <FieldLabel required={reason === OTHER} optional={reason !== OTHER}>Note to the customer</FieldLabel>
+            <FieldLabel hint="Added to the email. Needed when the reason is Other." required={reason === OTHER} optional={reason !== OTHER}>Note to the customer</FieldLabel>
             <Input.TextArea rows={3} value={note} onChange={(e) => setNote(e.target.value)}
               status={tried && reason === OTHER && !note.trim() ? 'error' : undefined}
               placeholder="For example: what the customer can do instead" />

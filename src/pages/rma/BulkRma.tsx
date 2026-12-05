@@ -348,7 +348,7 @@ export default function BulkRma() {
           <Card title="Raise for">
             <Row gutter={[gap, 12]} align="bottom">
               <Col xs={24} md={14}>
-                <FieldLabel required hint="The lines are raised for this partner and checked against its brands and rights.">Retail partner</FieldLabel>
+                <FieldLabel required hint="Lines are raised for this partner and checked against its rights.">Retail partner</FieldLabel>
                 <Select showSearch={{ optionFilterProp: 'label' }} style={{ width: '100%' }} placeholder="Pick a retail partner" value={pickedOrg || undefined}
                   onChange={(v: string) => setPickedOrg(v)}
                   options={retailOrgs.map((o) => ({

@@ -144,23 +144,23 @@ export default function Orgs() {
             <Input prefix={<SearchOutlined />} placeholder="Search name or country" allowClear value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 240 }} />
             <FilterDrawer activeCount={activeFilters} onReset={() => setFilters(NO_FILTERS)}>
               <div>
-                <FieldLabel>Status</FieldLabel>
+                <FieldLabel hint="Active, suspended or deactivated.">Status</FieldLabel>
                 <Select<OrgStatus[]> mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any status" value={filters.status}
                   onChange={(v) => setFilters({ ...filters, status: v })}
                   options={(['active', 'suspended', 'deactivated'] as OrgStatus[]).map((s) => ({ value: s, label: String(ORG_STATUS[s].label) }))} />
               </div>
               <div>
-                <FieldLabel>Brand</FieldLabel>
+                <FieldLabel hint="Partners that carry any of these brands.">Brand</FieldLabel>
                 <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any brand" value={filters.brands}
                   onChange={(v) => setFilters({ ...filters, brands: v })} options={BRANDS.map((b) => ({ value: b, label: b }))} />
               </div>
               <div>
-                <FieldLabel>Territory</FieldLabel>
+                <FieldLabel hint="Partners that sell in any of these markets.">Territory</FieldLabel>
                 <Select<Territory[]> mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any territory" value={filters.territories}
                   onChange={(v) => setFilters({ ...filters, territories: v })} options={TERRITORIES.map((t) => ({ value: t, label: t }))} />
               </div>
               <div>
-                <FieldLabel>Return rights</FieldLabel>
+                <FieldLabel hint="Whether the partner may return units to inMusic.">Return rights</FieldLabel>
                 <Segmented<Filters['returns']> block value={filters.returns} onChange={(v) => setFilters({ ...filters, returns: v })}
                   options={[{ value: 'any', label: 'Any' }, { value: 'yes', label: 'Can return' }, { value: 'no', label: 'Cannot return' }]} />
               </div>
@@ -248,14 +248,14 @@ function NewOrgDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     >
       <Flex vertical gap={18}>
         <div>
-          <FieldLabel required>Name</FieldLabel>
+          <FieldLabel hint="The company name, as staff and partners see it." required>Name</FieldLabel>
           <Input value={f.name} status={show('name') ? 'error' : undefined} onBlur={() => touch('name')} placeholder="Sound Supply Co."
             onChange={(e) => setF({ ...f, name: e.target.value })} />
           <FieldError show={show('name')} text={errors.name} />
           {show('name') && dup ? <Button type="link" size="small" style={{ padding: 0 }} onClick={() => { onClose(); nav(`/admin/orgs/${dup.id}`); }}>Open {dup.name}</Button> : null}
         </div>
         <div>
-          <FieldLabel required>Type</FieldLabel>
+          <FieldLabel hint="Sets its default return and repair rights." required>Type</FieldLabel>
           <Select<OrgType> style={{ width: '100%' }} value={f.type} placeholder="Pick a type" status={show('type') ? 'error' : undefined}
             onChange={(v) => { setType(v); touch('type'); }}
             options={(Object.keys(ORG_TYPE) as OrgType[]).map((t) => ({ value: t, label: ORG_TYPE[t] }))} />
@@ -269,7 +269,7 @@ function NewOrgDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           <FieldError show={show('country')} text={errors.country} />
         </div>
         <div>
-          <FieldLabel required>Brands</FieldLabel>
+          <FieldLabel hint="Its staff see RMAs and products of these brands only." required>Brands</FieldLabel>
           <Select mode="multiple" style={{ width: '100%' }} value={f.brands} placeholder="Brands its staff may see" status={show('brands') ? 'error' : undefined}
             onChange={(v) => { setF({ ...f, brands: v }); touch('brands'); }} options={BRANDS.map((b) => ({ value: b, label: b }))} />
           <FieldError show={show('brands')} text={errors.brands} />
@@ -282,7 +282,7 @@ function NewOrgDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           <FieldError show={show('centres')} text={errors.centres} />
         </div>
         <div>
-          <FieldLabel required>Territories</FieldLabel>
+          <FieldLabel hint="The markets it sells in." required>Territories</FieldLabel>
           <Select mode="multiple" style={{ width: '100%' }} value={f.territories} placeholder="Pick territories" status={show('territories') ? 'error' : undefined}
             onChange={(v) => { setF({ ...f, territories: v }); touch('territories'); }} options={TERRITORIES.map((t) => ({ value: t, label: t }))} />
           <FieldError show={show('territories')} text={errors.territories} />
@@ -302,17 +302,17 @@ function NewOrgDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           </Flex>
         </Flex>
         <div>
-          <FieldLabel required>Contact email</FieldLabel>
+          <FieldLabel hint="RMA paperwork and account notices go here." required>Contact email</FieldLabel>
           <Input value={f.email} status={show('email') ? 'error' : undefined} onBlur={() => touch('email')} placeholder="returns@partner.example"
             onChange={(e) => setF({ ...f, email: e.target.value })} />
           <FieldError show={show('email')} text={errors.email} />
         </div>
         <div>
-          <FieldLabel optional>Phone</FieldLabel>
+          <FieldLabel hint="For the CX team to call about a return." optional>Phone</FieldLabel>
           <Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="+1 555 010 2030" />
         </div>
         <div>
-          <FieldLabel optional>Billing address</FieldLabel>
+          <FieldLabel hint="Used on estimates and credits." optional>Billing address</FieldLabel>
           <Input.TextArea value={f.billing} onChange={(e) => setF({ ...f, billing: e.target.value })} autoSize={{ minRows: 2, maxRows: 4 }} />
         </div>
       </Flex>

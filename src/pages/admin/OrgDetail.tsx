@@ -281,19 +281,19 @@ function ScopeDrawer({ open, org, staffCount, onClose, onSave }: {
       <Flex vertical gap={18}>
         <Alert type="info" showIcon title={`Changes apply to all ${plural(staffCount, 'staff login')} at once.`} />
         <div>
-          <FieldLabel required>Brands</FieldLabel>
+          <FieldLabel hint="Its staff see RMAs and products of these brands only." required>Brands</FieldLabel>
           <Select mode="multiple" style={{ width: '100%' }} value={f.brands} status={show('brands') ? 'error' : undefined}
             onChange={(v) => setF({ ...f, brands: v })} options={BRANDS.map((b) => ({ value: b, label: b }))} />
           <FieldError show={show('brands')} text={errors.brands} />
         </div>
         <div>
-          <FieldLabel required={org.type !== 'distributor'} optional={org.type === 'distributor'}>Service centres</FieldLabel>
+          <FieldLabel hint="Where its returns are repaired." required={org.type !== 'distributor'} optional={org.type === 'distributor'}>Service centres</FieldLabel>
           <Select mode="multiple" style={{ width: '100%' }} value={f.centreIds} status={show('centres') ? 'error' : undefined}
             onChange={(v) => setF({ ...f, centreIds: v })} options={db.centres.map((c) => ({ value: c.id, label: c.name }))} />
           <FieldError show={show('centres')} text={errors.centres} />
         </div>
         <div>
-          <FieldLabel required>Territories</FieldLabel>
+          <FieldLabel hint="The markets it sells in." required>Territories</FieldLabel>
           <Select mode="multiple" style={{ width: '100%' }} value={f.territories} status={show('territories') ? 'error' : undefined}
             onChange={(v) => setF({ ...f, territories: v })} options={TERRITORIES.map((t) => ({ value: t, label: t }))} />
           <FieldError show={show('territories')} text={errors.territories} />
@@ -359,17 +359,17 @@ function StaffDrawer({ open, org, onClose, onSave }: {
           <InfoCircleOutlined /> This login inherits {org.name}'s scope: its brands, service centres, territories and return rights. Nothing is set per person.
         </p>
         <div>
-          <FieldLabel required>Full name</FieldLabel>
+          <FieldLabel hint="Shown on the requests they raise." required>Full name</FieldLabel>
           <Input value={name} status={show('name') ? 'error' : undefined} onBlur={() => touch('name')} onChange={(ev) => setName(ev.target.value)} placeholder="Sam Rivera" />
           <FieldError show={show('name')} text={errors.name} />
         </div>
         <div>
-          <FieldLabel required>Email</FieldLabel>
+          <FieldLabel hint="Their sign-in. The invite goes here." required>Email</FieldLabel>
           <Input value={email} status={show('email') ? 'error' : undefined} onBlur={() => touch('email')} onChange={(ev) => setEmail(ev.target.value)} placeholder="sam@partner.example" />
           <FieldError show={show('email')} text={errors.email} />
         </div>
         <div>
-          <FieldLabel optional>Job title</FieldLabel>
+          <FieldLabel hint="Shown next to their name." optional>Job title</FieldLabel>
           <Input value={title} onChange={(ev) => setTitle(ev.target.value)} placeholder={ROLES[role].label} />
         </div>
         <Kv columns={1} rows={[

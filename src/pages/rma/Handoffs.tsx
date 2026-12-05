@@ -5,6 +5,9 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { App, Button, Card, Col, Flex, Input, Modal, Row, Tag } from 'antd';
 import { ApiOutlined, CheckOutlined, MailOutlined, MessageOutlined, WarningOutlined } from '@ant-design/icons';
 import StatusCount from '../../design/base/components/StatusCount';
+import EntityCard from '../../design/base/components/EntityCard';
+import ClampList from '../../design/base/components/ClampList';
+import ClampText from '../../design/base/components/ClampText';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
@@ -96,18 +99,17 @@ export default function Handoffs() {
               <Row gutter={[gap, gap]}>
                 {diffs.map((r) => (
                   <Col xs={24} xl={12} key={r.id}>
-                    <Card size="small" title={<span className="rma-ref">{refOf(r)}</span>} extra={<RmaStatus status={r.status} />} style={{ height: '100%' }}>
-                      <Flex vertical gap={12}>
-                        <ProductCell product={productById(r.productId)} sub={r.orgName} />
-                        <ul className="reason-list">{r.received?.discrepancies.map((d) => <li key={d}><WarningOutlined /><span>{d}</span></li>)}</ul>
-                        <span className="muted small">Found by {r.received?.by} at goods-in, {fmtDateTime(r.received?.at)}</span>
-                        <Flex justify="flex-end" gap={8} wrap>
-                          <Button type="link" onClick={() => nav(`/rmas/${r.id}`)}>Open RMA</Button>
-                          <Button icon={<MailOutlined />} onClick={() => openNote(r)}>Post a public note</Button>
-                          <Button icon={<CheckOutlined />} onClick={() => undo(`Difference on ${refOf(r)} marked reviewed`, () => reviewDiscrepancy(r.id))}>Mark reviewed</Button>
-                        </Flex>
-                      </Flex>
-                    </Card>
+                    <EntityCard size="small" title={<span className="rma-ref">{refOf(r)}</span>} extra={<RmaStatus status={r.status} />}
+                      footer={<>
+                        <Button type="link" onClick={() => nav(`/rmas/${r.id}`)}>Open RMA</Button>
+                        <Button icon={<MailOutlined />} onClick={() => openNote(r)}>Post a public note</Button>
+                        <Button icon={<CheckOutlined />} onClick={() => undo(`Difference on ${refOf(r)} marked reviewed`, () => reviewDiscrepancy(r.id))}>Mark reviewed</Button>
+                      </>}>
+                      <ProductCell product={productById(r.productId)} sub={r.orgName} />
+                      <ClampList className="reason-list" icon={<WarningOutlined />} max={3} title="What goods-in found"
+                        items={r.received?.discrepancies ?? []} />
+                      <ClampText className="muted small">Found by {r.received?.by} at goods-in, {fmtDateTime(r.received?.at)}</ClampText>
+                    </EntityCard>
                   </Col>
                 ))}
               </Row>
@@ -134,25 +136,23 @@ export default function Handoffs() {
                       if (!h) return null;
                       return (
                         <Col xs={24} xl={12} key={r.id}>
-                          <Card size="small" style={{ height: '100%' }}
+                          <EntityCard size="small"
                             title={<Flex component="span" gap={8} align="center"><span className="rma-ref">{refOf(r)}</span><Tag>{h.type}</Tag></Flex>}
-                            extra={<RmaStatus status={r.status} />}>
-                            <Flex vertical gap={12}>
-                              <ProductCell product={productById(r.productId)} sub={r.orgName} />
-                              <Kv columns={1} rows={[
-                                ['Reason', h.reason],
-                                ['Technician', h.by],
-                                ['Date', fmtDateTime(h.at)],
-                                ['Warranty', WARRANTY_LABEL[r.warranty]],
-                              ]} />
-                              <Flex justify="flex-end" gap={8} wrap>
-                                <Button type="link" onClick={() => nav(`/rmas/${r.id}`)}>Open RMA</Button>
-                                <Button icon={<CheckOutlined />} onClick={() => undo(`${h.type} for ${refOf(r)} marked processed in the ERP`, () => processHandoff(r.id))}>
-                                  Mark processed in the ERP
-                                </Button>
-                              </Flex>
-                            </Flex>
-                          </Card>
+                            extra={<RmaStatus status={r.status} />}
+                            footer={<>
+                              <Button type="link" onClick={() => nav(`/rmas/${r.id}`)}>Open RMA</Button>
+                              <Button icon={<CheckOutlined />} onClick={() => undo(`${h.type} for ${refOf(r)} marked processed in the ERP`, () => processHandoff(r.id))}>
+                                Mark processed in the ERP
+                              </Button>
+                            </>}>
+                            <ProductCell product={productById(r.productId)} sub={r.orgName} />
+                            <Kv columns={1} clamp rows={[
+                              ['Reason', h.reason],
+                              ['Technician', h.by],
+                              ['Date', fmtDateTime(h.at)],
+                              ['Warranty', WARRANTY_LABEL[r.warranty]],
+                            ]} />
+                          </EntityCard>
                         </Col>
                       );
                     })}

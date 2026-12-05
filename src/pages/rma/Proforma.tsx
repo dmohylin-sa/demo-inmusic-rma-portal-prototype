@@ -133,11 +133,11 @@ export default function Proforma() {
             <Input allowClear prefix={<SearchOutlined />} placeholder="Search name, email or country" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260 }} />
             <FilterDrawer activeCount={activeFilters} onReset={() => { setCountries([]); setCreators([]); }}>
               <div>
-                <FieldLabel>Country</FieldLabel>
+                <FieldLabel hint="Contacts in any of these countries.">Country</FieldLabel>
                 <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any country" options={countryOptions} value={countries} onChange={setCountries} />
               </div>
               <div>
-                <FieldLabel>Created by</FieldLabel>
+                <FieldLabel hint="Who added the contact.">Created by</FieldLabel>
                 <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Anyone" options={creatorOptions} value={creators} onChange={setCreators} />
               </div>
             </FilterDrawer>
@@ -181,29 +181,29 @@ export default function Proforma() {
             What you type stays here if you close the drawer. You can raise an RMA for the contact as soon as it is created.
           </p>
           <div id="pf-name">
-            <FieldLabel required>Full name</FieldLabel>
+            <FieldLabel hint="As it appears on the RMA paperwork." required>Full name</FieldLabel>
             <Input value={form.name} onChange={(e) => set('name', e.target.value)} status={show('name') ? 'error' : undefined} placeholder="For example Maya Okafor" />
             <FieldError show={show('name')} text={errors.name} />
           </div>
           <div id="pf-kind">
-            <FieldLabel required>Artist or end user</FieldLabel>
+            <FieldLabel hint="Who the unit belongs to." required>Artist or end user</FieldLabel>
             <Segmented<Kind> block value={form.kind} onChange={(v) => set('kind', v)} options={['End user', 'Artist']} />
           </div>
           <Row gutter={[12, 16]}>
             <Col xs={24} sm={12} id="pf-country">
-              <FieldLabel required>Country</FieldLabel>
+              <FieldLabel hint="Decides the suggested service centre." required>Country</FieldLabel>
               <Select showSearch={{ optionFilterProp: 'label' }} style={{ width: '100%' }} placeholder="Pick a country" value={form.country || undefined}
                 onChange={(v: string) => set('country', v)} status={show('country') ? 'error' : undefined}
                 options={Object.entries(COUNTRIES).map(([value, label]) => ({ value, label }))} />
               <FieldError show={show('country')} text={errors.country} />
             </Col>
             <Col xs={24} sm={12} id="pf-phone">
-              <FieldLabel optional>Phone</FieldLabel>
+              <FieldLabel hint="For CX to arrange the return." optional>Phone</FieldLabel>
               <Input value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+1 775 555 0142" />
             </Col>
           </Row>
           <div id="pf-email">
-            <FieldLabel required>Email</FieldLabel>
+            <FieldLabel hint="RMA paperwork and updates go here." required>Email</FieldLabel>
             <Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} status={show('email') ? 'error' : undefined} placeholder="name@example.com" />
             <FieldError show={show('email')} text={errors.email} />
             {duplicate ? (
@@ -221,7 +221,7 @@ export default function Proforma() {
             <FieldError show={show('address')} text={errors.address} />
           </div>
           <div id="pf-note">
-            <FieldLabel optional>Note for CX</FieldLabel>
+            <FieldLabel hint="Seen by the CX team only." optional>Note for CX</FieldLabel>
             <Input.TextArea rows={2} value={form.note} onChange={(e) => set('note', e.target.value)} placeholder="For example: touring artist, ship back before 20 Jan" />
           </div>
         </Flex>

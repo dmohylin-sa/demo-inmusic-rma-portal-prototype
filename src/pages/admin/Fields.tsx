@@ -154,7 +154,7 @@ function FieldDrawer({ state, onClose, onSave }: { state: DrawerState; onClose: 
     >
       <Flex vertical gap={18}>
         <div>
-          <FieldLabel required>Label</FieldLabel>
+          <FieldLabel hint="What people see next to the field." required>Label</FieldLabel>
           <Input value={f.label} status={error ? 'error' : undefined} placeholder="Dealer PO number"
             onChange={(e) => setF({ ...f, label: e.target.value })} />
           <FieldError show={!!error} text={error} />
@@ -162,11 +162,11 @@ function FieldDrawer({ state, onClose, onSave }: { state: DrawerState; onClose: 
         {isNew ? (
           <>
             <div>
-              <FieldLabel required>Group</FieldLabel>
+              <FieldLabel hint="The form section the field appears in." required>Group</FieldLabel>
               <Select<Group> style={{ width: '100%' }} value={f.group} onChange={(v) => setF({ ...f, group: v })} options={GROUPS.map((g) => ({ value: g, label: g }))} />
             </div>
             <div>
-              <FieldLabel required>Type</FieldLabel>
+              <FieldLabel hint="The kind of answer the field takes." required>Type</FieldLabel>
               <Select<FieldType> style={{ width: '100%' }} value={f.type} onChange={(v) => setF({ ...f, type: v })}
                 options={NEW_TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t] }))} />
             </div>

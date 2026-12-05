@@ -14,6 +14,7 @@ import { isEmbargoed, visibleFiles } from '../../store/scope';
 import type { FileKind, Product, ProductFile } from '../../data/types';
 import { EmptyState, FieldLabel, InScope, PageHeader, PhasePill, PhoneTable } from '../../components/common';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
+import ClampText from '../../design/base/components/ClampText';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { daysAgoIso, fmtDate, plural } from '../../lib/format';
 
@@ -214,8 +215,8 @@ export default function Knowledge() {
               <PlayCircleOutlined style={{ fontSize: 36, color: 'var(--ant-color-text-secondary)' }} />
             </button>
             <div style={{ lineHeight: 1.3 }}>
-              <div style={{ fontWeight: 600 }}>{x.file.name.replace(/\.(mp4|mov)$/i, '')}</div>
-              <div className="small muted">{x.product.brand} {x.product.name} · {x.file.size}</div>
+              <ClampText lines={2} strong>{x.file.name.replace(/\.(mp4|mov)$/i, '')}</ClampText>
+              <ClampText className="small muted">{x.product.brand} {x.product.name} · {x.file.size}</ClampText>
               <EmbargoLine f={x.file} />
             </div>
             <Flex justify="space-between" align="center" gap={8} style={{ marginTop: 'auto' }}>
@@ -282,13 +283,13 @@ export default function Knowledge() {
               value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 250 }} aria-label="Search the library" />
             <FilterDrawer activeCount={activeFilters} onReset={() => setFilters(NO_FILTERS)} title="Filter the library">
               <div>
-                <FieldLabel>Brand</FieldLabel>
+                <FieldLabel hint="Documents for products of these brands.">Brand</FieldLabel>
                 <Select mode="multiple" allowClear placeholder="Any brand" value={filters.brands}
                   onChange={(v: string[]) => setFilters({ ...filters, brands: v, products: filters.products.filter((id) => products().some((p) => p.id === id && (!v.length || v.includes(p.brand)))) })}
                   options={brands.map((b) => ({ value: b, label: b }))} style={{ width: '100%' }} aria-label="Brand" />
               </div>
               <div>
-                <FieldLabel>Product</FieldLabel>
+                <FieldLabel hint="Documents for these products.">Product</FieldLabel>
                 <Select mode="multiple" allowClear showSearch={{ optionFilterProp: 'label' }} placeholder="Any product" value={filters.products}
                   onChange={(v: string[]) => setFilters({ ...filters, products: v })} options={productOptions} style={{ width: '100%' }} aria-label="Product" />
               </div>

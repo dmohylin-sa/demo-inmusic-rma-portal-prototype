@@ -8,6 +8,7 @@ import { useStore } from '../../store/StoreContext';
 import { useUndo } from '../../components/useUndo';
 import { EmptyState, FieldError, Kv, PageHeader } from '../../components/common';
 import { useDesign } from '../../design/base/components/DesignProvider';
+import EntityCard from '../../design/base/components/EntityCard';
 import { OPEN_STATUSES } from '../../data/constants';
 import type { ServiceCentre } from '../../data/types';
 import { plural } from '../../lib/format';
@@ -69,55 +70,56 @@ function CentreCard({ centre: c }: { centre: ServiceCentre }) {
   };
 
   return (
-    <Card
-      style={{ height: '100%' }}
+    <EntityCard
       title={
         <Flex gap={8} align="center" wrap>
           <span className="ellipsis">{c.name}</span>
           <Tag variant="filled">{c.type === '3P' ? 'Partner-run (3P)' : 'Internal'}</Tag>
         </Flex>
       }
-    >
-      <Flex vertical gap={18}>
-        <Kv columns={1} rows={[
-          ['Run by', org
-            ? <Button type="link" size="small" style={{ padding: 0, height: 'auto' }} onClick={() => nav(`/admin/orgs/${org.id}`)}>{org.name}</Button>
-            : c.type === '3P' ? 'Partner organisation' : 'inMusic'],
-          ['Address', c.address],
-          ['Countries served', c.regions.map(countryName).join(', ')],
-          ['Courier', c.courier],
-          ['Open units', plural(openAt.length, 'unit')],
-        ]} />
-
-        <div>
-          <div className="field-label">Warehouse locations <span className="muted opt">({c.locations.length})</span></div>
-          {c.locations.length ? (
-            <Flex gap={6} wrap style={{ marginBottom: 12 }}>
-              {c.locations.map((loc) => {
-                const n = unitsAt(loc);
-                return n ? (
-                  <Tooltip key={loc} title={`${plural(n, 'unit')} booked here - move them before removing this location`}>
-                    <Tag className="mono">{loc} · {n}</Tag>
-                  </Tooltip>
-                ) : (
-                  <Tag key={loc} className="mono" closable={{ 'aria-label': `Remove location ${loc}` }} onClose={(e) => { e.preventDefault(); remove(loc); }}>
-                    {loc}
-                  </Tag>
-                );
-              })}
-            </Flex>
-          ) : (
-            <p className="muted small" style={{ margin: '0 0 12px' }}>No locations yet. Goods-in cannot book units in here until you add one.</p>
-          )}
-          <Space.Compact style={{ width: '100%', maxWidth: 360 }}>
+      footer={
+        <Flex vertical gap={4} style={{ width: '100%' }}>
+          <Space.Compact style={{ width: '100%' }}>
             <Input value={draft} placeholder="New location, for example A-01-03" status={error ? 'error' : undefined}
               aria-label={`New warehouse location for ${c.name}`}
               onChange={(e) => setDraft(e.target.value)} onPressEnter={add} />
             <Button icon={<PlusOutlined />} onClick={add}>Add location</Button>
           </Space.Compact>
           <FieldError show={!!error} text={error} />
-        </div>
-      </Flex>
-    </Card>
+        </Flex>
+      }
+    >
+      <Kv columns={1} clamp rows={[
+        ['Run by', org
+          ? <Button type="link" size="small" style={{ padding: 0, height: 'auto' }} onClick={() => nav(`/admin/orgs/${org.id}`)}>{org.name}</Button>
+          : c.type === '3P' ? 'Partner organisation' : 'inMusic'],
+        ['Address', c.address],
+        ['Countries served', c.regions.map(countryName).join(', ')],
+        ['Courier', c.courier],
+        ['Open units', plural(openAt.length, 'unit')],
+      ]} />
+
+      <div>
+        <div className="field-label">Warehouse locations <span className="muted opt">({c.locations.length})</span></div>
+        {c.locations.length ? (
+          <Flex gap={6} wrap>
+            {c.locations.map((loc) => {
+              const n = unitsAt(loc);
+              return n ? (
+                <Tooltip key={loc} title={`${plural(n, 'unit')} booked here - move them before removing this location`}>
+                  <Tag className="mono">{loc} · {n}</Tag>
+                </Tooltip>
+              ) : (
+                <Tag key={loc} className="mono" closable={{ 'aria-label': `Remove location ${loc}` }} onClose={(e) => { e.preventDefault(); remove(loc); }}>
+                  {loc}
+                </Tag>
+              );
+            })}
+          </Flex>
+        ) : (
+          <p className="muted small" style={{ margin: 0 }}>No locations yet. Goods-in cannot book units in here until you add one.</p>
+        )}
+      </div>
+    </EntityCard>
   );
 }

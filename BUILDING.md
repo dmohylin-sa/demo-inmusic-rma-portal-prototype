@@ -56,6 +56,13 @@ wordmark). All data is invented sample data.
   actions use `useUndo`; only irreversible or costly ones confirm (`modal.confirm` with a verb `okText`, naming the
   object and the consequence). A disabled control has a tooltip saying why.
 - Errors at the field (`FieldError`, input `status="error"`), with the fix. Required fields marked, optional ones say so.
+- Every form field is `<FieldLabel required|optional hint="...">Label</FieldLabel>` then the input (UX21). `hint` is
+  required: one short line under the label, above the input, so inputs in a row line up. In an antd `Form` use
+  `label={<FieldLabel ...>}` with `requiredMark={false}`. Only errors and live feedback go under an input.
+- Cards of one kind in a row are `EntityCard` (UX20): status in `extra`, the same fields on every card, every control
+  in `footer` (pinned to the bottom, so the footers line up), a `note` where a neighbour has a control this card
+  lacks. Crop instead of growing: `Kv clamp`, `ClampText lines={n}`, `ClampList max={3}`; cut text shows in full on
+  hover, and only when it was cut.
 - Lists: tabs (`Segmented`) left, one search field (with a `SearchOutlined` prefix, so "/" finds it) and one
   `FilterDrawer` right. Tables fit the card at 1440 px: every column has a width, secondary ones `responsive: ['xxl']`.
 - Status counts are `StatusCount` in their own row; measures are `MetricCard` in another row. One primary button per

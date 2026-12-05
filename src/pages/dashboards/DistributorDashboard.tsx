@@ -6,6 +6,7 @@ import { SearchOutlined, ArrowRightOutlined, FileTextOutlined, FireOutlined } fr
 import { useStore } from '../../store/StoreContext';
 import { orgOf, visibleFiles } from '../../store/scope';
 import { useDesign } from '../../design/base/components/DesignProvider';
+import ClampText from '../../design/base/components/ClampText';
 import { EmptyState, ProductThumb } from '../../components/common';
 import { fmtAgo, fmtDate, plural } from '../../lib/format';
 
@@ -59,8 +60,8 @@ export default function DistributorDashboard() {
                   onClick={() => nav(`/products/${p.id}`)} onKeyDown={(e) => { if (e.key === 'Enter') nav(`/products/${p.id}`); }}>
                   <ProductThumb product={p} size={44} />
                   <div style={{ minWidth: 0 }}>
-                    <div className="ellipsis" style={{ fontWeight: 600 }}>{p.name}</div>
-                    <div className="muted small ellipsis">{p.brand} · {p.category}</div>
+                    <ClampText strong>{p.name}</ClampText>
+                    <ClampText className="muted small">{p.brand} · {p.category}</ClampText>
                     <div className="muted small">Added {fmtDate(p.dateAdded)}</div>
                   </div>
                 </Flex>
@@ -79,8 +80,8 @@ export default function DistributorDashboard() {
                 <Flex gap={10} align="baseline" style={{ minWidth: 0, flex: '1 1 380px' }}>
                   <FileTextOutlined className="muted" />
                   <div style={{ minWidth: 0 }}>
-                    <div className="ellipsis"><b>{f.name}</b></div>
-                    <div className="muted small ellipsis">{f.kind} · {p.brand} {p.name} · updated {fmtAgo(f.updatedAt)}</div>
+                    <ClampText strong>{f.name}</ClampText>
+                    <ClampText className="muted small">{f.kind} · {p.brand} {p.name} · updated {fmtAgo(f.updatedAt)}</ClampText>
                   </div>
                 </Flex>
                 <span className="nowrap" style={{ fontVariantNumeric: 'tabular-nums' }}>

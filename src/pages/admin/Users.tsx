@@ -177,17 +177,17 @@ export default function Users() {
             <Input prefix={<SearchOutlined />} placeholder="Search name or email" allowClear value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 240 }} />
             <FilterDrawer activeCount={activeFilters} onReset={() => setFilters(NO_FILTERS)}>
               <div>
-                <FieldLabel>Status</FieldLabel>
+                <FieldLabel hint="Active or deactivated logins.">Status</FieldLabel>
                 <Segmented<Filters['status']> block value={filters.status} onChange={(v) => setFilters({ ...filters, status: v })}
                   options={[{ value: 'any', label: 'Any' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Deactivated' }]} />
               </div>
               <div>
-                <FieldLabel>Department</FieldLabel>
+                <FieldLabel hint="People in any of these departments.">Department</FieldLabel>
                 <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any department" value={filters.depts}
                   onChange={(v) => setFilters({ ...filters, depts: v })} options={DEPARTMENTS.map((d) => ({ value: d, label: d }))} />
               </div>
               <div>
-                <FieldLabel>Service centre</FieldLabel>
+                <FieldLabel hint="People assigned to any of these centres.">Service centre</FieldLabel>
                 <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any centre" value={filters.centres}
                   onChange={(v) => setFilters({ ...filters, centres: v })} options={db.centres.map((c) => ({ value: c.id, label: c.name }))} />
               </div>
@@ -267,13 +267,13 @@ function UserDrawer({ open, mode, user, onClose, onSave }: {
         {mode === 'create' ? (
           <>
             <div>
-              <FieldLabel required>Full name</FieldLabel>
+              <FieldLabel hint="Shown on RMAs and in the activity log." required>Full name</FieldLabel>
               <Input value={form.name} status={show('name') ? 'error' : undefined} onBlur={() => touch('name')}
                 onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Alex Morgan" />
               <FieldError show={show('name')} text={errors.name} />
             </div>
             <div>
-              <FieldLabel required>Company email</FieldLabel>
+              <FieldLabel hint="Their SSO sign-in through Microsoft Entra ID." required>Company email</FieldLabel>
               <Input value={form.email} status={show('email') ? 'error' : undefined} onBlur={() => touch('email')}
                 onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="alex.morgan@inmusic.example" />
               <FieldError show={show('email')} text={errors.email} />
@@ -286,7 +286,7 @@ function UserDrawer({ open, mode, user, onClose, onSave }: {
           </div>
         )}
         <div>
-          <FieldLabel required>Role</FieldLabel>
+          <FieldLabel hint="Sets what they can see and do." required>Role</FieldLabel>
           <Select style={{ width: '100%' }} value={form.role} placeholder="Pick a role" options={roleOptions} status={show('role') ? 'error' : undefined}
             disabled={self} onChange={(v) => { setForm({ ...form, role: v }); touch('role'); }} />
           {self ? <div className="muted small" style={{ marginTop: 6 }}>You cannot change your own role - ask another Super Admin.</div>
@@ -310,14 +310,13 @@ function UserDrawer({ open, mode, user, onClose, onSave }: {
           </div>
         ) : form.role ? (
           <div>
-            <FieldLabel>Service centres</FieldLabel>
+            <FieldLabel hint="This role works across every service centre.">Service centres</FieldLabel>
             <Tag>All centres</Tag>
-            <div className="muted small" style={{ marginTop: 6 }}>This role works across every service centre.</div>
           </div>
         ) : null}
         {mode === 'create' ? (
           <div>
-            <FieldLabel optional>Job title</FieldLabel>
+            <FieldLabel hint="Shown next to their name." optional>Job title</FieldLabel>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder={form.role ? ROLES[form.role].label : 'For example Senior Technician'} />
           </div>

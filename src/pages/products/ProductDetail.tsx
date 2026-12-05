@@ -249,7 +249,7 @@ function ComplianceTab({ p }: { p: Product }) {
             ? `Hidden from partners until ${fmtDate(p.embargoDate)}. Technicians already see its service documents.`
             : 'Not embargoed. Partners with this brand see the product and its marketing files.'}
         </p>
-        <FieldLabel>Embargo date</FieldLabel>
+        <FieldLabel hint="Partners see the product from this date.">Embargo date</FieldLabel>
         <DatePicker
           value={date}
           onChange={setDate}
@@ -281,13 +281,13 @@ function ComplianceTab({ p }: { p: Product }) {
         ) : (
           <Flex vertical gap={12} style={{ maxWidth: 640 }}>
             <div>
-              <FieldLabel required>Title</FieldLabel>
+              <FieldLabel hint="A short name for the problem being recalled." required>Title</FieldLabel>
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Power supply may overheat"
                 status={tried && !title.trim() ? 'error' : undefined} aria-label="Recall title" />
               <FieldError show={tried && !title.trim()} text="Enter a short title, for example the fault being recalled" />
             </div>
             <div>
-              <FieldLabel required>Notice</FieldLabel>
+              <FieldLabel hint="Which units are affected and what staff must do." required>Notice</FieldLabel>
               <Input.TextArea value={text} onChange={(e) => setText(e.target.value)} rows={3}
                 placeholder="Which units are affected and what staff must do"
                 status={tried && !text.trim() ? 'error' : undefined} aria-label="Recall notice" />
@@ -425,7 +425,7 @@ function UploadModal({ p, areas, open, onClose }: { p: Product; areas: FileArea[
     <Modal open={open} onCancel={close} title={`Upload a file to ${p.name}`} okText="Add file" onOk={save} destroyOnHidden>
       <Flex vertical gap={14}>
         <div>
-          <FieldLabel required>File</FieldLabel>
+          <FieldLabel hint="The document, image or video to add." required>File</FieldLabel>
           <Flex gap={8} wrap align="center">
             <Upload
               showUploadList={false}
@@ -443,7 +443,7 @@ function UploadModal({ p, areas, open, onClose }: { p: Product; areas: FileArea[
           <FieldError show={tried && !name} text="Choose a file from your computer, or add a sample file" />
         </div>
         <div>
-          <FieldLabel required>Area</FieldLabel>
+          <FieldLabel hint="Decides who sees the file." required>Area</FieldLabel>
           <Select<FileArea>
             value={area}
             style={{ width: '100%' }}
@@ -454,11 +454,11 @@ function UploadModal({ p, areas, open, onClose }: { p: Product; areas: FileArea[
           {areas.length === 1 ? <div className="muted small" style={{ marginTop: 4 }}>Your department manages {AREA_LABEL[area].toLowerCase()} files.</div> : null}
         </div>
         <div>
-          <FieldLabel required>Kind</FieldLabel>
+          <FieldLabel hint="Sorts the file in the library." required>Kind</FieldLabel>
           <Select<FileKind> value={kind} style={{ width: '100%' }} onChange={setKind} options={KINDS[area].map((k) => ({ value: k, label: k }))} />
         </div>
         <div>
-          <FieldLabel optional hint="Partners cannot see the file until then. Technicians see service files at once.">Embargo until</FieldLabel>
+          <FieldLabel optional hint="Hidden from partners until then; technicians see service files.">Embargo until</FieldLabel>
           <DatePicker value={embargo} onChange={setEmbargo} format="DD MMM YYYY" style={{ width: 220 }}
             disabledDate={(d) => d.isBefore(dayjs().add(1, 'day').startOf('day'))} aria-label="Embargo until" />
         </div>

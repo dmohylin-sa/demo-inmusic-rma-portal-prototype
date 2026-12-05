@@ -110,25 +110,25 @@ export default function RmaLookup() {
                 placeholder={partner ? 'RMA, serial, product or your reference' : 'RMA, serial, product, customer, ZIP or ticket'} aria-label="Search RMAs" />
               <FilterDrawer activeCount={activeCount} onReset={() => changeFilters(NO_FILTERS)} title="Filter RMAs">
                 <div>
-                  <FieldLabel optional>Status</FieldLabel>
+                  <FieldLabel hint="RMAs in any of these statuses." optional>Status</FieldLabel>
                   <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any status" options={statusOptions}
                     value={filters.statuses} onChange={(v) => changeFilters({ ...filters, statuses: v })} />
                 </div>
                 <div>
-                  <FieldLabel optional>Brand</FieldLabel>
+                  <FieldLabel hint="RMAs for products of these brands." optional>Brand</FieldLabel>
                   <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any brand" options={brandOptions}
                     value={filters.brands} onChange={(v) => changeFilters({ ...filters, brands: v })} />
                 </div>
                 {!partner ? (
                   <div>
-                    <FieldLabel optional>Service centre</FieldLabel>
+                    <FieldLabel hint="RMAs handled at these centres." optional>Service centre</FieldLabel>
                     <Select mode="multiple" allowClear style={{ width: '100%' }} placeholder="Any service centre"
                       options={db.centres.map((c) => ({ value: c.id, label: `${c.code} - ${c.name}` }))}
                       value={filters.centres} onChange={(v) => changeFilters({ ...filters, centres: v })} />
                   </div>
                 ) : null}
                 <div>
-                  <FieldLabel optional>Date raised</FieldLabel>
+                  <FieldLabel hint="When the request was raised." optional>Date raised</FieldLabel>
                   <DatePicker.RangePicker style={{ width: '100%' }} format="DD MMM YYYY" disabledDate={(d) => d.isAfter(dayjs(), 'day')}
                     value={filters.range ? [dayjs(filters.range[0]), dayjs(filters.range[1])] : null}
                     onChange={(v) => changeFilters({ ...filters, range: v && v[0] && v[1] ? [v[0].toISOString(), v[1].toISOString()] : null })} />

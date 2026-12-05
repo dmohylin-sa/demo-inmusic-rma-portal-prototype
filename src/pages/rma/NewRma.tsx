@@ -526,7 +526,7 @@ export default function NewRma() {
               </Col>
             ) : null}
             <Col xs={24} md={12}>
-              <FieldLabel optional>Customer name</FieldLabel>
+              <FieldLabel hint="Shown on the RMA paperwork if you add it." optional>Customer name</FieldLabel>
               <Input value={u.customerName} onChange={(e) => patch(u.key, { customerName: e.target.value })} placeholder="Name of the person who bought it" />
             </Col>
             <Col xs={24} md={12} id={id('customerAddress')}>
@@ -543,13 +543,13 @@ export default function NewRma() {
             </Col>
             {u.differentReturn ? (
               <Col xs={24} id={id('returnAddress')}>
-                <FieldLabel required>Return address</FieldLabel>
+                <FieldLabel hint="Where the repaired unit goes instead." required>Return address</FieldLabel>
                 <Input.TextArea rows={2} value={u.returnAddress} onChange={(e) => patch(u.key, { returnAddress: e.target.value })} status={err('returnAddress') ? 'error' : undefined} placeholder="Street, city, postcode" />
                 <FieldError show={!!err('returnAddress')} text={err('returnAddress')} />
               </Col>
             ) : null}
             <Col xs={24} md={12}>
-              <FieldLabel optional>Phone</FieldLabel>
+              <FieldLabel hint="Only if the service team may need to call." optional>Phone</FieldLabel>
               <Input value={u.phone} onChange={(e) => patch(u.key, { phone: e.target.value })} />
             </Col>
             <Col xs={24} md={12} id={id('email')}>
@@ -565,18 +565,18 @@ export default function NewRma() {
           <Typography.Title level={5} style={{ marginTop: 0 }}>Product</Typography.Title>
           <Row gutter={[16, 16]}>
             <Col xs={24} md={12} id={id('serial')}>
-              <FieldLabel required>Serial number</FieldLabel>
+              <FieldLabel hint="On the label under the unit. Scanning it fills in the product." required>Serial number</FieldLabel>
               <Flex gap={8}>
                 <Input value={u.serialTba ? 'TBA' : u.serial} disabled={u.serialTba} onChange={(e) => onSerial(u, e.target.value)}
                   status={err('serial') ? 'error' : undefined} placeholder="(21)B5 2509 2670 00066" className="mono" />
                 <Tooltip title={u.serialTba ? 'Untick Serial unknown (TBA) to scan a serial.' : undefined}>
-                  <Button icon={<ScanOutlined />} loading={scanning === u.key} disabled={u.serialTba} onClick={() => scan(u)}>Scan barcode</Button>
+                  <Button icon={<ScanOutlined />} loading={scanning === u.key} disabled={u.serialTba} onClick={() => scan(u)} style={{ flex: 'none' }}>Scan barcode</Button>
                 </Tooltip>
               </Flex>
               <Checkbox style={{ marginTop: 8 }} checked={u.serialTba} onChange={(e) => patch(u.key, { serialTba: e.target.checked })}>Serial unknown (TBA)</Checkbox>
               <div className="small" style={{ marginTop: 4 }} aria-live="polite">
                 {u.serialTba ? <span className="muted">Without a serial a CX agent reviews the request; the warranty counts from the purchase date.</span>
-                  : !u.serial.trim() ? <span className="muted">On the label under the unit. Typing or scanning it fills in the product.</span>
+                  : !u.serial.trim() ? null
                     : d?.valid ? (
                       <span><CheckCircleFilled style={{ color: 'var(--ant-color-success)' }} /> {d.label} · product ID {d.pid}
                         {serialProduct ? ` · ${serialProduct.brand} ${serialProduct.name}` : ' is not in the product database'}</span>
@@ -585,7 +585,7 @@ export default function NewRma() {
               <FieldError show={!!err('serial')} text={err('serial')} />
             </Col>
             <Col xs={24} md={12} id={id('productId')}>
-              <FieldLabel required>Product</FieldLabel>
+              <FieldLabel hint="Filled in from the serial when the serial is known." required>Product</FieldLabel>
               <Select style={{ width: '100%' }} value={u.productId || undefined} placeholder="Search by name or SKU" status={err('productId') ? 'error' : undefined}
                 showSearch={{ optionFilterProp: 'search' }} onChange={(v: string) => patch(u.key, { productId: v })}
                 options={allowed.map((p) => ({ value: p.id, search: `${p.brand} ${p.name} ${p.sku}`, label: <span>{p.brand} {p.name} <span className="muted small">{p.sku}</span></span> }))}
@@ -613,7 +613,7 @@ export default function NewRma() {
               ) : null}
             </Col>
             <Col xs={24} md={12}>
-              <FieldLabel>Sold as</FieldLabel>
+              <FieldLabel hint="How the unit was sold to the customer.">Sold as</FieldLabel>
               <Segmented<Rma['soldAs']> block value={u.soldAs} onChange={(v) => patch(u.key, { soldAs: v })} options={[...SOLD_AS]} />
             </Col>
           </Row>
@@ -665,19 +665,19 @@ export default function NewRma() {
           <Typography.Title level={5} style={{ marginTop: 0 }}>Fault and condition</Typography.Title>
           <Flex vertical gap={16}>
             <div id={id('faultDescription')}>
-              <FieldLabel required>Fault description</FieldLabel>
+              <FieldLabel hint="What happens, and since when." required>Fault description</FieldLabel>
               <Input.TextArea rows={3} value={u.faultDescription} onChange={(e) => patch(u.key, { faultDescription: e.target.value })}
                 status={err('faultDescription') ? 'error' : undefined} placeholder="What happens, and when. For example: no power after a firmware update." />
               <FieldError show={!!err('faultDescription')} text={err('faultDescription')} />
             </div>
             <div id={id('condition')}>
-              <FieldLabel required>Condition</FieldLabel>
+              <FieldLabel hint="How the unit looks before it ships." required>Condition</FieldLabel>
               <Segmented<string> block value={u.condition ?? ''} onChange={(v) => patch(u.key, { condition: v as Condition })} options={CONDITIONS}
                 orientation={screens.md === false ? 'vertical' : 'horizontal'} />
               <FieldError show={!!err('condition')} text={err('condition')} />
             </div>
             <div id={id('conditionComment')}>
-              <FieldLabel required={!!u.condition && u.condition !== 'Like New'} optional={!u.condition || u.condition === 'Like New'}>Condition comment</FieldLabel>
+              <FieldLabel hint="Marks and damage. Needed unless it is Like New." required={!!u.condition && u.condition !== 'Like New'} optional={!u.condition || u.condition === 'Like New'}>Condition comment</FieldLabel>
               <Input value={u.conditionComment} onChange={(e) => patch(u.key, { conditionComment: e.target.value })} status={err('conditionComment') ? 'error' : undefined}
                 placeholder="For example: scuffs on the top panel, one knob missing" />
               <FieldError show={!!err('conditionComment')} text={err('conditionComment')} />
@@ -689,7 +689,7 @@ export default function NewRma() {
               <FieldError show={!!err('accessories')} text={err('accessories')} />
             </div>
             <div>
-              <FieldLabel optional hint="Show the fault or the damage. Helps the technician and speeds up a review.">Photos or videos</FieldLabel>
+              <FieldLabel optional hint="Show the fault or the damage. It speeds up the review.">Photos or videos</FieldLabel>
               <Flex gap={8} wrap>
                 <Upload accept="image/*,video/*" multiple showUploadList={false}
                   beforeUpload={(f) => { patch(u.key, { media: [...new Set([...u.media, f.name])] }); return Upload.LIST_IGNORE; }}>
@@ -723,7 +723,7 @@ export default function NewRma() {
               <FieldError show={!!err('workOrder')} text={err('workOrder')} />
             </Col>
             <Col xs={24} md={12}>
-              <FieldLabel optional>Other notes</FieldLabel>
+              <FieldLabel hint="Seen by the CX team and the technician." optional>Other notes</FieldLabel>
               <Input.TextArea rows={2} value={u.notes} onChange={(e) => patch(u.key, { notes: e.target.value })} placeholder="Anything the service team should know" />
             </Col>
           </Row>
@@ -772,7 +772,7 @@ export default function NewRma() {
               {target.kind === 'org' ? (
                 <Row gutter={[16, 16]}>
                   <Col xs={24} md={12} id="nr-target-orgId">
-                    <FieldLabel required>Retail partner</FieldLabel>
+                    <FieldLabel hint="The request is raised on this partner's account." required>Retail partner</FieldLabel>
                     <Select showSearch={{ optionFilterProp: 'search' }} style={{ width: '100%' }} placeholder="Pick a retail partner" value={target.orgId || undefined}
                       status={tErr('orgId') ? 'error' : undefined} onChange={(v: string) => changeTarget({ orgId: v })}
                       options={retailOrgs.map((o) => {
@@ -802,7 +802,7 @@ export default function NewRma() {
                 </Row>
               ) : (
                 <div id="nr-target-proformaId">
-                  <FieldLabel required>PROFORMA contact</FieldLabel>
+                  <FieldLabel hint="The artist or end user the unit belongs to." required>PROFORMA contact</FieldLabel>
                   <Flex gap={8} wrap align="flex-start">
                     <Select showSearch={{ optionFilterProp: 'search' }} style={{ flex: '1 1 320px' }} placeholder="Pick an artist or end user" value={target.proformaId || undefined}
                       status={tErr('proformaId') ? 'error' : undefined} onChange={(v: string) => changeTarget({ proformaId: v })}

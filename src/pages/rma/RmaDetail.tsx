@@ -217,13 +217,13 @@ function AmendDrawer({ rma, open, onClose }: { rma: Rma; open: boolean; onClose:
           ) : null}
         </div>
         <div>
-          <FieldLabel required>Product</FieldLabel>
+          <FieldLabel hint="The brand follows the product." required>Product</FieldLabel>
           <Select showSearch={{ optionFilterProp: 'label' }} value={productId} onChange={setProductId} style={{ width: '100%' }}
             options={products().map((p) => ({ value: p.id, label: `${p.brand} ${p.name}` }))} />
-          <div className="muted small" style={{ marginTop: 4 }}>Brand: {product?.brand || '-'} (follows the product)</div>
+          <div className="muted small" style={{ marginTop: 4 }}>Brand: {product?.brand || '-'}</div>
         </div>
         <div>
-          <FieldLabel required>Service centre</FieldLabel>
+          <FieldLabel hint="Where the unit is repaired." required>Service centre</FieldLabel>
           <Select value={centreId} onChange={setCentreId} style={{ width: '100%' }}
             options={db.centres.map((c) => ({ value: c.id, label: `${c.code} - ${c.name}` }))} />
           <div className="muted small" style={{ marginTop: 4 }}>
@@ -232,7 +232,7 @@ function AmendDrawer({ rma, open, onClose }: { rma: Rma; open: boolean; onClose:
           </div>
         </div>
         <div>
-          <FieldLabel required>Work order requested</FieldLabel>
+          <FieldLabel hint="Repair, replace, credit or estimate." required>Work order requested</FieldLabel>
           <Select<WorkOrder> value={workOrder} onChange={setWorkOrder} style={{ width: '100%' }} status={woError ? 'error' : undefined}
             options={WORK_ORDERS.map((w) => ({ value: w, label: w, disabled: proforma && w === 'Credit', title: proforma && w === 'Credit' ? 'Not available for PROFORMA contacts' : undefined }))} />
           <FieldError show={!!woError} text={woError} />

@@ -2,6 +2,8 @@
 // sees (partners inherit their organisation's scope; internal staff are scoped to service centres).
 import { useNavigate } from 'react-router';
 import { Button, Card, Col, Flex, Row, Table, Tooltip, type TableColumnsType } from 'antd';
+import EntityCard from '../../design/base/components/EntityCard';
+import ClampText from '../../design/base/components/ClampText';
 import { ApartmentOutlined, ArrowRightOutlined, TeamOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { PageHeader } from '../../components/common';
@@ -125,30 +127,26 @@ export default function Roles() {
           <h3 className="section-title" style={{ marginBottom: 12 }}>How scope works</h3>
           <Row gutter={[gap, gap]}>
             <Col xs={24} lg={12}>
-              <Card title={<Flex gap={10} align="center"><ApartmentOutlined aria-hidden="true" />Partners inherit their organisation's scope</Flex>}
-                style={{ height: '100%' }}>
-                <Flex vertical gap={12}>
-                  <p className="copy" style={{ margin: 0 }}>
-                    Retailers, distributors and 3P service centres are set up as organisations. Each organisation holds its brands, service centres,
-                    territories, return rights and repair rights once, and every staff login under it inherits them.
-                  </p>
-                  <p className="copy muted" style={{ margin: 0 }}>Change the organisation and all of its staff follow at once. No partner login carries its own scope.</p>
-                  <div><Button onClick={() => nav('/admin/orgs')}>Partner organisations <ArrowRightOutlined /></Button></div>
-                </Flex>
-              </Card>
+              <EntityCard title={<Flex gap={10} align="center"><ApartmentOutlined aria-hidden="true" />Partners inherit their organisation's scope</Flex>}
+                footer={<Button onClick={() => nav('/admin/orgs')}>Partner organisations <ArrowRightOutlined /></Button>}>
+                <ClampText lines={3} className="copy">
+                  Retailers, distributors and 3P service centres are set up as organisations. Each organisation holds its brands, service centres, territories, return rights and repair rights once, and every staff login under it inherits them.
+                </ClampText>
+                <ClampText lines={2} className="copy muted">
+                  Change the organisation and all of its staff follow at once. No partner login carries its own scope.
+                </ClampText>
+              </EntityCard>
             </Col>
             <Col xs={24} lg={12}>
-              <Card title={<Flex gap={10} align="center"><TeamOutlined aria-hidden="true" />Internal staff are scoped to service centres</Flex>}
-                style={{ height: '100%' }}>
-                <Flex vertical gap={12}>
-                  <p className="copy" style={{ margin: 0 }}>
-                    Technicians and goods-in are assigned to one or more service centres and see only those centres' RMAs and jobs. Super Admins,
-                    Department Admins and CX agents work across every centre.
-                  </p>
-                  <p className="copy muted" style={{ margin: 0 }}>Costs, prices and vendor data are shown only to Super Admins, Department Admins and CX agents.</p>
-                  <div><Button onClick={() => nav('/admin/users')}>Internal users <ArrowRightOutlined /></Button></div>
-                </Flex>
-              </Card>
+              <EntityCard title={<Flex gap={10} align="center"><TeamOutlined aria-hidden="true" />Internal staff are scoped to service centres</Flex>}
+                footer={<Button onClick={() => nav('/admin/users')}>Internal users <ArrowRightOutlined /></Button>}>
+                <ClampText lines={3} className="copy">
+                  Technicians and goods-in are assigned to one or more service centres and see only those centres' RMAs and jobs. Super Admins, Department Admins and CX agents work across every centre.
+                </ClampText>
+                <ClampText lines={2} className="copy muted">
+                  Costs, prices and vendor data are shown only to Super Admins, Department Admins and CX agents.
+                </ClampText>
+              </EntityCard>
             </Col>
           </Row>
         </div>

@@ -311,7 +311,7 @@ export default function GoodsIn() {
         <Flex vertical gap={24}>
           <Card title={<span><ScanOutlined /> Scan a parcel</span>}>
             <Flex vertical gap={12}>
-              <FieldLabel required hint="Scan the QR code or barcode on the RMA document, or type the RMA number and press Enter.">RMA number</FieldLabel>
+              <FieldLabel required hint="Scan the RMA document's QR code or barcode, or type the RMA number.">RMA number</FieldLabel>
               <Space.Compact style={{ width: '100%', maxWidth: 640 }}>
                 <Input
                   ref={inputRef}
@@ -384,7 +384,7 @@ export default function GoodsIn() {
     <Flex vertical gap={20}>
       <Row gutter={[24, 16]}>
         <Col xs={24} md={12}>
-          <FieldLabel>Serial on the request</FieldLabel>
+          <FieldLabel hint="What the partner entered on the request.">Serial on the request</FieldLabel>
           <div><SerialText serial={rma.serial} /></div>
           <div className="small muted">{decodeSerial(rma.serial)?.label || 'No manufacture date in this serial'}</div>
         </Col>
@@ -411,7 +411,7 @@ export default function GoodsIn() {
 
       <Row gutter={[24, 16]}>
         <Col xs={24} md={12}>
-          <FieldLabel>Product on the request</FieldLabel>
+          <FieldLabel hint="What the partner chose on the request.">Product on the request</FieldLabel>
           <div style={{ fontWeight: 600 }}>{rma.brand} {rma.productName}</div>
         </Col>
         <Col xs={24} md={12}>
@@ -445,7 +445,7 @@ export default function GoodsIn() {
         <Radio.Group optionType="button" value={vCond} onChange={(e) => setVCond(e.target.value as Condition)}
           options={CONDITIONS.map((c) => ({ value: c, label: c }))} aria-label="Condition of the unit" />
         <div style={{ marginTop: 12, maxWidth: 640 }}>
-          <FieldLabel required={vCond !== 'Like New'} optional={vCond === 'Like New'}>What it looks like</FieldLabel>
+          <FieldLabel hint="Marks and damage. Needed unless the unit is Like New." required={vCond !== 'Like New'} optional={vCond === 'Like New'}>What it looks like</FieldLabel>
           <Input.TextArea rows={2} value={vComment} onChange={(e) => setVComment(e.target.value)} aria-label="What the unit looks like"
             placeholder="Scratches on the top panel, a dent on the left corner..."
             status={vTried && vErr.comment ? 'error' : undefined} aria-invalid={!!(vTried && vErr.comment)} />
@@ -454,7 +454,7 @@ export default function GoodsIn() {
       </div>
 
       <div>
-        <FieldLabel required hint="Items on the request are ticked already. Untick anything that is not in the box.">Accessories in the box</FieldLabel>
+        <FieldLabel required hint="Ticked from the request. Untick anything not in the box.">Accessories in the box</FieldLabel>
         <Checkbox.Group value={vAcc} onChange={(v) => setVAcc(v as string[])} style={{ width: '100%' }}>
           <Row gutter={[16, 8]}>
             {accOptions.map((a) => (
@@ -467,7 +467,7 @@ export default function GoodsIn() {
       </div>
 
       <div>
-        <FieldLabel optional hint="Photos of the unit and any damage go on the record for the CX team and the technician.">Photos</FieldLabel>
+        <FieldLabel optional hint="Photos of the unit and any damage, for CX and the technician.">Photos</FieldLabel>
         <Flex gap={8} wrap style={{ marginBottom: 8 }}>
           <Upload multiple accept="image/*" fileList={photos} beforeUpload={() => false} showUploadList={false}
             onChange={({ fileList }) => {

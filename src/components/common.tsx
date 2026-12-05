@@ -1,11 +1,13 @@
 // Small building blocks shared by every role's screens.
 import { useState, type Key, type ReactNode } from 'react';
-import { Button, Empty, Flex, Grid, Table, Tag, Tooltip, Typography } from 'antd';
+import { Button, Empty, Flex, Grid, Table, Tag, Tooltip } from 'antd';
 import type { TableProps } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { ArrowLeftOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
 import DsStatusTag from '../design/base/components/StatusTag';
+import ClampText from '../design/base/components/ClampText';
+import DsFieldLabel from '../design/base/components/FieldLabel';
 import { statusMap } from '../data/constants';
 import type { Phase, Product, StatusKey } from '../data/types';
 import { decodeSerial, prettySerial } from '../lib/serial';
@@ -65,13 +67,17 @@ export function DaysHeat({ from, closed = false }: { from?: string | null; close
 }
 
 /** Label / value pairs in a responsive grid. */
-export function Kv({ rows, columns = 2 }: { rows: [ReactNode, ReactNode][]; columns?: 1 | 2 | 3 }) {
+/**
+ * Label / value list. `clamp` keeps every text value on one line, ending in "..." with the full text on hover: use it
+ * in cards that share a row, so a long value never makes one card taller than the rest (UX20).
+ */
+export function Kv({ rows, columns = 2, clamp }: { rows: [ReactNode, ReactNode][]; columns?: 1 | 2 | 3; clamp?: boolean }) {
   return (
     <dl className={`kv kv-${columns}`}>
       {rows.map(([k, v], i) => (
         <div className="kv-row" key={i}>
           <dt>{k}</dt>
-          <dd>{v === null || v === undefined || v === '' ? '-' : v}</dd>
+          <dd>{v === null || v === undefined || v === '' ? '-' : clamp && (typeof v === 'string' || typeof v === 'number') ? <ClampText>{v}</ClampText> : v}</dd>
         </div>
       ))}
     </dl>
@@ -89,8 +95,8 @@ export function ProductCell({ product, sub }: { product?: Product | null; sub?: 
     <Flex gap={10} align="center" style={{ minWidth: 0 }}>
       <ProductThumb product={product} size={34} />
       <div style={{ minWidth: 0, lineHeight: 1.25 }}>
-        <div className="ellipsis" style={{ fontWeight: 600 }}>{product?.name || '-'}</div>
-        <div className="muted small ellipsis">{sub ?? product?.brand}</div>
+        <ClampText strong>{product?.name || '-'}</ClampText>
+        <ClampText className="muted small">{sub ?? product?.brand}</ClampText>
       </div>
     </Flex>
   );
@@ -143,15 +149,8 @@ export function FieldError({ show, text }: { show: boolean; text?: string | null
 }
 
 /** A field label; required ones are marked, optional ones say so (B11). */
-export function FieldLabel({ children, required, optional, hint }: { children: ReactNode; required?: boolean; optional?: boolean; hint?: ReactNode }) {
-  return (
-    <div className="field-label">
-      {children}{required ? <span className="req" aria-hidden="true"> *</span> : null}
-      {optional ? <span className="muted opt"> (optional)</span> : null}
-      {hint ? <Typography.Text type="secondary" className="field-hint">{hint}</Typography.Text> : null}
-    </div>
-  );
-}
+/** Field head (UX21): label, required or optional mark and a one-line description above the input. The base component. */
+export const FieldLabel = DsFieldLabel;
 
 /** On a phone a table keeps only the named columns (UX17); the others appear from the `md` breakpoint up. */
 export function phoneColumns<T>(cols: ColumnsType<T>, keep: string[]): ColumnsType<T> {

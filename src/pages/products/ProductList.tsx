@@ -14,7 +14,9 @@ import { useViewState } from '../../store/useViewState';
 import { canEditProduct, isEmbargoed, isPartner, seesCosts, visibleFiles } from '../../store/scope';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
-import { EmptyState, Kv, PageHeader, ProductCell, ProductThumb, PhoneTable } from '../../components/common';
+import EntityCard from '../../design/base/components/EntityCard';
+import ClampText from '../../design/base/components/ClampText';
+import { EmptyState, FieldLabel, Kv, PageHeader, ProductCell, ProductThumb, PhoneTable } from '../../components/common';
 import { useUndo } from '../../components/useUndo';
 import { BRANDS, SAP_REGIONS, TERRITORIES } from '../../data/constants';
 import type { Product, SapRegion, Territory } from '../../data/types';
@@ -167,25 +169,25 @@ export default function ProductList() {
               aria-label="Search products"
             />
             <FilterDrawer activeCount={activeCount} onReset={() => setFilters(NO_FILTERS)}>
-              <Form layout="vertical" component="div">
-                <Form.Item label="Brand">
+              <Form layout="vertical" component="div" requiredMark={false}>
+                <Form.Item label={<FieldLabel hint="Products of any of these brands.">Brand</FieldLabel>}>
                   <Select mode="multiple" allowClear placeholder="All brands" value={filters.brands}
                     onChange={(v: string[]) => setFilters({ ...filters, brands: v })}
                     options={brandOptions.map((b) => ({ value: b, label: b }))} />
                 </Form.Item>
-                <Form.Item label="Category">
+                <Form.Item label={<FieldLabel hint="Products in any of these categories.">Category</FieldLabel>}>
                   <Select mode="multiple" allowClear placeholder="All categories" value={filters.categories}
                     onChange={(v: string[]) => setFilters({ ...filters, categories: v })}
                     options={categoryOptions.map((c) => ({ value: c, label: c }))} />
                 </Form.Item>
                 {staff ? (
-                  <Form.Item label="Do Not Repair in" extra="Products marked Do Not Repair in any of these territories.">
+                  <Form.Item label={<FieldLabel hint="Marked Do Not Repair in any of these markets.">Do Not Repair in</FieldLabel>}>
                     <Select mode="multiple" allowClear placeholder="Any territory" value={filters.dnr}
                       onChange={(v: Territory[]) => setFilters({ ...filters, dnr: v })}
                       options={TERRITORIES.map((t) => ({ value: t, label: t }))} />
                   </Form.Item>
                 ) : null}
-                <Form.Item label="Show only">
+                <Form.Item label={<FieldLabel hint="Products that carry any of these flags.">Show only</FieldLabel>}>
                   <Checkbox.Group
                     value={filters.flags}
                     onChange={(v) => setFilters({ ...filters, flags: v as Flag[] })}
@@ -215,7 +217,7 @@ export default function ProductList() {
               const top = library ? [...visibleFiles(me, p)].sort((a, b) => b.opens30d - a.opens30d)[0] : null;
               return (
                 <Col xs={24} md={12} xl={8} key={p.id}>
-                  <Card
+                  <EntityCard
                     hoverable
                     size="small"
                     role="link"
@@ -227,37 +229,34 @@ export default function ProductList() {
                       <Flex gap={10} align="center" style={{ minWidth: 0 }}>
                         <ProductThumb product={p} size={34} />
                         <div style={{ minWidth: 0, lineHeight: 1.25 }}>
-                          <div className="ellipsis">{p.name}</div>
-                          <div className="muted small ellipsis" style={{ fontWeight: 400 }}>{p.brand}</div>
+                          <ClampText>{p.name}</ClampText>
+                          <ClampText className="muted small" style={{ fontWeight: 400 }}>{p.brand}</ClampText>
                         </div>
                       </Flex>
                     }
                     extra={productFlags(p, { embargo: staff, recall: internal })}
-                    style={{ height: '100%' }}
+                    note={library ? (
+                      top ? (
+                        <>
+                          <ClampText style={{ color: 'var(--ant-color-text)' }}><FileTextOutlined /> {top.name}</ClampText>
+                          <ClampText>Most downloaded by partners · {top.opens30d} in 30 days</ClampText>
+                        </>
+                      ) : 'No marketing files yet'
+                    ) : undefined}
+                    footer={library && top ? (
+                      <Button size="small" icon={<DownloadOutlined />} aria-label={`Download ${top.name}`}
+                        onClick={() => message.success(`${top.name} downloaded`)}>
+                        Download
+                      </Button>
+                    ) : undefined}
                   >
-                    <Flex vertical gap={12}>
-                      <Kv columns={1} rows={[
-                        ['SKU', <span key="sku" className="mono">{p.sku}</span>],
-                        ['Category', p.category],
-                        ...(staff ? [['Do Not Repair', dnrList(p).join(', ') || 'None'] as [string, string]] : []),
-                        ...(costs ? [['Trade price', p.sap.tradePrice ? money(p.sap.tradePrice) : '-'] as [string, string]] : []),
-                      ]} />
-                      {library ? (
-                        top ? (
-                          <Flex justify="space-between" align="center" gap={8}>
-                            <div style={{ minWidth: 0 }}>
-                              <div className="ellipsis"><FileTextOutlined /> {top.name}</div>
-                              <div className="muted small">Most downloaded by partners · {top.opens30d} in 30 days</div>
-                            </div>
-                            <Button size="small" icon={<DownloadOutlined />} aria-label={`Download ${top.name}`}
-                              onClick={(e) => { e.stopPropagation(); message.success(`${top.name} downloaded`); }}>
-                              Download
-                            </Button>
-                          </Flex>
-                        ) : <span className="muted small">No marketing files yet</span>
-                      ) : null}
-                    </Flex>
-                  </Card>
+                    <Kv columns={1} clamp rows={[
+                      ['SKU', <span key="sku" className="mono">{p.sku}</span>],
+                      ['Category', p.category],
+                      ...(staff ? [['Do Not Repair', dnrList(p).join(', ') || 'None'] as [string, string]] : []),
+                      ...(costs ? [['Trade price', p.sap.tradePrice ? money(p.sap.tradePrice) : '-'] as [string, string]] : []),
+                    ]} />
+                  </EntityCard>
                 </Col>
               );
             })}
@@ -329,11 +328,11 @@ function AddProductDrawer({ open, onClose, existing, categories }: { open: boole
         </Flex>
       }
     >
-      <Form<AddForm> form={form} layout="vertical" onFinish={submit}>
+      <Form<AddForm> form={form} layout="vertical" requiredMark={false} onFinish={submit}>
         <Row gutter={16}>
           <Col xs={24} sm={12}>
-            <Form.Item name="sku" label="Parent SKU" validateTrigger="onBlur"
-              extra="Letters, digits and hyphens, for example AKP-MPCONE"
+            <Form.Item name="sku" validateTrigger="onBlur"
+              label={<FieldLabel required hint="Letters, digits and hyphens, for example AKP-MPCONE.">Parent SKU</FieldLabel>}
               rules={[
                 { required: true, message: 'Enter the parent SKU' },
                 { pattern: /^[A-Za-z0-9-]{3,}$/, message: 'Use letters, digits and hyphens only (at least 3)' },
@@ -348,17 +347,17 @@ function AddProductDrawer({ open, onClose, existing, categories }: { open: boole
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
-            <Form.Item name="brand" label="Brand" rules={[{ required: true, message: 'Choose the brand' }]}>
+            <Form.Item name="brand" label={<FieldLabel required hint="Partners with this brand see the product.">Brand</FieldLabel>} rules={[{ required: true, message: 'Choose the brand' }]}>
               <Select placeholder="Choose a brand" options={BRANDS.map((b) => ({ value: b, label: b }))} showSearch />
             </Form.Item>
           </Col>
           <Col xs={24}>
-            <Form.Item name="name" label="Product name" rules={[{ required: true, whitespace: true, message: 'Enter the product name' }]}>
+            <Form.Item name="name" label={<FieldLabel required hint="As printed on the box and in the catalogue.">Product name</FieldLabel>} rules={[{ required: true, whitespace: true, message: 'Enter the product name' }]}>
               <Input placeholder="MPC One+" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
-            <Form.Item name="category" label="Category" rules={[{ required: true, whitespace: true, message: 'Choose or type a category' }]}>
+            <Form.Item name="category" label={<FieldLabel required hint="Pick one in use, or type a new one.">Category</FieldLabel>} rules={[{ required: true, whitespace: true, message: 'Choose or type a category' }]}>
               <AutoComplete
                 placeholder="Choose or type"
                 options={categories.map((c) => ({ value: c }))}
@@ -367,13 +366,13 @@ function AddProductDrawer({ open, onClose, existing, categories }: { open: boole
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
-            <Form.Item name="engineeringCode" label="Engineering code" rules={[{ required: true, whitespace: true, message: 'Enter the engineering code' }]}>
+            <Form.Item name="engineeringCode" label={<FieldLabel required hint="The internal code engineering uses for the model.">Engineering code</FieldLabel>} rules={[{ required: true, whitespace: true, message: 'Enter the engineering code' }]}>
               <Input className="mono" placeholder="ENG-1234" />
             </Form.Item>
           </Col>
         </Row>
         <Flex justify="space-between" align="baseline" gap={8} wrap style={{ marginBottom: 8 }}>
-          <div className="field-label" style={{ marginBottom: 0 }}>Regional SAP SKUs and EANs <span className="muted opt">(optional)</span></div>
+          <FieldLabel optional hint="The SAP SKU and the 13-digit EAN for each region.">Regional SAP SKUs and EANs</FieldLabel>
           <Button type="link" size="small" onClick={fillFromParent}>Fill SKUs from the parent SKU</Button>
         </Flex>
         {SAP_REGIONS.map((r) => (

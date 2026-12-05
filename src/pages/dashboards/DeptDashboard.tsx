@@ -10,6 +10,7 @@ import {
 import { useStore } from '../../store/StoreContext';
 import { isEmbargoed } from '../../store/scope';
 import { useDesign } from '../../design/base/components/DesignProvider';
+import ClampText from '../../design/base/components/ClampText';
 import StatusCount from '../../design/base/components/StatusCount';
 import MetricCard from '../../design/base/components/MetricCard';
 import ParkedWork from '../../components/ParkedWork';
@@ -33,7 +34,7 @@ function LinkCard({ title, icon, figure, text, to, phase }: { title: string; ico
     <Card hoverable role="link" tabIndex={0} onClick={() => nav(to)} onKeyDown={onKey} style={{ height: '100%' }}
       title={<span>{icon} {title} {phase ? <PhasePill phase="Phase 2" /> : null}</span>} extra={<ArrowRightOutlined aria-hidden="true" />}>
       <div style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.3 }}>{figure}</div>
-      <div className="muted" style={{ marginTop: 4 }}>{text}</div>
+      <ClampText lines={2} className="muted" style={{ marginTop: 4 }}>{text}</ClampText>
     </Card>
   );
 }

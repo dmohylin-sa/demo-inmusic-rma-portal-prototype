@@ -442,7 +442,7 @@ function Workspace({ rma: r }: { rma: Rma }) {
         stockLabel={stockLabel} usage={usage} repairs={history.length} emptyText="No parts used yet."
       />
       <PartsEditor
-        title="Parts on back order" hint="Parts the repair still needs. Put the job in isolation while you wait for them."
+        title="Parts on back order" hint="Parts still needed. Put the job in isolation while you wait."
         lines={draft.partsNeeded} onChange={(l) => setD({ partsNeeded: l })} product={product} centreId={r.serviceCentreId}
         stockLabel={stockLabel} usage={usage} repairs={history.length} emptyText="Nothing on back order."
       />
@@ -478,23 +478,23 @@ function Workspace({ rma: r }: { rma: Rma }) {
       </FuturePreview>
 
       <div>
-        <FieldLabel hint="Change the serial or product only if the unit on your bench is not the one on the record. The change is logged.">Unit differs from the record?</FieldLabel>
+        <FieldLabel hint="Only if the unit on your bench differs from the record. The change is logged.">Unit differs from the record?</FieldLabel>
         <Row gutter={[24, 12]}>
           <Col xs={24} md={12}>
-            <div className="small muted" style={{ marginBottom: 4 }}>Serial number</div>
+            <FieldLabel hint="As printed on the unit on your bench.">Serial number</FieldLabel>
             <Input className="mono" value={draft.serial} onChange={(e) => setD({ serial: e.target.value })} aria-label="Serial number"
               status={svcTried && svcErr.serial ? 'error' : undefined} />
             <FieldError show={svcTried} text={svcErr.serial} />
             <div className="small muted" style={{ marginTop: 4 }}>{draftDecoded?.valid ? draftDecoded.label : draftDecoded?.tba ? 'No serial (TBA)' : 'Not in the inMusic serial format'}</div>
           </Col>
           <Col xs={24} md={12}>
-            <div className="small muted" style={{ marginBottom: 4 }}>Product</div>
+            <FieldLabel hint="The model that is actually on your bench.">Product</FieldLabel>
             <Select showSearch={{ optionFilterProp: 'label' }} value={draft.productId} onChange={(v: string) => setD({ productId: v })}
               options={products().map((p) => ({ value: p.id, label: `${p.brand} ${p.name}` }))} style={{ width: '100%' }} aria-label="Product" />
           </Col>
           {overrideChanged ? (
             <Col xs={24}>
-              <FieldLabel required>Why it differs</FieldLabel>
+              <FieldLabel hint="Kept on the record with the change." required>Why it differs</FieldLabel>
               <Input value={draft.overrideReason} onChange={(e) => setD({ overrideReason: e.target.value })} placeholder="Serial label replaced in an earlier repair"
                 status={svcTried && svcErr.reason ? 'error' : undefined} aria-label="Why the unit differs" />
               <FieldError show={svcTried} text={svcErr.reason} />
@@ -704,7 +704,7 @@ function Workspace({ rma: r }: { rma: Rma }) {
           <Row gutter={[16, 12]}>
             {(['parts', 'labour', 'shipping'] as const).map((k) => (
               <Col xs={24} sm={8} key={k}>
-                <FieldLabel>{k === 'parts' ? 'Parts' : k === 'labour' ? 'Labour' : 'Shipping'}</FieldLabel>
+                <FieldLabel hint={k === 'parts' ? 'Spare parts, in US dollars.' : k === 'labour' ? 'Technician time, in US dollars.' : 'Return shipping, in US dollars.'}>{k === 'parts' ? 'Parts' : k === 'labour' ? 'Labour' : 'Shipping'}</FieldLabel>
                 <InputNumber min={0} max={100000} precision={0} prefix="$" value={est[k]} onChange={(v) => setEst({ ...est, [k]: v === null ? null : Number(v) })}
                   style={{ width: '100%' }} aria-label={`${k} amount`} />
               </Col>
@@ -749,7 +749,7 @@ function Workspace({ rma: r }: { rma: Rma }) {
             </div>
           ) : null}
           <div>
-            <FieldLabel required>Reason</FieldLabel>
+            <FieldLabel hint="The CX team and the customer see it." required>Reason</FieldLabel>
             <Input.TextArea rows={3} value={outReason} onChange={(e) => setOutReason(e.target.value)} aria-label="Reason the repair is not possible"
               placeholder="Main board failed and is no longer available" status={dlgTried && !outReason.trim() ? 'error' : undefined} />
             <FieldError show={dlgTried && !outReason.trim()} text="Say why the unit cannot be repaired - the CX team and the customer see it." />
