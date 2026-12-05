@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
-  Alert, App, Button, Card, Drawer, Dropdown, Flex, Grid, Input, Progress, Result, Select, Table, Tabs, Tooltip, Upload,
+  Alert, App, Button, Card, Drawer, Dropdown, Flex, Grid, Input, Progress, Result, Select, Tabs, Tooltip, Upload,
 } from 'antd';
 import {
   AlertOutlined, CheckCircleFilled, CheckOutlined, CloseCircleFilled, DownOutlined, EditOutlined, ExclamationCircleFilled,
@@ -15,8 +15,7 @@ import { useUi } from '../../store/UiContext';
 import { seesCosts } from '../../store/scope';
 import { useUndo } from '../../components/useUndo';
 import {
-  DaysHeat, EmptyState, FieldError, FieldLabel, Kv, PageHeader, PhasePill, ProductCell, RmaStatus, SerialText,
-} from '../../components/common';
+  DaysHeat, EmptyState, FieldError, FieldLabel, Kv, PageHeader, PhasePill, ProductCell, RmaStatus, SerialText, PhoneTable } from '../../components/common';
 import { ActivityFeed, FollowButton, MediaStrip, NotesPanel, RmaDocumentModal, RmaRail } from '../../components/rma';
 import { STATUS, WARRANTY_LABEL, WORK_ORDERS } from '../../data/constants';
 import type { PopCheck, Rma, SapRegion, StatusKey, WorkOrder } from '../../data/types';
@@ -104,7 +103,7 @@ export function UnitHistory({ serial, excludeId }: { serial: string; excludeId?:
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (!rows.length) return <EmptyState text="No other RMAs for this serial: this is the unit's first return." />;
   return (
-    <Table<Rma>
+    <PhoneTable<Rma> keep={['ref', 'status', 'fault']}
       rowKey="id" size="small" pagination={false} dataSource={rows} scroll={{ x: 'max-content' }}
       rowClassName={() => 'is-clickable'} onRow={(r) => ({ onClick: () => nav(`/rmas/${r.id}`) })}
       columns={[
@@ -452,7 +451,7 @@ function StaffView({ rma }: { rma: Rma }) {
         ) : <span className="muted small">No fault categories recorded yet.</span>}
       </Group>
       <Group title="Service history">
-        <Table<Rma> rowKey="id" size="small" pagination={false} scroll={{ x: 'max-content' }}
+        <PhoneTable<Rma> keep={['ref', 'fault', 'done']} rowKey="id" size="small" pagination={false} scroll={{ x: 'max-content' }}
           dataSource={history.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))}
           columns={[
             { title: 'RMA', key: 'ref', width: 160, render: (_, r) => <span className="rma-ref">{refOf(r)}</span> },

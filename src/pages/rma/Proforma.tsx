@@ -1,13 +1,13 @@
 // PROFORMA contacts: end users and artists that CX raise RMAs for directly, when no retailer can organise the return.
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Card, Col, Drawer, Flex, Input, Row, Segmented, Select, Table } from 'antd';
+import { Button, Card, Col, Drawer, Flex, Input, Row, Segmented, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined, SearchOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
 import { useUndo } from '../../components/useUndo';
-import { EmptyState, FieldError, FieldLabel, PageHeader } from '../../components/common';
+import { EmptyState, FieldError, FieldLabel, PageHeader, PhoneTable } from '../../components/common';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import type { ProformaContact } from '../../data/types';
 import { fmtDate } from '../../lib/format';
@@ -144,7 +144,7 @@ export default function Proforma() {
           </Flex>
         }
       >
-        <Table<ProformaContact>
+        <PhoneTable<ProformaContact> keep={['name', 'kind', 'act']}
           rowKey="id"
           columns={columns}
           dataSource={rows}

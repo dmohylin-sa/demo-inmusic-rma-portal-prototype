@@ -3,11 +3,11 @@
 // automatically and a spare-parts forecast from the RMA data.
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Alert, App, Button, Card, Flex, Table, Tooltip, Upload, type TableColumnsType } from 'antd';
+import { Alert, App, Button, Card, Flex, Tooltip, Upload, type TableColumnsType } from 'antd';
 import { DownloadOutlined, InfoCircleOutlined, SyncOutlined, UploadOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useUndo } from '../../components/useUndo';
-import { EmptyState, InScope, Kv, PageHeader, PhasePill, ProductCell } from '../../components/common';
+import { EmptyState, InScope, Kv, PageHeader, PhasePill, ProductCell, PhoneTable } from '../../components/common';
 import type { Product, Rma, SparePart } from '../../data/types';
 import { OPEN_STATUSES } from '../../data/constants';
 import { dayjs, fmtAgo, fmtDateTime, money, nowIso, plural } from '../../lib/format';
@@ -124,7 +124,7 @@ export default function Sap() {
               <Button type="link" size="small" icon={<DownloadOutlined />} onClick={downloadSample}>Download the sample export</Button>
             </Flex>
             {csvError ? <Alert type="error" showIcon title={csvError} closable={{ onClose: () => setCsvError(null) }} /> : null}
-            <Table<Product>
+            <PhoneTable<Product> keep={['name', 'cost', 'parts']}
               rowKey="id"
               size="middle"
               columns={columns}
@@ -160,7 +160,7 @@ function PartsTable({ product }: { product: Product }) {
   return (
     <div style={{ padding: '4px 0' }}>
       <div className="small muted" style={{ marginBottom: 6 }}>Spare parts and stock by service centre</div>
-      <Table<SparePart> rowKey="sku" size="small" columns={columns} dataSource={product.parts} pagination={false} scroll={{ x: 'max-content' }} />
+      <PhoneTable<SparePart> keep={['desc', 'cost']} rowKey="sku" size="small" columns={columns} dataSource={product.parts} pagination={false} scroll={{ x: 'max-content' }} />
     </div>
   );
 }
@@ -256,7 +256,7 @@ function LiveSap() {
       </Card>
 
       <Card title={<Flex gap={10} align="center" wrap>Orders created automatically <PhasePill phase="Phase 2" /></Flex>}>
-        <Table<Rma>
+        <PhoneTable<Rma> keep={['rma', 'type', 'order']}
           rowKey="id"
           columns={orderColumns}
           dataSource={orders}
@@ -269,7 +269,7 @@ function LiveSap() {
       </Card>
 
       <Card title={<Flex gap={10} align="center" wrap>Spare parts forecast <PhasePill phase="Phase 2" /></Flex>}>
-        <Table<ForecastRow>
+        <PhoneTable<ForecastRow> keep={['part', 'stock', 'gap']}
           rowKey="sku"
           columns={forecastColumns}
           dataSource={forecast}

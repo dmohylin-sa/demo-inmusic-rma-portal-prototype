@@ -1,7 +1,7 @@
 // Operations: open RMAs by stage, repair time and throughput, RMAs by status, the oldest RMAs and units on the
 // shelf, and the parts needed across open units. One Filter drawer: centre, brand, region, agent, product.
 import { useNavigate } from 'react-router';
-import { Card, Col, Flex, Form, Grid, Row, Select, Table, theme } from 'antd';
+import { Card, Col, Flex, Form, Grid, Row, Select, theme } from 'antd';
 import type { TooltipContentProps } from 'recharts';
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ClockCircleOutlined, CheckCircleOutlined, PauseCircleOutlined } from '@ant-design/icons';
@@ -12,7 +12,7 @@ import FilterDrawer from '../../design/base/components/FilterDrawer';
 import StatusCount from '../../design/base/components/StatusCount';
 import MetricCard from '../../design/base/components/MetricCard';
 import BarList, { type BarDatum } from '../../design/base/components/BarList';
-import { DaysHeat, EmptyState, PageHeader, ProductCell, RmaStatus } from '../../components/common';
+import { DaysHeat, EmptyState, PageHeader, ProductCell, RmaStatus, PhoneTable } from '../../components/common';
 import { OPEN_STATUSES, STATUS, TERRITORIES } from '../../data/constants';
 import type { Rma, StatusKey, Territory } from '../../data/types';
 import { territoryOf } from '../../lib/rules';
@@ -194,7 +194,7 @@ export default function OpsDashboard() {
 function AgeTable({ rows, from, onOpen, emptyText }: { rows: Rma[]; from: 'raised' | 'received'; onOpen: (r: Rma) => void; emptyText: string }) {
   const { productById, centreById } = useStore();
   return (
-    <Table<Rma>
+    <PhoneTable<Rma> keep={['ref', 'status', 'centre']}
       rowKey="id"
       size="small"
       dataSource={rows}

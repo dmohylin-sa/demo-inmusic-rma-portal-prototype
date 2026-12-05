@@ -63,6 +63,17 @@ wordmark). All data is invented sample data.
 - Plain ASCII hyphen only. Never the em dash or en dash characters, in code, comments or UI text.
 - TypeScript strict, no `any`, no `@ts-ignore`, no unused imports.
 
+## Phone (390 px)
+
+- Tables: use `PhoneTable` from `components/common.tsx` with `keep={[...]}` (the 3 key column keys). On a phone it
+  renders stacked rows: the first kept column is the row head, the others are labelled lines, rows stay tappable.
+  `RmaTable` already does this for RMA lists.
+- Header menus and panels: `ResponsiveMenu` / `ResponsivePopover` from `src/design/base/components` (a dropdown or
+  popover on larger screens, a bottom sheet on a phone). No submenu that cascades out of a dropdown.
+- The action bar of a work page: `<Flex className="action-bar" ...>`, buttons stack full width on a phone, primary last.
+- Detail drawers: `size={phone ? '100%' : n}` (side drawers are full width on a phone anyway).
+- Open every popup at 390 px before you finish: menus, popovers, drawers, dialogs, date pickers.
+
 ## Checking your work
 
 `npx tsc --noEmit -p tsconfig.app.json 2>&1 | grep -E "<your files>"` must print nothing. Other people are writing

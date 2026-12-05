@@ -3,7 +3,7 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
-  App, AutoComplete, Button, Card, Checkbox, Col, Drawer, Flex, Form, Input, Row, Segmented, Select, Table, Tag, Tooltip,
+  App, AutoComplete, Button, Card, Checkbox, Col, Drawer, Flex, Form, Input, Row, Segmented, Select, Tag, Tooltip,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -14,7 +14,7 @@ import { useViewState } from '../../store/useViewState';
 import { canEditProduct, isEmbargoed, isPartner, seesCosts, visibleFiles } from '../../store/scope';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
-import { EmptyState, Kv, PageHeader, ProductCell, ProductThumb } from '../../components/common';
+import { EmptyState, Kv, PageHeader, ProductCell, ProductThumb, PhoneTable } from '../../components/common';
 import { useUndo } from '../../components/useUndo';
 import { BRANDS, SAP_REGIONS, TERRITORIES } from '../../data/constants';
 import type { Product, SapRegion, Territory } from '../../data/types';
@@ -198,7 +198,7 @@ export default function ProductList() {
         }
       >
         {view === 'table' ? (
-          <Table<Product>
+          <PhoneTable<Product> keep={['product', 'flags']}
             rowKey="id"
             columns={columns}
             dataSource={rows}

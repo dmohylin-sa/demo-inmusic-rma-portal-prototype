@@ -1,12 +1,12 @@
 // Internal users: inMusic staff only (no organisation). The Super Admin creates accounts, assigns the fixed roles,
 // scopes technicians and goods-in to service centres, and activates or deactivates accounts.
 import { useMemo, useState } from 'react';
-import { App, Button, Card, Drawer, Flex, Input, Segmented, Select, Switch, Table, Tag, Tooltip, type TableColumnsType } from 'antd';
+import { App, Button, Card, Drawer, Flex, Input, Segmented, Select, Switch, Tag, Tooltip, type TableColumnsType } from 'antd';
 import { InfoCircleOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
 import { useUndo } from '../../components/useUndo';
-import { EmptyState, FieldError, FieldLabel, PageHeader } from '../../components/common';
+import { EmptyState, FieldError, FieldLabel, PageHeader, PhoneTable } from '../../components/common';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { DEPARTMENTS, ROLES } from '../../data/constants';
 import type { Department, RoleKey, User } from '../../data/types';
@@ -195,7 +195,7 @@ export default function Users() {
           </Flex>
         }
       >
-        <Table<User>
+        <PhoneTable<User> keep={['person', 'active', 'actions']}
           rowKey="id"
           columns={columns}
           dataSource={rows}

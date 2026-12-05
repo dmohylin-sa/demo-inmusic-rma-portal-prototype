@@ -2,11 +2,11 @@
 // failure. Staff sign in with company SSO, partners with a password and a 2FA code.
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { App, Button, Card, Col, Flex, Input, Row, Segmented, Table, Tooltip, type TableColumnsType } from 'antd';
+import { App, Button, Card, Col, Flex, Input, Row, Segmented, Tooltip, type TableColumnsType } from 'antd';
 import { CheckCircleFilled, CloseCircleFilled, DownloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
-import { EmptyState, PageHeader } from '../../components/common';
+import { EmptyState, PageHeader, PhoneTable } from '../../components/common';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import type { LoginEvent } from '../../data/types';
@@ -126,7 +126,7 @@ export default function SignIns() {
           }
           extra={<Input prefix={<SearchOutlined />} placeholder="Search person, email or IP" allowClear value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 260 }} />}
         >
-          <Table<LoginEvent>
+          <PhoneTable<LoginEvent> keep={['at', 'person', 'result']}
             rowKey="id"
             columns={columns}
             dataSource={rows}

@@ -1,12 +1,12 @@
 // Activity log: the record of critical actions (RMA decisions and status changes, user and organisation changes,
 // product changes). Read only for everyone; filter it and export exactly the filtered view.
 import { useMemo } from 'react';
-import { App, Button, Card, DatePicker, Flex, Input, Select, Table, Tooltip, type TableColumnsType } from 'antd';
+import { App, Button, Card, DatePicker, Flex, Input, Select, Tooltip, type TableColumnsType } from 'antd';
 import { DownloadOutlined, FileExcelOutlined, LockOutlined, SearchOutlined } from '@ant-design/icons';
 import type { Dayjs } from 'dayjs';
 import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
-import { EmptyState, FieldLabel, PageHeader, PhasePill } from '../../components/common';
+import { EmptyState, FieldLabel, PageHeader, PhasePill, PhoneTable } from '../../components/common';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import type { AuditEvent } from '../../data/types';
 import { dayjs, fmtAgo } from '../../lib/format';
@@ -131,7 +131,7 @@ export default function Activity() {
           </Flex>
         }
       >
-        <Table<AuditEvent>
+        <PhoneTable<AuditEvent> keep={['at', 'actor', 'action']}
           rowKey="id"
           columns={columns}
           dataSource={rows}

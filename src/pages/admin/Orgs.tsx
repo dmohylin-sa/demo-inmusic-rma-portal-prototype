@@ -2,11 +2,11 @@
 // staff logins inherits (brands, centres, territories, return and repair rights).
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { App, Button, Card, Drawer, Flex, Input, Segmented, Select, Switch, Table, Tooltip, type TableColumnsType } from 'antd';
+import { App, Button, Card, Drawer, Flex, Input, Segmented, Select, Switch, Tooltip, type TableColumnsType } from 'antd';
 import { CheckOutlined, MinusOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
-import { EmptyState, FieldError, FieldLabel, PageHeader } from '../../components/common';
+import { EmptyState, FieldError, FieldLabel, PageHeader, PhoneTable } from '../../components/common';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import StatusTag, { type StatusMap } from '../../design/base/components/StatusTag';
 import { BRANDS, TERRITORIES } from '../../data/constants';
@@ -168,7 +168,7 @@ export default function Orgs() {
           </Flex>
         }
       >
-        <Table<Organisation>
+        <PhoneTable<Organisation> keep={['name', 'type', 'status']}
           rowKey="id"
           columns={columns}
           dataSource={rows}

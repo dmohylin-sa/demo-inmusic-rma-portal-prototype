@@ -2,11 +2,11 @@
 // suspend / reactivate / deactivate, and a preview of per-user exceptions (a later phase).
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Alert, App, Button, Card, Drawer, Flex, Input, Select, Switch, Table, Tooltip, type TableColumnsType } from 'antd';
+import { Alert, App, Button, Card, Drawer, Flex, Input, Select, Switch, Tooltip, type TableColumnsType } from 'antd';
 import { InfoCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useUndo } from '../../components/useUndo';
-import { EmptyState, FieldError, FieldLabel, FuturePreview, Kv, PageHeader } from '../../components/common';
+import { EmptyState, FieldError, FieldLabel, FuturePreview, Kv, PageHeader, PhoneTable } from '../../components/common';
 import StatusTag, { type StatusMap } from '../../design/base/components/StatusTag';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { BRANDS, OPEN_STATUSES, ROLES, TERRITORIES } from '../../data/constants';
@@ -206,7 +206,7 @@ export default function OrgDetail() {
               : <Button type="primary" icon={<PlusOutlined />} onClick={() => setStaffDrawer((d) => ({ open: true, seq: d.seq + 1 }))}>Add staff login</Button>
           }
         >
-          <Table<User>
+          <PhoneTable<User> keep={['name', 'status', 'actions']}
             rowKey="id"
             columns={columns}
             dataSource={staff}

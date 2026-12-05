@@ -1,7 +1,7 @@
 // Bulk RMA upload: a CSV of returns, every line checked like a single request, then created in one go with a summary.
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Alert, App, Button, Card, Col, Flex, Result, Row, Select, Table, Tooltip, Upload } from 'antd';
+import { Alert, App, Button, Card, Col, Flex, Result, Row, Select, Tooltip, Upload } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
   DownloadOutlined, InboxOutlined, FileTextOutlined, CheckCircleOutlined, ExclamationCircleOutlined, CloseCircleOutlined, ArrowRightOutlined,
@@ -11,7 +11,7 @@ import { isEmbargoed, orgOf } from '../../store/scope';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import StatusCount from '../../design/base/components/StatusCount';
 import StatusTag, { type StatusMap } from '../../design/base/components/StatusTag';
-import { EmptyState, FieldLabel, PageHeader, ProductCell, SerialText } from '../../components/common';
+import { EmptyState, FieldLabel, PageHeader, ProductCell, SerialText, PhoneTable } from '../../components/common';
 import { RmaDocumentModal } from '../../components/rma';
 import { CONDITIONS, RETURN_ACCESSORIES, WORK_ORDERS } from '../../data/constants';
 import type { Condition, Organisation, Product, WorkOrder } from '../../data/types';
@@ -411,7 +411,7 @@ export default function BulkRma() {
             </Row>
 
             <Card title={`Preview: ${plural(lines.length, 'line')}`} extra={filter ? <Button type="link" onClick={() => setFilter(null)}>Show all lines</Button> : null}>
-              <Table<Line> rowKey="line" columns={columns} dataSource={shown} size="middle" scroll={{ x: 'max-content' }}
+              <PhoneTable<Line> keep={['line', 'product', 'outcome']} rowKey="line" columns={columns} dataSource={shown} size="middle" scroll={{ x: 'max-content' }}
                 pagination={shown.length > 10 ? { pageSize: 10, showSizeChanger: false } : false} />
             </Card>
 

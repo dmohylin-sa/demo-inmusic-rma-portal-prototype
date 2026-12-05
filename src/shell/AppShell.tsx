@@ -2,7 +2,9 @@
 // the Demo menu, notifications, the account menu; UX9 allows a fourth when there is no other room), the page.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { App, Badge, Button, Dropdown, Layout, Menu, Popover, Segmented, Switch, Flex } from 'antd';
+import { App, Badge, Button, Layout, Menu, Segmented, Switch, Flex } from 'antd';
+import ResponsiveMenu from '../design/base/components/ResponsiveMenu';
+import ResponsivePopover from '../design/base/components/ResponsivePopover';
 import {
   BellOutlined, CompassOutlined, DownOutlined, LogoutOutlined, MenuOutlined, MoonOutlined, ReloadOutlined, SwapOutlined,
   UserOutlined, NotificationOutlined, TableOutlined, ProfileOutlined,
@@ -40,7 +42,7 @@ function Notifications() {
   const content = (
     <div className="notif-list">
       <Flex justify="space-between" align="center" style={{ marginBottom: 8 }}>
-        <b>Notifications</b>
+        <b>{unread.length ? `${unread.length} unread` : 'All read'}</b>
         {unread.length ? <Button size="small" type="link" onClick={() => markAllRead(unread.map((n) => n.id))}>Mark all read</Button> : null}
       </Flex>
       {list.length ? list.slice(0, 12).map((n) => (
@@ -54,11 +56,11 @@ function Notifications() {
     </div>
   );
   return (
-    <Popover content={content} trigger="click" placement="bottomRight" open={open} onOpenChange={setOpen}>
-      <Badge count={unread.length} size="small" offset={[-4, 4]}>
-        <Button type="text" shape="circle" icon={<BellOutlined />} aria-label={`Notifications, ${unread.length} unread`} />
-      </Badge>
-    </Popover>
+    // A popover on larger screens, a bottom sheet on a phone (UX16).
+    <ResponsivePopover content={content} title="Notifications" open={open} onOpenChange={setOpen}>
+      <Button type="text" shape="circle" aria-label={`Notifications, ${unread.length} unread`}
+        icon={<Badge count={unread.length} size="small" offset={[4, -4]}><BellOutlined /></Badge>} />
+    </ResponsivePopover>
   );
 }
 
@@ -73,8 +75,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
 
-  // A new screen starts at the top.
-  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
+  // A new screen starts at the top, and the phone nav closes.
+  useEffect(() => { window.scrollTo(0, 0); setNavOpen(false); }, [loc.pathname]);
+  // The open phone nav closes on Esc (UX16).
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setNavOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navOpen]);
 
   // Key P opens the presenter panel; "/" jumps to the page's search field (B8). Never while typing.
   useEffect(() => {
@@ -183,6 +192,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         {phone ? null : <div className="sider-brand"><Logo /></div>}
         <Menu mode="inline" selectedKeys={[selected]} items={items} onClick={({ key }) => { nav(key); setNavOpen(false); }} />
       </Sider>
+      {phone && navOpen ? <div className="nav-scrim" aria-hidden="true" onClick={() => setNavOpen(false)} /> : null}
       <Layout>
         <Header className="app-header">
           {phone ? (
@@ -197,11 +207,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <Segmented<'mvp' | 'p2'> value={scope} onChange={(v) => { setScope(v); message.info(v === 'p2' ? 'Showing the MVP plus Phase 2; Future items appear as marked previews' : 'Showing the MVP only'); }}
                 options={[{ value: 'mvp', label: 'MVP' }, { value: 'p2', label: 'MVP + Phase 2' }]} aria-label="Delivery scope shown" />
             ) : null}
-            <Dropdown menu={demoMenu} trigger={['click']} open={demoOpen} onOpenChange={setDemoOpen}>
+            <ResponsiveMenu menu={demoMenu} title="Demo tools" open={demoOpen} onOpenChange={setDemoOpen}>
               <Button icon={<CompassOutlined />} aria-label="Demo tools"><span className="hide-sm">Demo</span> <DownOutlined className="hide-sm" style={{ fontSize: 10 }} /></Button>
-            </Dropdown>
+            </ResponsiveMenu>
             <Notifications />
-            <Dropdown trigger={['click']} menu={{
+            <ResponsiveMenu title="Account" menu={{
               items: [
                 { key: 'who', disabled: true, icon: <UserOutlined />, label: <div style={{ lineHeight: 1.3, color: 'var(--ant-color-text)' }}><b>{me.name}</b><div className="small muted">{me.email}</div><div className="small">{ROLES[me.role].label}{me.dept ? ` - ${me.dept}` : ''}{org ? ` · ${org.name}` : ''}</div><div className="small muted">{me.auth === 'sso' ? 'Signed in with company SSO' : 'Signed in with password and 2FA'}</div></div> },
                 { type: 'divider' },
@@ -215,7 +225,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               },
             }}>
               <button type="button" className="avatar-initials avatar-button" aria-label={`Account menu for ${me.name}`}>{initials(me.name)}</button>
-            </Dropdown>
+            </ResponsiveMenu>
           </div>
         </Header>
         <Content>

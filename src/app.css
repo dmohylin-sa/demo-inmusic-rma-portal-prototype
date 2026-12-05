@@ -113,3 +113,23 @@
   .app-header .brand-wordmark .brand-sub { display: none; }
   .app-header { gap: 8px; }
 }
+
+/* RMA list on a phone: stacked rows (UX17) */
+.rma-rows { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.rma-row { padding: 12px 14px; border-radius: 12px; background: var(--ant-color-fill-quaternary); min-height: 44px; }
+.rma-row.is-clickable { cursor: pointer; }
+.rma-row.is-clickable:active { background: var(--ant-color-fill-tertiary); }
+
+/* Job screen on a phone: the action bar scrolls with the page (a tall sticky bar would cover it) */
+@media (max-width: 767px) { .job-action-card { position: static !important; } }
+
+/* Tables on a phone become stacked rows (PhoneTable, UX17) */
+.phone-rows { display: flex; flex-direction: column; gap: 8px; }
+.phone-row { padding: 12px 14px; border-radius: 12px; background: var(--ant-color-fill-quaternary); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.phone-row.is-clickable { cursor: pointer; }
+.phone-row.is-clickable:active { background: var(--ant-color-fill-tertiary); }
+.phone-row-head { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.phone-row-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; }
+.phone-row-label { color: var(--ant-color-text-secondary); font-size: 12.5px; flex: none; }
+.phone-row-value { min-width: 0; text-align: end; overflow-wrap: anywhere; }
+.phone-row .ellipsis, .rma-row .ellipsis { white-space: normal; }

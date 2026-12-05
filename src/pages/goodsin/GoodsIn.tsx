@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
-  Alert, App, Button, Card, Checkbox, Col, Flex, Input, Radio, Row, Select, Space, Table, Tooltip, Upload,
+  Alert, App, Button, Card, Checkbox, Col, Flex, Input, Radio, Row, Select, Space, Tooltip, Upload,
   type InputRef, type UploadFile,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -15,7 +15,7 @@ import { useStore } from '../../store/StoreContext';
 import { centresOf } from '../../store/scope';
 import type { Condition, Rma, User } from '../../data/types';
 import { CONDITIONS, RETURN_ACCESSORIES, STATUS, TECH_OPEN } from '../../data/constants';
-import { EmptyState, FieldError, FieldLabel, Kv, PageHeader, RmaStatus, SerialText } from '../../components/common';
+import { EmptyState, FieldError, FieldLabel, Kv, PageHeader, RmaStatus, SerialText, PhoneTable } from '../../components/common';
 import StageRail from '../../design/base/components/StageRail';
 import { decodeSerial, normSerial } from '../../lib/serial';
 import { fmtAgo, fmtDateTime, plural } from '../../lib/format';
@@ -357,7 +357,7 @@ export default function GoodsIn() {
             </Flex>
           </Card>
           <Card title="Waiting to be booked" extra={<span className="small muted">{plural(unfinished.length, 'parcel')} received, not finished</span>}>
-            <Table<Rma>
+            <PhoneTable<Rma> keep={['ref', 'next', 'go']}
               rowKey="id"
               size="middle"
               columns={unfinishedCols}

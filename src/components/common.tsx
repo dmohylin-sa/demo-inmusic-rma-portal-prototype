@@ -1,6 +1,8 @@
 // Small building blocks shared by every role's screens.
-import type { ReactNode } from 'react';
-import { Button, Empty, Flex, Tag, Tooltip, Typography } from 'antd';
+import { useState, type Key, type ReactNode } from 'react';
+import { Button, Empty, Flex, Grid, Table, Tag, Tooltip, Typography } from 'antd';
+import type { TableProps } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import { ArrowLeftOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
 import DsStatusTag from '../design/base/components/StatusTag';
@@ -147,6 +149,70 @@ export function FieldLabel({ children, required, optional, hint }: { children: R
       {children}{required ? <span className="req" aria-hidden="true"> *</span> : null}
       {optional ? <span className="muted opt"> (optional)</span> : null}
       {hint ? <Typography.Text type="secondary" className="field-hint">{hint}</Typography.Text> : null}
+    </div>
+  );
+}
+
+/** On a phone a table keeps only the named columns (UX17); the others appear from the `md` breakpoint up. */
+export function phoneColumns<T>(cols: ColumnsType<T>, keep: string[]): ColumnsType<T> {
+  return cols.map((c) => {
+    const k = String((c as { key?: Key }).key ?? (c as { dataIndex?: unknown }).dataIndex ?? '');
+    if (keep.includes(k) || c.responsive) return c;
+    return { ...c, responsive: ['md'] };
+  });
+}
+
+/**
+ * antd Table that, on a phone, turns into stacked rows (UX17): the first `keep` column is the row's head, the other
+ * `keep` columns are labelled lines under it, the whole row is tappable when the table has `onRow` clicks. On larger
+ * screens it is the normal table with every column.
+ */
+export function PhoneTable<T extends object>({ keep, columns, ...rest }: TableProps<T> & { keep: string[] }) {
+  const phone = Grid.useBreakpoint().md === false;
+  if (!phone || !columns) return <Table<T> {...rest} columns={columns ? phoneColumns(columns, keep) : columns} />;
+  return <PhoneRows<T> keep={keep} columns={columns} {...rest} />;
+}
+
+type AnyCol<T> = ColumnsType<T>[number] & { dataIndex?: string | number | (string | number)[]; render?: (v: unknown, r: T, i: number) => ReactNode };
+
+function PhoneRows<T extends object>({ keep, columns, dataSource, rowKey, onRow, pagination, locale }: TableProps<T> & { keep: string[]; columns: ColumnsType<T> }) {
+  const pageSize = pagination && typeof pagination === 'object' && pagination.pageSize ? pagination.pageSize : 10;
+  const [shown, setShown] = useState(pageSize);
+  const keyOf = (c: ColumnsType<T>[number]) => String((c as { key?: Key }).key ?? (c as { dataIndex?: unknown }).dataIndex ?? '');
+  const cols = keep.map((k) => columns.find((c) => keyOf(c) === k)).filter((c): c is ColumnsType<T>[number] => !!c) as AnyCol<T>[];
+  const rows = [...(dataSource || [])];
+  if (!rows.length) return <div className="phone-rows">{locale?.emptyText ? <>{locale.emptyText as ReactNode}</> : <EmptyState text="Nothing here yet" />}</div>;
+  const cell = (c: AnyCol<T>, r: T, i: number): ReactNode => {
+    const di = c.dataIndex as unknown;
+    const path: (string | number)[] = di === undefined || di === null ? [] : Array.isArray(di) ? (di as (string | number)[]) : [di as string | number];
+    let v: unknown = path.length ? r : undefined;
+    for (const k of path) v = (v as Record<string | number, unknown> | undefined)?.[k];
+    const out = c.render ? c.render(v, r, i) : v;
+    // A render may return { children, props } (cell spans); a phone row only needs the children.
+    if (out && typeof out === 'object' && 'children' in (out as object) && 'props' in (out as object)) return (out as { children: ReactNode }).children;
+    return out as ReactNode;
+  };
+  const keyFor = (r: T, i: number) => (typeof rowKey === 'function' ? String(rowKey(r)) : rowKey ? String((r as Record<string, unknown>)[rowKey as string]) : String(i));
+  return (
+    <div className="phone-rows">
+      {rows.slice(0, shown).map((r, i) => {
+        const click = onRow?.(r, i)?.onClick;
+        return (
+          <div key={keyFor(r, i)} className={`phone-row${click ? ' is-clickable' : ''}`} role={click ? 'button' : undefined} tabIndex={click ? 0 : undefined}
+            onClick={click ? (e) => click(e as never) : undefined}
+            onKeyDown={click ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(e as never); } } : undefined}>
+            {cols.map((c, ci) => (ci === 0
+              ? <div key={ci} className="phone-row-head">{cell(c, r, i)}</div>
+              : (
+                <div key={ci} className="phone-row-line">
+                  <span className="phone-row-label">{typeof c.title === 'function' ? null : (c.title as ReactNode)}</span>
+                  <span className="phone-row-value">{cell(c, r, i)}</span>
+                </div>
+              )))}
+          </div>
+        );
+      })}
+      {rows.length > shown ? <Button block onClick={() => setShown((n) => n + pageSize)}>Show more ({rows.length - shown} left)</Button> : null}
     </div>
   );
 }

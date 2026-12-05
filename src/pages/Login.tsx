@@ -93,7 +93,7 @@ export default function Login() {
             <Col xs={24} md={12}>
               <h1 className="section-title" style={{ fontSize: 26 }}>Sign in</h1>
               <p className="section-desc">RMAs, repairs, goods-in and the product library for inMusic staff and partners.</p>
-              <Steps size="small" current={stepIndex} style={{ margin: '20px 0' }} items={[{ title: 'Email' }, { title: user?.auth === 'sso' ? 'Company SSO' : 'Password' }, { title: 'Code', disabled: user?.auth === 'sso' }]} />
+              <Steps size="small" responsive={false} titlePlacement="vertical" current={stepIndex} style={{ margin: '20px 0' }} items={[{ title: 'Email' }, { title: user?.auth === 'sso' ? 'Company SSO' : 'Password' }, { title: 'Code', disabled: user?.auth === 'sso' }]} />
 
               {step === 'email' ? (
                 <form onSubmit={(e) => { e.preventDefault(); next(); }}>

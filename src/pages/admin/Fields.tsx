@@ -1,12 +1,12 @@
 // RMA fields: the Super Admin can change any field on the RMA record or create new ones - its label, whether
 // partners see it and whether it is required.
 import { useState } from 'react';
-import { App, Button, Card, Drawer, Flex, Input, Segmented, Select, Switch, Table, Tag, type TableColumnsType } from 'antd';
+import { App, Button, Card, Drawer, Flex, Input, Segmented, Select, Switch, Tag, type TableColumnsType } from 'antd';
 import { InfoCircleOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
 import { useUndo } from '../../components/useUndo';
-import { EmptyState, FieldError, FieldLabel, Kv, PageHeader } from '../../components/common';
+import { EmptyState, FieldError, FieldLabel, Kv, PageHeader, PhoneTable } from '../../components/common';
 import type { RmaField } from '../../data/types';
 
 type Group = RmaField['group'];
@@ -89,7 +89,7 @@ export default function Fields() {
         title={<Segmented<Tab> options={tabOptions} value={tab} onChange={setTab} />}
         extra={<Input prefix={<SearchOutlined />} placeholder="Search fields" allowClear value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 240 }} />}
       >
-        <Table<RmaField>
+        <PhoneTable<RmaField> keep={['label', 'partners', 'required']}
           rowKey="key"
           columns={columns}
           dataSource={rows}

@@ -2,7 +2,7 @@
 // territory rate) against the product's trade price, a flag past the limit and the recommendation.
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Card, Col, Flex, Grid, Row, Table, theme } from 'antd';
+import { Card, Col, Flex, Grid, Row, theme } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { TooltipContentProps } from 'recharts';
 import { Bar, BarChart, CartesianGrid, Rectangle, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -11,7 +11,7 @@ import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import StatusCount from '../../design/base/components/StatusCount';
-import { EmptyState, Kv, PageHeader, RmaStatus } from '../../components/common';
+import { EmptyState, Kv, PageHeader, RmaStatus, PhoneTable } from '../../components/common';
 import { LABOUR_RATE_USD, REPAIR_COST_LIMIT, TECH_OPEN, TERRITORIES } from '../../data/constants';
 import type { Product, Rma, Territory } from '../../data/types';
 import { territoryOf } from '../../lib/rules';
@@ -192,7 +192,7 @@ export default function Margin() {
 
           <Card title={view === 'credit' ? 'Jobs where credit is recommended' : view === 'repair' ? 'Jobs where repair is recommended' : 'Jobs'}
             extra={<span className="muted small">{plural(shown.length, 'job')}</span>}>
-            <Table<Job>
+            <PhoneTable<Job> keep={['ref', 'share', 'rec']}
               rowKey="id"
               size="middle"
               columns={columns}

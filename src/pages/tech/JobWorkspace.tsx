@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
-  Alert, App, Button, Card, Col, Dropdown, Flex, Input, InputNumber, Modal, Radio, Result, Row, Select, Table, Tabs, Tag, Tooltip, Upload,
+  Alert, App, Button, Card, Col, Flex, Input, InputNumber, Modal, Radio, Result, Row, Select, Tabs, Tag, Tooltip, Upload,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -14,13 +14,13 @@ import {
   VideoCameraOutlined, WarningOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
+import ResponsiveMenu from '../../design/base/components/ResponsiveMenu';
 import { useUi } from '../../store/UiContext';
 import { isEmbargoed, seesCosts, visibleFiles } from '../../store/scope';
 import type { FileKind, Product, ProductFile, Rma } from '../../data/types';
 import { FAULT_CATEGORIES, LABOUR_RATE_USD, REPAIR_COST_LIMIT, STATUS, WARRANTY_LABEL } from '../../data/constants';
 import {
-  DaysHeat, EmptyState, FieldError, FieldLabel, FuturePreview, Kv, PageHeader, PhasePill, RmaStatus, SerialText,
-} from '../../components/common';
+  DaysHeat, EmptyState, FieldError, FieldLabel, FuturePreview, Kv, PageHeader, PhasePill, RmaStatus, SerialText, PhoneTable } from '../../components/common';
 import { ActivityFeed, FollowButton, MediaStrip, NotesPanel } from '../../components/rma';
 import { useUndo } from '../../components/useUndo';
 import { territoryOf } from '../../lib/rules';
@@ -115,7 +115,7 @@ function PartsEditor({ title, hint, lines, onChange, product, centreId, stockLab
     <div>
       <FieldLabel optional hint={hint}>{title}</FieldLabel>
       {lines.length ? (
-        <Table<PartLine> rowKey="sku" size="small" columns={cols} dataSource={lines} pagination={false} style={{ marginBottom: 8 }} />
+        <PhoneTable<PartLine> keep={['part', 'qty', 'rm']} rowKey="sku" size="small" columns={cols} dataSource={lines} pagination={false} style={{ marginBottom: 8 }} />
       ) : <p className="small muted" style={{ margin: '0 0 8px' }}>{emptyText}</p>}
       <Select
         showSearch={{ optionFilterProp: 'search' }}
@@ -340,12 +340,12 @@ function Workspace({ rma: r }: { rma: Rma }) {
     }
     if (r.status === 'RECEIVED' || r.status === 'WITH_TECH') {
       actions.push(
-        <Dropdown key="iso" trigger={['click']} menu={{
+        <ResponsiveMenu key="iso" title="Isolate the unit" menu={{
           items: [{ key: 'ISO_SPARES', label: 'Awaiting spares' }, { key: 'ISO_INFO', label: 'Awaiting information' }],
           onClick: ({ key }) => openIsolate(key as 'ISO_SPARES' | 'ISO_INFO'),
         }}>
           <Button icon={<PauseCircleOutlined />}>Isolate <DownOutlined style={{ fontSize: 10 }} /></Button>
-        </Dropdown>,
+        </ResponsiveMenu>,
       );
     }
     if (r.status === 'WITH_TECH') {
@@ -366,7 +366,7 @@ function Workspace({ rma: r }: { rma: Rma }) {
 
   const clockState = running ? 'running' : closed ? 'stopped' : clockSeconds > 0 ? 'paused' : 'not started';
   const actionBar = (
-    <Card size="small" style={{ position: 'sticky', top: 'var(--ds-header-h)', zIndex: 5 }}>
+    <Card size="small" className="job-action-card" style={{ position: 'sticky', top: 'var(--ds-header-h)', zIndex: 5 }}>
       <Flex justify="space-between" align="center" gap={12} wrap>
         <Flex align="center" gap={10}>
           <ClockCircleOutlined style={{ fontSize: 20, color: running ? 'var(--ant-color-primary)' : 'var(--ant-color-text-tertiary)' }} />
@@ -377,7 +377,7 @@ function Workspace({ rma: r }: { rma: Rma }) {
         </Flex>
         {closed ? (
           <span className="small muted">Completed {fmtDateTime(r.dateCompleted)}{r.handoff ? ` - switched to ${r.handoff.type}` : ''}</span>
-        ) : actions.length ? <Flex gap={8} wrap>{actions}</Flex> : <span className="small muted">View only</span>}
+        ) : actions.length ? <Flex gap={8} wrap className="action-bar">{actions}</Flex> : <span className="small muted">View only</span>}
       </Flex>
     </Card>
   );
@@ -634,7 +634,7 @@ function Workspace({ rma: r }: { rma: Rma }) {
     { title: 'Repair time', key: 'time', width: 110, render: (_, x) => <span className="small">{x.repairSeconds ? fmtHours(x.repairSeconds) : '-'}</span> },
   ];
   const historyTab = (
-    <Table<Rma> rowKey="id" size="middle" columns={historyCols} dataSource={unitHistory} pagination={false}
+    <PhoneTable<Rma> keep={['ref', 'status', 'faults']} rowKey="id" size="middle" columns={historyCols} dataSource={unitHistory} pagination={false}
       rowClassName={() => 'is-clickable'} onRow={(x) => ({ onClick: () => nav(`/jobs/${x.id}`) })}
       locale={{ emptyText: <EmptyState text="No earlier RMAs for this serial number." /> }} />
   );

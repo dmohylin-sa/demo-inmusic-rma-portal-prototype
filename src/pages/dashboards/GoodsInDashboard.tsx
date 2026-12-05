@@ -1,13 +1,13 @@
 // Goods-in home: what is on its way to the centre, what came in today and what still needs a technician.
 // No costs, repair data or product database here (row 29), only the product name.
-import { Button, Card, Col, Flex, Row, Table, Tooltip } from 'antd';
+import { Button, Card, Col, Flex, Row, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { ArrowRightOutlined, ScanOutlined, WarningOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
 import { useStore } from '../../store/StoreContext';
 import { centresOf } from '../../store/scope';
 import type { Rma } from '../../data/types';
-import { DaysHeat, EmptyState, PageHeader } from '../../components/common';
+import { DaysHeat, EmptyState, PageHeader, PhoneTable } from '../../components/common';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { dayjs, fmtAgo, plural } from '../../lib/format';
@@ -102,7 +102,7 @@ export default function GoodsInDashboard() {
 
         <div id="gi-expected">
           <Card title="Expected" extra={<span className="small muted">{plural(expected.length, 'parcel')}, oldest first</span>}>
-            <Table<Rma>
+            <PhoneTable<Rma> keep={['ref', 'product', 'courier']}
               rowKey="id" size="middle" columns={expectedCols} dataSource={expected}
               rowClassName={() => 'is-clickable'} onRow={(r) => ({ onClick: () => openGoodsIn(r) })}
               pagination={expected.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
@@ -113,7 +113,7 @@ export default function GoodsInDashboard() {
 
         <div id="gi-waiting">
           <Card title="Received, no technician yet" extra={<span className="small muted">Open one to check it or book it</span>}>
-            <Table<Rma>
+            <PhoneTable<Rma> keep={['ref', 'product', 'go']}
               rowKey="id" size="middle" columns={waitingCols} dataSource={waiting}
               rowClassName={() => 'is-clickable'} onRow={(r) => ({ onClick: () => openGoodsIn(r) })}
               pagination={waiting.length > 6 ? { pageSize: 6, showSizeChanger: false } : false}
@@ -124,7 +124,7 @@ export default function GoodsInDashboard() {
 
         <div id="gi-today">
           <Card title="Today's receipts">
-            <Table<Rma>
+            <PhoneTable<Rma> keep={['ref', 'time', 'tech']}
               rowKey="id" size="middle" columns={todayCols} dataSource={todays}
               rowClassName={() => 'is-clickable'} onRow={(r) => ({ onClick: () => openGoodsIn(r) })}
               pagination={todays.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}

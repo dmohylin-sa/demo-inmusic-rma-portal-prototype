@@ -2,7 +2,7 @@
 // to process in the ERP, and the messages partners sent through Contact Support. The status counts switch the list.
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { App, Button, Card, Col, Flex, Input, Modal, Row, Table, Tag } from 'antd';
+import { App, Button, Card, Col, Flex, Input, Modal, Row, Tag } from 'antd';
 import { ApiOutlined, CheckOutlined, MailOutlined, MessageOutlined, WarningOutlined } from '@ant-design/icons';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
@@ -10,7 +10,7 @@ import { useStore } from '../../store/StoreContext';
 import { useViewState } from '../../store/useViewState';
 import { useUi } from '../../store/UiContext';
 import { useUndo } from '../../components/useUndo';
-import { EmptyState, InScope, Kv, PageHeader, PhasePill, ProductCell, RmaStatus } from '../../components/common';
+import { EmptyState, InScope, Kv, PageHeader, PhasePill, ProductCell, RmaStatus, PhoneTable } from '../../components/common';
 import { WARRANTY_LABEL } from '../../data/constants';
 import type { Rma } from '../../data/types';
 import { fmtAgo, fmtDateTime, plural } from '../../lib/format';
@@ -161,7 +161,7 @@ export default function Handoffs() {
               </Flex>
             </Card>
             <Card title={`Processed (${processed.length})`}>
-              <Table<Rma> rowKey="id" size="middle" dataSource={processed} scroll={{ x: 'max-content' }}
+              <PhoneTable<Rma> keep={['ref', 'type', 'sap']} rowKey="id" size="middle" dataSource={processed} scroll={{ x: 'max-content' }}
                 pagination={processed.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
                 rowClassName={() => 'is-clickable'} onRow={(r) => ({ onClick: () => nav(`/rmas/${r.id}`) })}
                 locale={{ emptyText: <EmptyState text="Nothing processed yet." /> }}

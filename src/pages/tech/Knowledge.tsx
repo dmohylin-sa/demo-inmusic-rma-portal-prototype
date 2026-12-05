@@ -1,7 +1,7 @@
 // Engineering library (technicians and the Super Admin): every product's service documents and how-to videos,
 // most opened first, embargoed ones included and marked; with Phase 2 in scope, the repair wiki (row 58).
 import type { ReactNode } from 'react';
-import { App, Button, Card, Checkbox, Col, Collapse, Flex, Input, Row, Segmented, Select, Table, Tooltip } from 'antd';
+import { App, Button, Card, Checkbox, Col, Collapse, Flex, Input, Row, Segmented, Select, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
   ExperimentOutlined, FileExcelOutlined, FilePdfOutlined, FileTextOutlined, FileZipOutlined, FireOutlined, LockOutlined,
@@ -12,7 +12,7 @@ import { useUi } from '../../store/UiContext';
 import { useViewState } from '../../store/useViewState';
 import { isEmbargoed, visibleFiles } from '../../store/scope';
 import type { FileKind, Product, ProductFile } from '../../data/types';
-import { EmptyState, FieldLabel, InScope, PageHeader, PhasePill } from '../../components/common';
+import { EmptyState, FieldLabel, InScope, PageHeader, PhasePill, PhoneTable } from '../../components/common';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { daysAgoIso, fmtDate, plural } from '../../lib/format';
@@ -190,7 +190,7 @@ export default function Knowledge() {
   ];
 
   const docsView = (
-    <Table<LibRow>
+    <PhoneTable<LibRow> keep={['name', 'product', 'open']}
       rowKey={(x) => x.file.id}
       size="middle"
       columns={cols}

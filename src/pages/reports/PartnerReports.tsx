@@ -1,6 +1,6 @@
 // The retail partner's own reports: its RMAs by status, repair progress, turnaround and customer feedback.
 import { useNavigate } from 'react-router';
-import { App, Button, Card, Col, Flex, Progress, Row, Table, Tooltip } from 'antd';
+import { App, Button, Card, Col, Flex, Progress, Row, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { DownloadOutlined, ClockCircleOutlined, ThunderboltOutlined, SmileOutlined } from '@ant-design/icons';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
@@ -9,7 +9,7 @@ import { orgOf } from '../../store/scope';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import MetricCard from '../../design/base/components/MetricCard';
 import BarList from '../../design/base/components/BarList';
-import { DaysHeat, EmptyState, PageHeader, ProductCell, RmaStatus } from '../../components/common';
+import { DaysHeat, EmptyState, PageHeader, ProductCell, RmaStatus, PhoneTable } from '../../components/common';
 import { OPEN_STATUSES, STAGES, STATUS, stageIndex } from '../../data/constants';
 import type { CsatPoint, Rma, StatusKey } from '../../data/types';
 import { dayjs, fmtDate, plural } from '../../lib/format';
@@ -139,7 +139,7 @@ export default function PartnerReports() {
         </Card>
 
         <Card title={`Open RMAs (${open.length})`} extra={<span className="muted small">Oldest first</span>}>
-          <Table<Rma>
+          <PhoneTable<Rma> keep={['ref', 'status', 'progress']}
             rowKey="id"
             columns={columns}
             dataSource={open}

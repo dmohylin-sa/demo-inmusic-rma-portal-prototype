@@ -22,6 +22,7 @@ export function RmaTable({ rows, audience = 'staff', onOpen, pageSize = 10, extr
   extraColumns?: ColumnsType<Rma>; compact?: boolean; emptyText?: ReactNode;
 }) {
   const { productById, centreById, userById, me } = useStore();
+  const phone = Grid.useBreakpoint().md === false;
   const wide: ('xxl')[] | undefined = compact ? undefined : ['xxl'];
   type Col = ColumnsType<Rma>[number];
   const all: (Col | null)[] = [
@@ -51,6 +52,8 @@ export function RmaTable({ rows, audience = 'staff', onOpen, pageSize = 10, extr
     ...extraColumns,
   ];
   const cols = all.filter((c): c is Col => !!c);
+  // On a phone the list becomes stacked rows: reference and status on top, the key facts under them (UX17).
+  if (phone) return <RmaRows rows={rows} audience={audience} onOpen={onOpen} pageSize={pageSize} extraColumns={extraColumns} emptyText={emptyText} />;
   return (
     <Table<Rma>
       rowKey="id"
@@ -63,6 +66,46 @@ export function RmaTable({ rows, audience = 'staff', onOpen, pageSize = 10, extr
       scroll={{ x: 'max-content' }}
       locale={{ emptyText: <EmptyState text={emptyText} /> }}
     />
+  );
+}
+
+/** The phone form of the RMA list: one tappable row per record, 10 at a time with "Show more". */
+function RmaRows({ rows, audience, onOpen, pageSize, extraColumns, emptyText }: {
+  rows: Rma[]; audience: 'staff' | 'partner' | 'tech'; onOpen?: (r: Rma) => void; pageSize: number;
+  extraColumns: ColumnsType<Rma>; emptyText: ReactNode;
+}) {
+  const { me } = useStore();
+  const [shown, setShown] = useState(pageSize);
+  if (!rows.length) return <EmptyState text={emptyText} />;
+  const sorted = [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return (
+    <div className="rma-rows">
+      {sorted.slice(0, shown).map((r, i) => (
+        <div key={r.id} className={`rma-row${onOpen ? ' is-clickable' : ''}`} role={onOpen ? 'button' : undefined} tabIndex={onOpen ? 0 : undefined}
+          onClick={() => onOpen?.(r)} onKeyDown={(e) => { if (onOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(r); } }}>
+          <Flex justify="space-between" align="center" gap={8} wrap>
+            <span className="rma-ref">{ref(r)}{me && r.followBy.includes(me.id) ? <StarFilled className="follow-star" aria-label="Marked for follow-up" /> : null}</span>
+            <RmaStatus status={r.status} b2b={audience === 'partner'} />
+          </Flex>
+          <div className="small" style={{ marginTop: 4 }}>
+            <b>{r.productName}</b> <span className="muted">· {audience === 'partner' ? `your ref ${r.customerRef || '-'}` : audience === 'tech' ? r.location || 'no location' : r.orgName}</span>
+          </div>
+          <Flex justify="space-between" align="center" gap={8} wrap style={{ marginTop: 6 }}>
+            <span className="muted small">Raised {fmtDate(r.createdAt)}</span>
+            <DaysHeat from={r.dateReceived || r.createdAt} closed={r.status === 'COMPLETE' || r.status === 'DECLINED'} />
+          </Flex>
+          {extraColumns.length ? (
+            <Flex gap={12} wrap align="center" style={{ marginTop: 6 }} onClick={(e) => e.stopPropagation()}>
+              {extraColumns.map((c, ci) => {
+                const cell = c.render ? c.render(undefined, r, i) : null;
+                return cell ? <span key={String(c.key ?? ci)} className="small">{cell as ReactNode}</span> : null;
+              })}
+            </Flex>
+          ) : null}
+        </div>
+      ))}
+      {sorted.length > shown ? <Button block onClick={() => setShown((n) => n + pageSize)}>Show more ({sorted.length - shown} left)</Button> : null}
+    </div>
   );
 }
 

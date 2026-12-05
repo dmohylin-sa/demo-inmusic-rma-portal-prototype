@@ -2,14 +2,14 @@
 // with its key number, and the latest sign-ins.
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Card, Col, Flex, Row, Table, Tooltip, type TableColumnsType } from 'antd';
+import { Button, Card, Col, Flex, Row, Tooltip, type TableColumnsType } from 'antd';
 import {
   ApartmentOutlined, ArrowRightOutlined, CheckCircleFilled, CloseCircleFilled, DatabaseOutlined, EnvironmentOutlined, FormOutlined,
   HistoryOutlined, LoginOutlined, SafetyOutlined, TeamOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext';
 import { useUi } from '../../store/UiContext';
-import { PageHeader, PhasePill } from '../../components/common';
+import { PageHeader, PhasePill, PhoneTable } from '../../components/common';
 import ParkedWork from '../../components/ParkedWork';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
@@ -138,7 +138,7 @@ export default function AdminDashboard() {
         </div>
 
         <Card title="Recent sign-ins" extra={<Button type="link" onClick={() => nav('/admin/sign-ins')}>Open the sign-in log <ArrowRightOutlined /></Button>}>
-          <Table<LoginEvent> rowKey="id" size="small" columns={columns} dataSource={recent} pagination={false} scroll={{ x: 'max-content' }} />
+          <PhoneTable<LoginEvent> keep={['person', 'result', 'at']} rowKey="id" size="small" columns={columns} dataSource={recent} pagination={false} scroll={{ x: 'max-content' }} />
         </Card>
       </Flex>
     </>

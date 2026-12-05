@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
-  Alert, App, Button, Card, DatePicker, Flex, Input, Modal, Select, Switch, Table, Tabs, Tag, Tooltip, Upload, theme,
+  Alert, App, Button, Card, DatePicker, Flex, Input, Modal, Select, Switch, Tabs, Tag, Tooltip, Upload, theme,
 } from 'antd';
 import type { Dayjs } from 'dayjs';
 import {
@@ -17,7 +17,7 @@ import { useViewState } from '../../store/useViewState';
 import { canEditProduct, canManageFile, isEmbargoed, isPartner, seesCosts, visibleFiles } from '../../store/scope';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import BarList from '../../design/base/components/BarList';
-import { EmptyState, FieldError, FieldLabel, FuturePreview, Kv, PageHeader, PhasePill, ProductThumb } from '../../components/common';
+import { EmptyState, FieldError, FieldLabel, FuturePreview, Kv, PageHeader, PhasePill, ProductThumb, PhoneTable } from '../../components/common';
 import { useUndo } from '../../components/useUndo';
 import { SAP_REGIONS, TERRITORIES } from '../../data/constants';
 import type { Department, FileArea, FileKind, Product, ProductFile, SapRegion, SparePart, User } from '../../data/types';
@@ -154,7 +154,7 @@ function OverviewTab({ p, internal }: { p: Product; internal: boolean }) {
       <Kv rows={rows} />
       <div>
         <h3 className="section-title" style={{ fontSize: 15, marginBottom: 8 }}>Regional SKUs and EANs</h3>
-        <Table<{ region: SapRegion }>
+        <PhoneTable<{ region: SapRegion }> keep={['region', 'sku', 'ean']}
           rowKey="region"
           size="small"
           pagination={false}
@@ -509,7 +509,7 @@ function SapTab({ p }: { p: Product }) {
       </div>
       <div>
         <h3 className="section-title" style={{ fontSize: 15, marginBottom: 8 }}>Spare parts</h3>
-        <Table<SparePart>
+        <PhoneTable<SparePart> keep={['desc', 'cost']}
           rowKey="sku"
           size="small"
           pagination={false}
