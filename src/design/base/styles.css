@@ -86,6 +86,9 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 .ant-tag { font-weight: 600; padding-inline: 10px; }
 
 /* ---- Tables ---- */
+/* Pinned (fixed) columns stack at z-index 15 and more, above the sticky header (10) and the phone sider:
+   each table is its own stacking context, so its layers never leave it. */
+.ant-table-wrapper { isolation: isolate; }
 .ant-table-thead > tr > th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 700; }
 .ant-table-tbody > tr.is-clickable { cursor: pointer; } /* opt in: rowClassName={() => 'is-clickable'} */
 .avatar-initials {

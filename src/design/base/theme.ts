@@ -17,13 +17,15 @@ export const BASE_FONT =
 export const BASE_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 /**
- * A family name first, then its Fontsource variable twin ("Inter" -> "Inter Variable"),
- * so a client font works whether the static or the variable package is installed.
+ * The bundled variable family first, then the plain name ("Raleway" -> "Raleway Variable", "Raleway").
+ * The variable family is the one the app ships (src/design/fonts, or a Fontsource variable package), so a
+ * copy of the font installed on the viewer's computer never replaces it; the plain name still matches a
+ * static package or a font that has no variable build.
  */
 export function fontStack(family: string | undefined, fallback = BASE_FONT): string {
   if (!family) return fallback;
-  const twin = /variable$/i.test(family) ? '' : `"${family} Variable", `;
-  return `"${family}", ${twin}${fallback}`;
+  const name = family.replace(/\s+variable$/i, '');
+  return `"${name} Variable", "${name}", ${fallback}`;
 }
 
 /** Every setting of the style with a valid option; unknown or missing values take the default. */
@@ -143,7 +145,11 @@ export function buildDesign(cfg: DesignConfig, mode: ThemeMode): BuiltDesign {
     '--ds-on-primary': brand.onPrimary,
     '--ds-secondary': brand.secondary ?? brand.primary,
     '--ds-font-body': bodyFont,
-    '--ds-font-heading': fontStack(brand.headingFont ?? fonts?.heading, bodyFont),
+    '--ds-font-heading': (() => {
+      const heading = brand.headingFont ?? fonts?.heading;
+      const body = brand.bodyFont ?? fonts?.body;
+      return heading && heading !== body ? fontStack(heading, bodyFont) : bodyFont;
+    })(),
     '--ds-font-mono': fontStack(fonts?.mono, BASE_MONO),
     '--ds-header-bg': HEADER_BG,
     '--ds-page-bg': pageBg,

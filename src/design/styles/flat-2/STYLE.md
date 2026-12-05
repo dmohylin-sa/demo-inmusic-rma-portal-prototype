@@ -7,7 +7,7 @@ best_for: SaaS dashboards, admin and back-office tools, fintech and analytics, B
 avoid_for: strictly minimal brands (use Flat), reading-first or print-like pages, glass, soft-UI or brutalist identities
 variants: effects (balanced | bright | vivid); grey (neutral | brand); gap (s | m | l); radius (1-7, default 3)
 fonts: Geist, Geist Mono
-fonts_npm: @fontsource-variable/geist, @fontsource-variable/geist-mono
+fonts_files: geist, geist-mono
 header: surface
 source: g-agent-kit shadcn-studio-design/guidelines/flat-2.md, tokens/flat-2.css, tokens/variants/flat-2-vivid.css
 ---

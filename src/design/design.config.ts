@@ -3,8 +3,10 @@
 import type { DesignConfig } from './base/types';
 import style from './styles/flat-2/style';
 import './styles/flat-2/style.css';
-import '@fontsource-variable/geist-mono';
-import '@fontsource-variable/raleway';
+// Fonts come from the skill (src/design/fonts): Raleway for the Geniusee brand, Geist Mono for codes and serials.
+// Flat 2.0's Geist is not imported: the brand replaces it for body and headings.
+import './fonts/geist-mono/geist-mono.css';
+import './fonts/raleway/raleway.css';
 
 export const design: DesignConfig = {
   style: style,

@@ -43,7 +43,9 @@ Vite 8 + React 19 + Ant Design 6, `react-router` (HashRouter), single-file build
 
 The look comes from the design layer in `src/design` (installed by the global-demo-app-creation skill): the
 **Flat 2.0** style (Balanced effects, Neutral grey, 8px gap, radius step 3) with the Geniusee brand (accent
-#695EFE, chart palette, Raleway). Settings, brand and the default mode live in `src/design/design.config.ts`;
+#695EFE, chart palette, Raleway). Fonts are bundled from the skill in `src/design/fonts` (Raleway, Geist Mono), so no
+font package is installed and a font on the viewer's computer never replaces them. Settings, brand and the default mode
+live in `src/design/design.config.ts`;
 **Dark mode** in the account menu switches light and dark. Pages never hardcode colours: `src/theme.js` maps
 colour roles (`G.ink`, `G.accent`, `G.posText`, ...) to CSS variables, and `src/styles.css` holds only the
 prototype's own classes. Do not edit `src/design/base` or `src/design/styles` for one screen.

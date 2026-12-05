@@ -377,6 +377,18 @@
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr > td { border-bottom-color: var(--ds-f2-line); }
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr:last-child > td { border-bottom-color: transparent; }
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr > td { font-variant-numeric: lining-nums tabular-nums; }
+/* pinned (fixed) columns cover the cells that scroll under them: the header cells are transparent and the row
+   tints translucent, so a pinned cell always paints the opaque well, with the hover or selection tint on top */
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix { background: var(--ds-f2-inset); }
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix {
+  background: linear-gradient(var(--ant-table-row-hover-bg), var(--ant-table-row-hover-bg)), var(--ds-f2-inset);
+}
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix {
+  background: linear-gradient(var(--ant-table-row-selected-bg), var(--ant-table-row-selected-bg)), var(--ds-f2-inset);
+}
+:root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix {
+  background: linear-gradient(var(--ant-table-row-selected-hover-bg), var(--ant-table-row-selected-hover-bg)), var(--ds-f2-inset);
+}
 :root[data-design-style="flat-2"] .avatar-initials {
   width: 32px; height: 32px; border-radius: 50%;
   font-size: 12px; font-weight: 600;

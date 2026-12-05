@@ -44,7 +44,17 @@ export function RmaDocumentModal({ rma, open, onClose, kind = 'rma' }) {
     if (!el) return;
     const w = window.open('', '_blank', 'width=820,height=1000');
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${rma.rmaNo}</title><style>:root{--ant-color-text-heading:#27273D;--ant-color-text-tertiary:#7E7EA6;--ant-color-link:#4C3EFE;--ant-color-fill-tertiary:#F0F0FA;--ant-color-bg-container:#FFFFFF;--ant-color-border-secondary:#DFDEF4} body{font-family:Raleway,Helvetica,Arial,sans-serif;color:#27273D;margin:24px} td{padding:4px 8px;vertical-align:top} .k{color:#7E7EA6;font-weight:700;font-size:12px;width:160px} .muted{color:#7E7EA6} .small{font-size:12.5px} .panel{background:#F0F0FA;border-radius:8px;padding:12px 14px} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}</style></head><body>${el.innerHTML}</body></html>`);
+    // The print window gets the app's own fonts (the bundled @font-face rules and the design font stacks),
+    // so the paper copy never falls back to a font installed on this computer.
+    const fontFaces = [...document.styleSheets]
+      .flatMap((sheet) => { try { return [...sheet.cssRules]; } catch { return []; } })
+      .filter((rule) => rule instanceof CSSFontFaceRule)
+      .map((rule) => rule.cssText)
+      .join('');
+    const rootVars = getComputedStyle(document.documentElement);
+    const bodyFont = rootVars.getPropertyValue('--ds-font-body').trim() || 'Helvetica, Arial, sans-serif';
+    const monoFont = rootVars.getPropertyValue('--ds-font-mono').trim() || 'ui-monospace, Menlo, Consolas, monospace';
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${rma.rmaNo}</title><style>${fontFaces}:root{--ant-color-text-heading:#27273D;--ant-color-text-tertiary:#7E7EA6;--ant-color-link:#4C3EFE;--ant-color-fill-tertiary:#F0F0FA;--ant-color-bg-container:#FFFFFF;--ant-color-border-secondary:#DFDEF4} body{font-family:${bodyFont};color:#27273D;margin:24px} td{padding:4px 8px;vertical-align:top} .k{color:#7E7EA6;font-weight:700;font-size:12px;width:160px} .muted{color:#7E7EA6} .small{font-size:12.5px} .panel{background:#F0F0FA;border-radius:8px;padding:12px 14px} .mono{font-family:${monoFont}}</style></head><body>${el.innerHTML}</body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 300);
   };
