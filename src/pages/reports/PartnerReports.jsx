@@ -5,24 +5,9 @@ import { PageHeader, PhaseTag } from '../../components/common.jsx';
 import MetricCard from '../../components/MetricCard.jsx';
 import { STATUS, OPEN_STATUSES, S } from '../../data/constants.js';
 import { dayjs } from '../../lib/format.js';
-import { SERIES, G } from '../../theme.js';
+import { G } from '../../theme.js';
 import { useDesign } from '../../design/base/components/DesignProvider';
-
-function Bars({ data, color }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  if (!data.length) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No data" />;
-  return (
-    <div>
-      {data.map((d, i) => (
-        <div className="bar-row" key={d.label}>
-          <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={d.label}>{d.label}</span>
-          <span className="bar-track"><span className="bar-fill" style={{ width: `${(d.value / max) * 100}%`, background: color || SERIES[i % SERIES.length], display: 'block' }} /></span>
-          <b style={{ textAlign: 'right' }}>{d.display ?? d.value}</b>
-        </div>
-      ))}
-    </div>
-  );
-}
+import BarList from '../../design/base/components/BarList';
 
 export default function PartnerReports() {
   const { me, visibleRmas, accountById } = useStore();
@@ -38,7 +23,7 @@ export default function PartnerReports() {
             description="Partner reports are limited to the partner's own account. Distributors do not raise RMAs with inMusic, so there is no RMA data to report on here yet; RMA visibility for distributors is an open point in the WBS." />
           <Card title="Document downloads by product" extra={<PhaseTag phase="Phase 2" />}>
             <p className="small" style={{ color: G.ink2, marginTop: 0, maxWidth: '75ch' }}>Which compliance and sales documents your team downloaded, per product and month - useful for import audits.</p>
-            <Bars data={[{ label: 'Prime 4+', value: 14 }, { label: 'MPC Live II', value: 11 }, { label: 'Rane ONE', value: 6 }, { label: 'Matriarch', value: 3 }]} />
+            <BarList data={[{ label: 'Prime 4+', value: 14 }, { label: 'MPC Live II', value: 11 }, { label: 'Rane ONE', value: 6 }, { label: 'Matriarch', value: 3 }]} />
             <div className="muted small" style={{ marginTop: 8 }}>Illustrative numbers.</div>
           </Card>
           <Card title="Quarterly parts-claim reports (APAC)" extra={<PhaseTag phase="Not estimated" />}>
@@ -79,13 +64,13 @@ export default function PartnerReports() {
           description="The whole Analytics & Reporting epic moved to Phase 2 in the WBS. This preview uses your real demo data so you can judge what partners would get." />
         <Row gutter={[gap, gap]}>
           <Col xs={24} sm={12} xl={6}><MetricCard label="RMAs raised" value={rows.length} sub="all time" icon={<UnorderedListOutlined />} tone="primary" /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Open now" value={open.length} sub="not yet complete" icon={<ClockCircleOutlined />} tone="warn" /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Avg turnaround" value={`${avgTurn.toFixed(1)} d`} sub="raised to complete" icon={<CheckCircleOutlined />} tone="pos" /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Auto-approved" value={`${autoShare}%`} sub="no agent review needed" icon={<BarChartOutlined />} tone="neutral" /></Col>
+          <Col xs={24} sm={12} xl={6}><MetricCard label="Open now" value={open.length} sub="not yet complete" icon={<ClockCircleOutlined />} /></Col>
+          <Col xs={24} sm={12} xl={6}><MetricCard label="Avg turnaround" value={`${avgTurn.toFixed(1)} d`} sub="raised to complete" icon={<CheckCircleOutlined />} /></Col>
+          <Col xs={24} sm={12} xl={6}><MetricCard label="Auto-approved" value={`${autoShare}%`} sub="no agent review needed" icon={<BarChartOutlined />} /></Col>
         </Row>
-        <Card title="RMAs by status"><Bars data={byStatus} /></Card>
-        <Card title="RMAs by product"><Bars data={byProduct} color={G.accent} /></Card>
-        <Card title="Average turnaround by product (days)"><Bars data={turnByProduct} color={G.pink} /></Card>
+        <Card title="RMAs by status"><BarList data={byStatus} /></Card>
+        <Card title="RMAs by product"><BarList data={byProduct} /></Card>
+        <Card title="Average turnaround by product (days)"><BarList data={turnByProduct} /></Card>
         <Card title={<span><SmileOutlined /> Customer satisfaction trends</span>} extra={<PhaseTag phase="Phase 2" />}>
           <p className="small" style={{ color: G.ink2, marginTop: 0, maxWidth: '75ch' }}>Satisfaction scores from Freshdesk feedback on your tickets, by month - only if the Freshdesk survey data is linked.</p>
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Needs the Freshdesk satisfaction link" />

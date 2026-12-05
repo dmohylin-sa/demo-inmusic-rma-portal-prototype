@@ -10,7 +10,7 @@ import {
 import { useStore } from '../../store/StoreContext.jsx';
 import { S, CONDITIONS, RETURN_ACCESSORIES, STATUS } from '../../data/constants.js';
 import { PageHeader, StatusTag, SerialText, ProductThumb, KvColumns } from '../../components/common.jsx';
-import StageRail from '../../components/StageRail.jsx';
+import StageRail from '../../design/base/components/StageRail';
 import { decodeSerial } from '../../lib/serial.js';
 import { dayjs, fmtDateTime } from '../../lib/format.js';
 import { G } from '../../theme.js';

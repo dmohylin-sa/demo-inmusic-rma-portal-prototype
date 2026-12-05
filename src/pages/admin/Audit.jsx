@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Card, Table, Tag, Input, Segmented, Row, Col, Button, Flex, App as AntdApp } from 'antd';
-import { SearchOutlined, DownloadOutlined, HistoryOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { SearchOutlined, DownloadOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader } from '../../components/common.jsx';
-import MetricCard from '../../components/MetricCard.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { fmtDateTime, dayjs } from '../../lib/format.js';
 import { toCsv, downloadText } from '../../lib/csv.js';
@@ -39,9 +39,9 @@ export default function Audit() {
       />
       <Flex vertical gap={24}>
         <Row gutter={[gap, gap]}>
-          <Col xs={24} md={8}><MetricCard label="Attempts, last 24 h" value={last24.length} icon={<HistoryOutlined />} tone="primary" /></Col>
-          <Col xs={24} md={8}><MetricCard label="Successful" value={last24.filter((a) => a.ok).length} icon={<CheckCircleOutlined />} tone="pos" /></Col>
-          <Col xs={24} md={8}><MetricCard label="Failed" value={last24.filter((a) => !a.ok).length} sub="Wrong password, unknown or deactivated" icon={<CloseCircleOutlined />} tone="neg" /></Col>
+          <Col xs={12} lg={6}><StatusCount label="Attempts, last 24 h" value={last24.length} tone="processing" /></Col>
+          <Col xs={12} lg={6}><StatusCount label="Successful" value={last24.filter((a) => a.ok).length} tone="success" /></Col>
+          <Col xs={12} lg={6}><StatusCount label="Failed" hint="Wrong password, unknown or deactivated account" value={last24.filter((a) => !a.ok).length} tone="error" /></Col>
         </Row>
         <Card styles={{ body: { padding: 0 } }}>
           {/* List toolbar: the result tabs left, the one search right. */}

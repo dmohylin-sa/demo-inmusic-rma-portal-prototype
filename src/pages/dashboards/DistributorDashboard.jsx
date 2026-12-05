@@ -93,7 +93,7 @@ export default function DistributorDashboard() {
         <Card title={<span><SafetyCertificateOutlined /> Recent compliance document updates</span>}>
           {updates.map(({ p, f }) => (
             <div key={`${p.id}-${f.name}`} className="file-row">
-              <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 17, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed, borderRadius: 10 }}><FileProtectOutlined /></span>
+              <span className="icon-chip icon-chip-sm is-quiet"><FileProtectOutlined /></span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</div>
                 <div className="muted small">{p.brand} {p.name} · {f.type} · updated {fmtAgo(p.lastModified?.at)}</div>

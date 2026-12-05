@@ -66,7 +66,6 @@
   background: var(--ds-f2-primary); color: var(--ds-f2-on-primary); font-weight: 600; font-size: 15px;
   box-shadow: var(--ds-f2-hl);
 }
-:root[data-design-style="flat-2"] .logo-chip { box-shadow: var(--ds-f2-sh-sm); }
 
 /* S5 floating sidebar: the nav sits in a card that floats on the canvas (24 from the edge, md shadow, hugs its content) */
 :root[data-design-style="flat-2"] .app-sider { top: 80px; height: calc(100vh - 80px); background: transparent; }
@@ -94,10 +93,6 @@
   background: var(--ds-f2-sidebar); box-shadow: var(--ds-f2-sh-lg);
 }
 :root[data-design-style="flat-2"] .app-sider.ant-layout-sider-below > .ant-layout-sider-children { padding: 16px; box-sizing: border-box; }
-:root[data-design-style="flat-2"] .ant-layout-sider-zero-width-trigger {
-  background: var(--ds-f2-card); color: var(--ds-f2-ink); box-shadow: var(--ds-f2-sh-sm);
-  border-radius: 0 var(--ds-radius-control) var(--ds-radius-control) 0;
-}
 :root[data-design-style="flat-2"] .content-wrap { padding: 0 24px 64px; }
 
 /* ============================== Type ============================== */
@@ -563,11 +558,12 @@
 }
 
 @media (max-width: 640px) {
-  :root[data-design-style="flat-2"] .app-header { height: 64px; padding-inline: 12px; }
-  :root[data-design-style="flat-2"] :is(.app-sider, .app-sider.ant-layout-sider-below) { top: 64px; height: calc(100vh - 64px); }
+  :root[data-design-style="flat-2"] { --ds-header-h: 64px; }
+  :root[data-design-style="flat-2"] .app-header { height: var(--ds-header-h); padding-inline: 12px; }
+  :root[data-design-style="flat-2"] :is(.app-sider, .app-sider.ant-layout-sider-below) { top: var(--ds-header-h); height: calc(100vh - var(--ds-header-h)); }
   :root[data-design-style="flat-2"] .content-wrap { padding: 0 16px 48px; }
   :root[data-design-style="flat-2"] .ant-card .ant-card-head { padding: 16px 16px 0; }
-  :root[data-design-style="flat-2"] .ant-card .ant-card-body { padding: 16px; }
+  :root[data-design-style="flat-2"] .ant-card:not(.status-count) .ant-card-body { padding: 16px; }
   :root[data-design-style="flat-2"] .ant-card .ant-card-body:has(> .ant-table-wrapper) { padding: 16px 8px 8px; }
   :root[data-design-style="flat-2"] .metric-card > .ant-card-body { padding: 16px; }
   :root[data-design-style="flat-2"] .hero { padding: 24px 20px; }

@@ -61,7 +61,7 @@ export default function Knowledge() {
       title: 'Document', key: 'name',
       render: (_, d) => (
         <Space size={10}>
-          <span className="icon-chip" style={{ width: 34, height: 34, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{ICON(d.type)}</span>
+          <span className="icon-chip icon-chip-sm is-quiet">{ICON(d.type)}</span>
           <div style={{ lineHeight: 1.3 }}>
             <div style={{ fontWeight: 700 }}>{d.name}</div>
             <div className="muted small">
@@ -133,7 +133,7 @@ export default function Knowledge() {
                   description="A searchable Wiki of global repair standards with video content and guided procedures. Shown here so the team can see where it would sit." />
                 {WIKI.map((w) => (
                   <div className="file-row" key={w.id}>
-                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 17, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed, borderRadius: 10 }}>
+                    <span className="icon-chip icon-chip-sm is-quiet">
                       {w.kind === 'video' ? <PlayCircleOutlined /> : <FileTextOutlined />}
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>

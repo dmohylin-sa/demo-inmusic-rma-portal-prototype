@@ -10,13 +10,13 @@ import { G } from '../../theme.js';
 // From the "Roles and access" diagram page: client's initial role list, access read from the scope and the WBS.
 const MODULES = ['RMA request', 'Approval queue', 'RMA lookup', 'Goods-in', 'Service records', 'Product DB', 'Cost and vendor', 'Service docs', 'Compliance docs', 'Marketing assets', 'Embargoed items', 'Reports'];
 const MATRIX = [
-  { role: 'Super Admin', key: 'admin', icon: <CrownOutlined />, phase: 'MVP', desc: 'Full control, creates fields and users, sees costs', cells: Array(12).fill('Full') },
-  { role: 'Department admins', key: 'manager', icon: <ApartmentOutlined />, phase: 'Phase 2', desc: 'CX, Service, Product, Compliance, Warehouse - edit their own area only', cells: Array(12).fill('Own area') },
-  { role: 'CX agent', key: 'cx', icon: <CustomerServiceOutlined />, phase: 'MVP', desc: 'Creates and amends RMAs, approves the queue, Freshdesk notes', cells: ['Full', 'Full', 'Full', '-', 'Limited', 'Limited', '?', '?', '?', '?', '?', '?'] },
-  { role: 'Goods-in', key: 'goodsin', icon: <InboxOutlined />, phase: 'MVP', desc: 'Scans and books units in; no financial, repair or product data', cells: ['-', '-', 'Limited', 'Full', '-', '-', '-', '-', '-', '-', '-', '?'] },
-  { role: 'Service technician', key: 'tech', icon: <ToolOutlined />, phase: 'MVP', desc: 'Internal and 3P. Amends service records; no cost or vendor data', cells: ['Limited', '-', 'Full', '-', 'Full', 'Limited', '-', 'Full', '?', '-', 'Limited', '?'] },
-  { role: 'Distribution partner', key: 'distributor', icon: <GlobalOutlined />, phase: 'MVP', desc: 'No RMA rights. Downloads service, compliance and sales material', cells: ['-', '-', '?', '-', '?', 'Limited', '-', 'Full', 'Full', 'Full', '-', 'Limited'] },
-  { role: 'Retail partner', key: 'retailer', icon: <ShopOutlined />, phase: 'MVP', desc: 'Raises RMAs for own account; marketing material only', cells: ['Full', '-', 'Limited', '-', '-', 'Limited', '-', '-', '-', 'Full', '-', 'Limited'] },
+  { role: 'Super Admin', short: 'Super Admin', key: 'admin', icon: <CrownOutlined />, phase: 'MVP', desc: 'Full control, creates fields and users, sees costs', cells: Array(12).fill('Full') },
+  { role: 'Department admins', short: 'Dept admins', key: 'manager', icon: <ApartmentOutlined />, phase: 'Phase 2', desc: 'CX, Service, Product, Compliance, Warehouse - edit their own area only', cells: Array(12).fill('Own area') },
+  { role: 'CX agent', short: 'CX agent', key: 'cx', icon: <CustomerServiceOutlined />, phase: 'MVP', desc: 'Creates and amends RMAs, approves the queue, Freshdesk notes', cells: ['Full', 'Full', 'Full', '-', 'Limited', 'Limited', '?', '?', '?', '?', '?', '?'] },
+  { role: 'Goods-in', short: 'Goods-in', key: 'goodsin', icon: <InboxOutlined />, phase: 'MVP', desc: 'Scans and books units in; no financial, repair or product data', cells: ['-', '-', 'Limited', 'Full', '-', '-', '-', '-', '-', '-', '-', '?'] },
+  { role: 'Service technician', short: 'Technician', key: 'tech', icon: <ToolOutlined />, phase: 'MVP', desc: 'Internal and 3P. Amends service records; no cost or vendor data', cells: ['Limited', '-', 'Full', '-', 'Full', 'Limited', '-', 'Full', '?', '-', 'Limited', '?'] },
+  { role: 'Distribution partner', short: 'Distributor', key: 'distributor', icon: <GlobalOutlined />, phase: 'MVP', desc: 'No RMA rights. Downloads service, compliance and sales material', cells: ['-', '-', '?', '-', '?', 'Limited', '-', 'Full', 'Full', 'Full', '-', 'Limited'] },
+  { role: 'Retail partner', short: 'Retailer', key: 'retailer', icon: <ShopOutlined />, phase: 'MVP', desc: 'Raises RMAs for own account; marketing material only', cells: ['Full', '-', 'Limited', '-', '-', 'Limited', '-', '-', '-', 'Full', '-', 'Limited'] },
 ];
 
 const CELL = {
@@ -61,28 +61,29 @@ export default function Roles() {
         <Alert type="info" showIcon
           title="The client calls these roles 'initial thoughts' and welcomes best-practice recommendations. The highlighted '?' cells are open points to confirm in discovery." />
 
-        {/* Roles x permissions is a true comparison table (UX13): kept as a table, with its legend under it. */}
+        {/* Roles x permissions is a true comparison table (UX13). Modules are the rows and the 7 roles the columns,
+            so it fits its card at 1440 px (UX4) instead of 12 module columns scrolling sideways. */}
         <Flex vertical gap={10}>
           <Card styles={{ body: { padding: 0 } }}>
             <Table
-              rowKey="key"
-              dataSource={MATRIX}
+              rowKey="module"
+              dataSource={MODULES.map((m, i) => ({ module: m, i }))}
               pagination={false}
-              scroll={{ x: 1560 }}
+              scroll={{ x: 'max-content' }}
               columns={[
-                {
-                  title: 'Role', key: 'role', fixed: 'left', width: 220,
-                  render: (_, r) => (
-                    <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                      <span className="icon-chip" style={{ width: 32, height: 32, fontSize: 15, borderRadius: 9, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
-                      <div>
-                        <div style={{ fontWeight: 800 }}>{r.role}</div>
+                { title: 'Module', key: 'module', dataIndex: 'module', fixed: 'left', width: 180, render: (v) => <b>{v}</b> },
+                ...MATRIX.map((r) => ({
+                  title: (
+                    <Tooltip title={r.desc}>
+                      <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
+                        <span><span style={{ color: G.accentPressed, marginRight: 6 }}>{r.icon}</span>{r.short}</span>
                         {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}
-                      </div>
-                    </div>
+                      </span>
+                    </Tooltip>
                   ),
-                },
-                ...MODULES.map((m, i) => ({ title: <span style={{ letterSpacing: '0.02em', wordBreak: 'normal', display: 'inline-block', lineHeight: 1.3 }}>{m}</span>, key: m, width: 110, align: 'center', render: (_, r) => <Cell v={r.cells[i]} /> })),
+                  key: r.key, width: 120, align: 'center',
+                  render: (_, row) => <Cell v={r.cells[row.i]} />,
+                })),
               ]}
             />
           </Card>
@@ -97,7 +98,7 @@ export default function Roles() {
             <Col xs={24} md={12} xl={8} key={r.key}>
               <Card size="small" style={{ height: '100%' }}>
                 <Space align="start">
-                  <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{r.icon}</span>
+                  <span className="icon-chip icon-chip-sm is-quiet">{r.icon}</span>
                   <div>
                     <div style={{ fontWeight: 800 }}>{r.role} {r.phase === 'Phase 2' ? <PhaseTag phase="Phase 2" /> : null}</div>
                     <div className="small" style={{ color: G.ink2 }}>{r.desc}</div>

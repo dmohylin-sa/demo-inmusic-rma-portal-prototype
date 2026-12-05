@@ -8,8 +8,8 @@
    Style modules restyle the hooks below under :root[data-design-style="<id>"]:
      shell   .app-header .brand .brand-mark .brand-name .app-sider .content-wrap
      blocks  .hero .eyebrow .section-title .section-desc .icon-chip .avatar-initials
-     data    .metric-card .metric-label .metric-value .metric-sub .metric-chip .rail*
-             .status-count .status-count-label .status-count-value .status-count-bar
+     data    .metric-card .metric-label .metric-value .metric-sub .metric-chip .rail* .bar-list-bar
+             .status-count .status-count-top .status-count-label .status-count-value .status-count-bar
      nav     :root[data-nav="pinned"] (dense nav, references/ux-layout.md UX8): a style that floats
              .app-sider must attach it to the screen edge at full height under this attribute
      antd    .ant-card .ant-btn .ant-input .ant-select .ant-table .ant-tag .ant-menu ...
@@ -48,9 +48,8 @@ code, kbd, pre, samp, .mono { font-family: var(--ds-font-mono); }
   background: var(--ant-color-primary); color: var(--ds-on-primary, #fff); font-weight: 800; font-size: 15px;
 }
 .brand-logo { height: 28px; width: auto; display: block; }
-.logo-chip { display: inline-flex; align-items: center; justify-content: center; background: #fff; border-radius: 7px; padding: 4px; line-height: 0; }
 
-/* Sticky sider. Scroll the children, not the sider, or the phone "open menu" trigger is clipped. */
+/* Sticky sider; its children scroll. On a phone it opens from the header menu button (SKILL.md shell). */
 .app-sider { position: sticky; top: var(--ds-header-h, 60px); height: calc(100vh - var(--ds-header-h, 60px)); z-index: 5; }
 .app-sider > .ant-layout-sider-children { overflow: auto; }
 .app-sider.ant-layout-sider-light:not(.ant-layout-sider-zero-width) { border-inline-end: 1px solid var(--ant-color-border-secondary); }
@@ -164,6 +163,13 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
   color: var(--ant-color-primary); background: var(--ant-color-primary-bg);
 }
 
+/* ---- Bar list (BarList): one measure by category ---- */
+.bar-list-row { display: grid; grid-template-columns: minmax(0, var(--bar-label-w, 200px)) 1fr; gap: 10px; align-items: center; padding: 5px 0; }
+.bar-list-label { font-size: 13px; font-weight: 600; color: var(--ant-color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-list-plot { display: flex; align-items: center; gap: 8px; min-width: 0; border-inline-start: 1px solid var(--ant-color-border-secondary); }
+.bar-list-bar { flex: none; height: 16px; border-radius: 0 4px 4px 0; }
+.bar-list-value { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ant-color-text-heading); white-space: nowrap; }
+
 /* ---- Workflow rail (StageRail) ---- */
 .rail { display: flex; position: relative; list-style: none; margin: 0; padding: 8px 0 2px; }
 .rail-step { flex: 1; text-align: center; position: relative; min-width: 0; }
@@ -186,10 +192,9 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 .rail-label.active { color: var(--ant-color-text-heading); font-weight: 700; }
 
 /* ---- Small screens ---- */
-@media (max-width: 900px) {
-  .stack-sm { grid-template-columns: 1fr !important; }
-}
 @media (max-width: 640px) {
+  .bar-list-row { grid-template-columns: 1fr; gap: 4px; }
+  .bar-list-label { white-space: normal; }
   .app-header { gap: 10px; padding-inline: 12px; }
   .brand-name { display: none; }
   .content-wrap { padding: 16px 16px 48px; }

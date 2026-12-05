@@ -7,8 +7,7 @@ import {
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { PageHeader } from '../../components/common.jsx';
-import StageRail from '../../components/StageRail.jsx';
-import MetricCard from '../../components/MetricCard.jsx';
+import StageRail from '../../design/base/components/StageRail';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { CONDITIONS, WORK_ORDERS } from '../../data/constants.js';
@@ -231,9 +230,9 @@ export default function BulkRma() {
         {summary ? (
           <>
             <Row gutter={[gap, gap]}>
-              <Col xs={24} xl={8}><MetricCard label="Auto-approved" value={summary.filter((s) => s.outcome === 'Auto-approved').length} sub="RMA number, PDF and label issued" tone="pos" icon={<CheckCircleFilled />} /></Col>
-              <Col xs={24} xl={8}><MetricCard label="Routed for manual review" value={summary.filter((s) => s.outcome === 'Pending Approval').length} sub="in the CX approval queue" tone="warn" icon={<ClockCircleOutlined />} /></Col>
-              <Col xs={24} xl={8}><MetricCard label="Rejected lines" value={summary.filter((s) => s.outcome === 'Rejected').length} sub="fix and upload again" tone="neg" icon={<CloseCircleFilled />} /></Col>
+              <Col xs={12} lg={6}><StatusCount label="Auto-approved" hint="RMA number, PDF and label issued" value={summary.filter((s) => s.outcome === 'Auto-approved').length} tone="success" /></Col>
+              <Col xs={12} lg={6}><StatusCount label="Manual review" hint="Routed to the CX approval queue" value={summary.filter((s) => s.outcome === 'Pending Approval').length} tone="warning" /></Col>
+              <Col xs={12} lg={6}><StatusCount label="Rejected lines" hint="Fix and upload again" value={summary.filter((s) => s.outcome === 'Rejected').length} tone="error" /></Col>
             </Row>
             <Card title="4. Summary report">
               <Alert type="info" showIcon style={{ marginBottom: 12 }} title="One Freshdesk ticket per line was created and every approved line got its own RMA number and paperwork, emailed automatically." />

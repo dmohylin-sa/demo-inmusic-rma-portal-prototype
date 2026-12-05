@@ -1,26 +1,26 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Row, Col, Card, Select, Alert, Segmented, Table, Tooltip, Empty, Button, Space, Flex, Form } from 'antd';
-import { InboxOutlined, HistoryOutlined, FieldTimeOutlined, ClockCircleOutlined, CheckCircleOutlined, ExportOutlined } from '@ant-design/icons';
+import { Row, Col, Card, Select, Alert, Segmented, Table, Empty, Button, Space, Flex, Form } from 'antd';
+import {
+  HistoryOutlined, FieldTimeOutlined, ClockCircleOutlined, ExportOutlined,
+} from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { S, STATUS, OPEN_STATUSES } from '../../data/constants.js';
 import MetricCard from '../../components/MetricCard.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
 import { PageHeader, PhaseTag, StatusTag, HeatDays } from '../../components/common.jsx';
 import { decodeSerial } from '../../lib/serial.js';
 import { dayjs, daysSince, fmtHours, fmtDate } from '../../lib/format.js';
-import { G, SERIES } from '../../theme.js';
+import { SERIES } from '../../theme.js';
+import BarList from '../../design/base/components/BarList';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 
 const REGION_OF = { 'US-RNO': 'North America', 'CA-3P': 'North America', 'UK-ASV': 'UK & Ireland', 'DE-3P': 'Europe', 'BNL-3P': 'Europe', 'ES-3P': 'Europe' };
 const STATUS_ORDER = [S.PENDING, S.APPROVED, S.RECEIVED, S.WITH_TECH, S.ISO_SPARES, S.ISO_INFO, S.ESTIMATE, S.AWAIT_CUST, S.COMPLETE, S.DECLINED];
 
-/**
- * Single-series horizontal bar chart (dataviz skill specs): bars <= 18px, 4px rounded data-end and
- * square baseline, value at the tip in text ink, per-bar hover tooltip, and a table view toggle.
- * data: [{ label, value, display?, hint? }]
- */
-export function HBarChart({ title, subtitle, data, color = SERIES[0], format = (v) => v, emptyText = 'No data for these filters', labelWidth = 170 }) {
+/** A BarList in a card, with a Chart / Table toggle. data: [{ label, value, display?, hint? }] */
+function HBarChart({ title, subtitle, data, color = SERIES[0], format = (v) => v, emptyText = 'No data for these filters', labelWidth = 230 }) {
   const [mode, setMode] = useState('chart');
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
@@ -33,19 +33,7 @@ export function HBarChart({ title, subtitle, data, color = SERIES[0], format = (
         <Table size="small" pagination={false} rowKey="label" dataSource={data}
           columns={[{ title: 'Category', dataIndex: 'label', key: 'l' }, { title: 'Value', key: 'v', align: 'right', render: (_, d) => d.display ?? format(d.value) }]} />
       ) : (
-        <div role="img" aria-label={`${title}: ${data.map((d) => `${d.label} ${d.display ?? format(d.value)}`).join(', ')}`}>
-          {data.map((d) => (
-            <Tooltip key={d.label} title={<span><b>{d.label}</b>: {d.display ?? format(d.value)}{d.hint ? <div className="small">{d.hint}</div> : null}</span>}>
-              <div style={{ display: 'grid', gridTemplateColumns: `minmax(0, ${labelWidth + 60}px) 1fr`, gap: 10, alignItems: 'center', padding: '5px 0', cursor: 'default' }}>
-                <div className="small" style={{ color: G.ink2, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.label}</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, borderLeft: `1px solid ${G.border}` }}>
-                  <div style={{ width: `${Math.max(1.5, (d.value / max) * 82)}%`, height: 16, background: color, borderRadius: '0 4px 4px 0' }} />
-                  <span className="small" style={{ color: G.ink, fontWeight: 800, whiteSpace: 'nowrap' }}>{d.display ?? format(d.value)}</span>
-                </div>
-              </div>
-            </Tooltip>
-          ))}
-        </div>
+        <BarList data={data} color={color} format={format} labelWidth={labelWidth} title={title} />
       )}
     </Card>
   );
@@ -140,19 +128,22 @@ export default function OpsDashboard() {
           title={<span><b>Service Center Operational Dashboard - Phase 2 in the WBS.</b> <PhaseTag phase="Phase 2" style={{ marginLeft: 6 }} /></span>}
           description="At MVP go-live there are no dashboards or report exports. This preview runs on the prototype's live sample data, so it reacts to anything you do in the other roles." />
 
+        {/* Counts by status (UX5) in one row, the time measures under them with one accent (UX6, UX15). */}
         <Row gutter={[gap, gap]}>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Open RMAs" value={open.length} sub="Pending approval to awaiting customer" tone="primary" icon={<InboxOutlined />} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Open RMAs" hint="Pending approval to awaiting customer" value={open.length} tone="processing" /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Completed (30 days)" hint="Date Completed in the last 30 days" value={completed30.length} tone="success" /></Col>
+        </Row>
+        <Row gutter={[gap, gap]}>
           <Col xs={24} sm={12} lg={8}><MetricCard label="Oldest open RMA" value={oldestOpen ? `${daysSince(oldestOpen.createdAt)} d` : '-'} sub={oldestOpen ? `${oldestOpen.rmaNo || oldestOpen.reqNo} · ${oldestOpen.productName}` : 'Nothing open'} icon={<HistoryOutlined />} tone={oldestOpen && daysSince(oldestOpen.createdAt) > 20 ? 'neg' : 'neutral'} onClick={oldestOpen ? () => nav(`/rmas/${oldestOpen.id}`) : undefined} /></Col>
           <Col xs={24} sm={12} lg={8}><MetricCard label="Oldest unit" value={oldestUnit ? `${dayjs().diff(dayjs(oldestUnit.d.built), 'month')} mo` : '-'} sub={oldestUnit ? `${oldestUnit.r.productName}, built ${dayjs(oldestUnit.d.built).format('MMM YYYY')}` : 'No valid serials'} icon={<FieldTimeOutlined />} /></Col>
           <Col xs={24} sm={12} lg={8}><MetricCard label="Avg repair time" value={fmtHours(avgRepair)} sub={`With Technician to Complete · ${timed.length} unit(s)`} icon={<ClockCircleOutlined />} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Completed (30 days)" value={completed30.length} sub="Date Completed in the last 30 days" icon={<CheckCircleOutlined />} tone="pos" /></Col>
         </Row>
 
-        <HBarChart title="RMAs by status" subtitle="All RMAs matching the filters" data={byStatus} labelWidth={200} />
+        <HBarChart title="RMAs by status" subtitle="All RMAs matching the filters" data={byStatus} labelWidth={260} />
         <HBarChart title="Open RMAs per service centre" subtitle="Includes pending approval and awaiting delivery" data={perCentre} />
         <HBarChart title="Average repair time per technician" subtitle="Hours on the repair clock, completed units only" data={repairPerTech} format={fmtHours} />
         <HBarChart title="Units completed per technician" subtitle="All completed RMAs matching the filters" data={completedPerTech} />
-        <HBarChart title="Parts needed across open units" subtitle="Back-ordered parts for planning (units awaiting spares)" data={partsNeeded} labelWidth={230} emptyText="No parts on back order" />
+        <HBarChart title="Parts needed across open units" subtitle="Back-ordered parts for planning (units awaiting spares)" data={partsNeeded} labelWidth={290} emptyText="No parts on back order" />
 
         <Card title="Oldest open RMAs">
           {oldestList.length ? oldestList.map((r) => (

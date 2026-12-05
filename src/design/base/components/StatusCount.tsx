@@ -3,7 +3,7 @@ import { Card } from 'antd';
 
 // Status count (references/ux-layout.md UX5): label and number on top, the colour bar under both; never wraps.
 // A small Card: keep the row on the page, not in a card. tone: processing | success | warning | error | default,
-// or a CSS colour. With onClick and active it is a quick filter.
+// or a CSS colour. onClick alone opens a page; onClick with active makes it a quick filter (a toggle).
 
 export type StatusTone = 'processing' | 'success' | 'warning' | 'error' | 'default';
 
@@ -19,16 +19,17 @@ type StatusCountProps = {
   label: ReactNode;
   value: ReactNode;
   tone?: StatusTone | (string & {});
-  /** Makes the tile a toggle button, for example a quick filter over the list. */
+  /** Makes the tile a button: it opens a page, or with active it toggles a quick filter. */
   onClick?: () => void;
-  /** The tile is the filter that is on. */
+  /** Quick filter: the tile is the filter that is on. Leave it out for a tile that opens a page. */
   active?: boolean;
-  /** Full label as a tooltip when the label is cut short. Defaults to the label when it is a string. */
+  /** Extra context (the sub line of a KPI tile), shown in the tooltip after the full label. */
   hint?: string;
 };
 
-export default function StatusCount({ label, value, tone = 'default', onClick, active = false, hint }: StatusCountProps) {
+export default function StatusCount({ label, value, tone = 'default', onClick, active, hint }: StatusCountProps) {
   const color = tone in TONE ? TONE[tone as StatusTone] : tone;
+  const tip = [typeof label === 'string' ? label : '', hint].filter(Boolean).join(' - ') || undefined;
   const onKeyDown = onClick
     ? (e: KeyboardEvent<HTMLDivElement>) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -47,10 +48,10 @@ export default function StatusCount({ label, value, tone = 'default', onClick, a
       onKeyDown={onKeyDown}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
-      aria-pressed={onClick ? active : undefined}
+      aria-pressed={onClick && active !== undefined ? active : undefined}
     >
       <div className="status-count-top">
-        <span className="status-count-label" title={hint ?? (typeof label === 'string' ? label : undefined)}>
+        <span className="status-count-label" title={tip}>
           {label}
         </span>
         <span className="status-count-value">{value}</span>

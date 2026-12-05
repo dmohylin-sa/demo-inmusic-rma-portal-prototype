@@ -63,13 +63,9 @@
 .notif-item.is-link { cursor: pointer; }
 .notif-item.is-link:hover { background: var(--ant-color-fill-tertiary); }
 
-/* ---- App tones for KPI tiles (primary / neutral come from the design layer) ---- */
-.metric-card.tone-warn .metric-value { color: color-mix(in srgb, var(--ant-color-warning) 55%, var(--ant-color-text-heading)); }
-.metric-card.tone-warn .metric-chip { color: color-mix(in srgb, var(--ant-color-warning) 55%, var(--ant-color-text-heading)); background: var(--ant-color-warning-bg); }
+/* ---- App tone for the one alarming KPI value (primary / neutral come from the design layer) ---- */
 .metric-card.tone-neg .metric-value { color: var(--ant-color-error-text); }
 .metric-card.tone-neg .metric-chip { color: var(--ant-color-error-text); background: var(--ant-color-error-bg); }
-.metric-card.tone-pos .metric-value { color: color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading)); }
-.metric-card.tone-pos .metric-chip { color: color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading)); background: var(--ant-color-success-bg); }
 
 /* ---- Small chips and plates ---- */
 .icon-chip, .metric-chip, .avatar-initials { flex: none; }
@@ -128,7 +124,7 @@
 .ph-auto { background: color-mix(in srgb, var(--ds-cat-3) 32%, var(--ant-color-bg-container)); color: var(--ant-color-text-heading); }
 
 /* ---- Heat bar (days in system, 30 max) ---- */
-.heat { display: inline-flex; align-items: center; gap: 8px; min-width: 110px; }
+.heat { display: inline-flex; align-items: center; gap: 8px; min-width: 92px; }
 .heat-track { flex: 1; height: 6px; border-radius: 999px; background: var(--ant-color-fill-secondary); overflow: hidden; min-width: 54px; }
 .heat-fill { height: 100%; border-radius: 999px; }
 .heat-num { font-size: 12px; font-weight: 700; min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -156,14 +152,9 @@
   border-radius: var(--ds-radius-control, 12px); background: var(--ant-color-fill-quaternary);
 }
 .file-row + .file-row { margin-top: 8px; }
+.file-row.is-link { cursor: pointer; }
+.file-row.is-link:hover { background: var(--ant-color-fill-tertiary); }
 .timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 22px; letter-spacing: 0.02em; }
-
-/* ---- Simple bar charts (solid fills: no gradient on data) ---- */
-/* charts are full width now (UX3): the label column fits the longest status, and shrinks on a phone */
-.bar-row { display: grid; grid-template-columns: minmax(0, 260px) 1fr 48px; gap: 10px; align-items: center; font-size: 12.5px; }
-.bar-row + .bar-row { margin-top: 8px; }
-.bar-track { height: 12px; background: var(--ant-color-fill-secondary); border-radius: 999px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 999px; }
 
 /* ---- Login ---- */
 .login-bg {
@@ -215,8 +206,12 @@
   .brand-sub { display: none; }
 }
 @media (max-width: 640px) {
-  .bar-row { grid-template-columns: minmax(0, 120px) 1fr 36px; }
   .hide-sm { display: none; }
   .header-tools { gap: 4px; }
   .demo-ribbon-note { display: none; }
 }
+
+/* Reasons and warnings: text lines with an icon, never pills (a sentence is not a tag). */
+.reason-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.reason-list li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; line-height: 1.45; color: var(--ant-color-text-heading); }
+.reason-list .anticon { color: var(--ant-color-warning); font-size: 12px; flex: none; position: relative; top: 1px; }

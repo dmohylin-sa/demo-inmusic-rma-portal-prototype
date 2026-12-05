@@ -64,26 +64,31 @@ export default function Margin() {
   });
 
   const columns = [
-    { title: 'RMA', key: 'ref', width: 140, render: (_, x) => <div><b style={{ color: G.accentPressed }}>{x.r.rmaNo || x.r.reqNo}</b><div className="muted small">{x.terr}</div></div> },
-    { title: 'Product', key: 'p', render: (_, x) => <ProductCell product={x.p} /> },
-    { title: 'Status', key: 's', render: (_, x) => <StatusTag status={x.r.status} /> },
-    { title: 'Parts', key: 'pc', align: 'right', render: (_, x) => money(x.partsCost) },
+    // Fits its card at 1440 px (UX4): the cost breakdown and prices show from 1600 px (xxl) up; below that the
+    // repair cost and % of cost carry them in their tooltips.
+    { title: 'RMA', key: 'ref', width: 150, render: (_, x) => <div><b style={{ color: G.accentPressed, whiteSpace: 'nowrap' }}>{x.r.rmaNo || x.r.reqNo}</b><div className="muted small">{x.terr}</div></div> },
+    { title: 'Product', key: 'p', width: 210, render: (_, x) => <ProductCell product={x.p} /> },
+    { title: 'Status', key: 's', width: 240, render: (_, x) => <StatusTag status={x.r.status} /> },
+    { title: 'Parts', key: 'pc', align: 'right', width: 80, responsive: ['xxl'], render: (_, x) => money(x.partsCost) },
     {
-      title: 'Labour', key: 'l', align: 'right',
+      title: 'Labour', key: 'l', align: 'right', width: 100, responsive: ['xxl'],
       render: (_, x) => (
         <Tooltip title={`${x.mins} min x ${money(rateFor(x.r.country))}/h${x.labourEstimated ? ' (estimated from the repairability band - no time logged yet)' : ''}`}>
           <span>{money(x.labour)}{x.labourEstimated ? <span className="muted small"> est.</span> : null}</span>
         </Tooltip>
       ),
     },
-    { title: 'Shipping', key: 'sh', align: 'right', render: (_, x) => money(x.shipping) },
-    { title: 'Repair cost', key: 't', align: 'right', render: (_, x) => <b>{money(x.total)}</b> },
-    { title: 'Cost price', key: 'c', align: 'right', render: (_, x) => money(x.costPrice) },
-    { title: 'Trade price', key: 'tr', align: 'right', render: (_, x) => money(x.trade) },
+    { title: 'Shipping', key: 'sh', align: 'right', width: 90, responsive: ['xxl'], render: (_, x) => money(x.shipping) },
+    {
+      title: 'Repair cost', key: 't', align: 'right', width: 120,
+      render: (_, x) => <Tooltip title={`Parts ${money(x.partsCost)} + labour ${money(x.labour)}${x.labourEstimated ? ' (est.)' : ''} + shipping ${money(x.shipping)}`}><b>{money(x.total)}</b></Tooltip>,
+    },
+    { title: 'Cost price', key: 'c', align: 'right', width: 100, responsive: ['xxl'], render: (_, x) => money(x.costPrice) },
+    { title: 'Trade price', key: 'tr', align: 'right', width: 110, responsive: ['xxl'], render: (_, x) => money(x.trade) },
     {
       title: '% of cost', key: 'pct', width: 150, sorter: (a, b) => a.pct - b.pct, defaultSortOrder: 'descend',
       render: (_, x) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} title={`Cost price ${money(x.costPrice)} · trade price ${money(x.trade)}`}>
           <div style={{ flex: 1, height: 8, background: G.bg2, borderRadius: 999, overflow: 'hidden', minWidth: 50 }}>
             <div style={{ width: `${Math.min(100, x.pct)}%`, height: '100%', background: x.pct > threshold ? G.neg : G.accent, borderRadius: 999 }} />
           </div>
@@ -92,7 +97,7 @@ export default function Margin() {
       ),
     },
     {
-      title: 'Recommendation', key: 'rec',
+      title: 'Recommendation', key: 'rec', width: 210,
       render: (_, x) => {
         if (x.pct <= threshold) return <Tag style={{ background: G.posMuted, color: 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))', border: 'none' }}>Repair</Tag>;
         const credit = !x.r.proformaId;
@@ -125,13 +130,14 @@ export default function Margin() {
         </Card>
 
         <Row gutter={[gap, gap]}>
-          <Col xs={24} md={12}><MetricCard label="Flagged" value={`${flagged.length} / ${rows.length}`} sub="Repairs above the threshold" tone={flagged.length ? 'neg' : 'pos'} icon={<WarningOutlined />} /></Col>
-          <Col xs={24} md={12}><MetricCard label="Avg repair cost" value={`${avgPct}%`} sub="of cost price, across these units" tone="primary" icon={<PercentageOutlined />} /></Col>
+          {/* Tiles keep tile size (UX11); the flagged count is the row's one accent (UX6). */}
+          <Col xs={24} sm={12} lg={6}><MetricCard label="Flagged" value={`${flagged.length} / ${rows.length}`} sub="Repairs above the threshold" tone={flagged.length ? 'neg' : 'neutral'} icon={<WarningOutlined />} /></Col>
+          <Col xs={24} sm={12} lg={6}><MetricCard label="Avg repair cost" value={`${avgPct}%`} sub="of cost price, across these units" icon={<PercentageOutlined />} /></Col>
         </Row>
 
         <Card title="Open and recently completed repairs" extra={<span className="muted small"><CalculatorOutlined /> Read-only analysis</span>}>
           <Table className="clickable-rows" rowKey={(x) => x.r.id} size="small" columns={columns} dataSource={rows}
-            pagination={rows.length > 10 ? { pageSize: 10, showSizeChanger: false } : false} scroll={{ x: 1180 }}
+            pagination={rows.length > 10 ? { pageSize: 10, showSizeChanger: false } : false} scroll={{ x: 'max-content' }}
             onRow={(x) => ({ onClick: () => nav(`/rmas/${x.r.id}`) })} />
         </Card>
 

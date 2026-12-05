@@ -9,7 +9,7 @@ import {
   CheckOutlined, StopOutlined, AuditOutlined, FileSearchOutlined, InfoCircleOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { PageHeader, HeatDays, ProductCell, SerialText, Kv, MediaStrip } from '../../components/common.jsx';
+import { PageHeader, HeatDays, ProductCell, SerialText, Kv, MediaStrip, ReasonList } from '../../components/common.jsx';
 import { RmaDocumentModal } from '../../components/rma.jsx';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
@@ -282,11 +282,7 @@ export default function ApprovalQueue() {
                     ['Age', <HeatDays key="h" from={r.createdAt} />],
                   ]} />
                   <div className="small" style={{ fontWeight: 700, color: G.ink3, margin: '14px 0 6px' }}>Why it is queued</div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {(r.autoDecision?.reasons || ['Manual review']).map((x) => (
-                      <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', height: 'auto', lineHeight: '18px', paddingBlock: 3, marginInlineEnd: 0 }}>{x}</Tag>
-                    ))}
-                  </div>
+                  <ReasonList items={r.autoDecision?.reasons?.length ? r.autoDecision.reasons : ['Manual review']} />
                 </Card>
               </Col>
             ))}

@@ -19,7 +19,7 @@ glows and shadows. The effects change the look, never the interaction model. Whe
 
 ## How it looks
 - Grey canvas (#F4F5F7 light, charcoal #0F1114 dark) with white cards that have no border and rest on a soft `sm` shadow; a clickable card lifts to `md`.
-- One loud accent gradient (135deg, in oklab, with a 1px lit top edge) on exactly three kinds: the page primary button, the active nav item and the selected filter chip. Only the primary button and the active nav item glow.
+- One loud accent gradient (135deg, in oklab, with a 1px lit top edge) on exactly three kinds: the page primary button, the active nav item and the checked chip (`CheckableTag`, for example inside the Filter drawer). Only the primary button and the active nav item glow.
 - Place rule: a control on the canvas is a raised white plate (sm shadow); the same control on a card, in a dialog or in the sidebar is a flat grey plate.
 - Hover is EITHER a lift (1px up + one shadow step) for controls and cards, OR a cool brand tint for rows, menu items, tabs and fields in a card. Never both.
 - The sidebar floats as a card (radius 24, `md` shadow) 24px from the edge. A dense nav (`nav: 'pinned'`) makes it a full-height panel on the screen edge in the sidebar tone with the `sm` shadow. The header sits on the canvas with no bar.

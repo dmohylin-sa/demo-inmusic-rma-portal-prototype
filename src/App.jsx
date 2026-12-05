@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 're
 import { Layout, Menu, Badge, Button, Dropdown, Popover, Switch, Empty, App as AntdApp, ConfigProvider, Tag } from 'antd';
 import {
   BellOutlined, SwapOutlined, LogoutOutlined, ReloadOutlined, CompassOutlined, UserOutlined, DownOutlined,
-  TagsOutlined, MoonOutlined,
+  TagsOutlined, MoonOutlined, MenuOutlined,
 } from '@ant-design/icons';
 import { useStore } from './store/StoreContext.jsx';
 import { useUi } from './components/UiContext.jsx';
@@ -216,6 +216,12 @@ function Shell() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Header className="app-header">
+        {/* Phone: the sider opens from this button; antd's own tab is off (trigger={null}), it floats over the page. */}
+        {below ? (
+          <ConfigProvider theme={headerTheme}>
+            <Button type="text" icon={<MenuOutlined />} aria-label="Menu" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)} />
+          </ConfigProvider>
+        ) : null}
         <a className="brand" onClick={() => nav('/dashboard')} style={{ cursor: 'pointer' }}>
           <span className="brand-mark">iM</span>
           <span className="brand-text">
@@ -260,6 +266,7 @@ function Shell() {
           className="app-sider"
           breakpoint="lg"
           collapsedWidth={0}
+          trigger={null}
           collapsed={collapsed}
           onCollapse={setCollapsed}
           onBreakpoint={(broken) => { setBelow(broken); setCollapsed(broken); }}

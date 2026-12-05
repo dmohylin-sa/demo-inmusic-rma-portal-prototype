@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Tag, Tooltip, Space, Empty, Typography, Row, Col } from 'antd';
 import {
   FilePdfOutlined, FileExcelOutlined, FileZipOutlined, PlayCircleOutlined, FileTextOutlined,
-  DownloadOutlined, PictureOutlined, LockOutlined,
+  DownloadOutlined, PictureOutlined, LockOutlined, ExclamationCircleFilled,
 } from '@ant-design/icons';
 import { STATUS, WBS, PHASE_CLASS, PHASE_LABEL } from '../data/constants.js';
 import { decodeSerial, prettySerial } from '../lib/serial.js';
@@ -25,6 +25,15 @@ export function StatusTag({ status, b2b = false, style }) {
       style={{ background: s.bg, color: s.fg, border: 'none', marginInlineEnd: 0, fontWeight: 700, whiteSpace: 'nowrap', maxWidth: '100%', ...style }}>
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
     </Tag>
+  );
+}
+
+/** Reasons or warnings as short text lines with an icon. A sentence is not a tag: pills never wrap. */
+export function ReasonList({ items = [], style }) {
+  return (
+    <ul className="reason-list" style={style}>
+      {items.map((x) => <li key={x}><ExclamationCircleFilled aria-hidden="true" /><span>{x}</span></li>)}
+    </ul>
   );
 }
 

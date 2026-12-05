@@ -7,9 +7,9 @@ import { useStore } from '../store/StoreContext.jsx';
 import { code39Bars } from '../lib/barcode.js';
 import { fmtDate, fmtDateTime, fmtAgo, initials } from '../lib/format.js';
 import { prettySerial } from '../lib/serial.js';
-import { StatusTag, HeatDays, ProductCell, SerialText, Kv } from './common.jsx';
+import { StatusTag, HeatDays, ProductCell, SerialText } from './common.jsx';
 import { STAGES, stageIndex, S } from '../data/constants.js';
-import StageRail from './StageRail.jsx';
+import StageRail from '../design/base/components/StageRail';
 import { G } from '../theme.js';
 
 export function Barcode({ value, height = 54 }) {
@@ -206,33 +206,37 @@ export function RmaRail({ rma }) {
 
 /**
  * Standard RMA table. audience: 'b2b' | 'agent' | 'tech'. onOpen(rma) on row click.
+ * preview: the dashboard version, key columns only (the full list is one click away).
+ * It fits its card on a 1440 px screen (UX4): secondary columns show from 1600 px (xxl) up, and it
+ * scrolls sideways only when it truly does not fit (phones).
  */
-export function RmaTable({ rows, audience = 'agent', onOpen, pageSize = 8, extraColumns = [], size }) {
+export function RmaTable({ rows, audience = 'agent', onOpen, pageSize = 8, extraColumns = [], size, preview = false }) {
   const { productById, centreById, userById } = useStore();
+  const wide = preview ? false : ['xxl'];
   const cols = [
     {
-      title: 'RMA', key: 'ref', width: 150, fixed: 'left',
+      title: 'RMA', key: 'ref', width: 160, fixed: 'left',
       render: (_, r) => (
         <div>
-          <div style={{ fontWeight: 800, color: G.accentPressed }}>{r.rmaNo || r.reqNo}</div>
+          <div style={{ fontWeight: 800, color: G.accentPressed, whiteSpace: 'nowrap' }}>{r.rmaNo || r.reqNo}</div>
           <div className="muted small">{r.rmaNo ? r.reqNo : 'request'}</div>
         </div>
       ),
       sorter: (a, b) => (a.rmaNo || a.reqNo).localeCompare(b.rmaNo || b.reqNo),
     },
     { title: 'Product', key: 'product', width: 210, render: (_, r) => <ProductCell product={productById(r.productId)} /> },
-    audience !== 'b2b' && { title: 'Account', key: 'acc', width: 180, render: (_, r) => <div><div style={{ fontWeight: 600 }}>{r.accountName}</div><div className="muted small">{r.storeLocation !== '-' ? r.storeLocation : r.customerName}</div></div> },
-    audience === 'b2b' && { title: 'Customer ref', dataIndex: 'customerRef', key: 'cref' },
-    { title: 'Serial', key: 'serial', width: 150, render: (_, r) => <SerialText serial={r.serial} hover={audience !== 'b2b'} /> },
-    { title: 'Status', key: 'status', width: 290, render: (_, r) => <StatusTag status={r.status} b2b={audience === 'b2b'} /> },
-    audience !== 'tech' && { title: 'Service centre', key: 'centre', width: 140, render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
-    audience === 'tech' && { title: 'Location', dataIndex: 'location', key: 'loc' },
-    { title: 'Raised', key: 'created', width: 115, render: (_, r) => <span className="small">{fmtDate(r.createdAt)}</span>, sorter: (a, b) => (a.createdAt < b.createdAt ? -1 : 1), defaultSortOrder: 'descend' },
+    !preview && audience !== 'b2b' && { title: 'Account', key: 'acc', width: 180, render: (_, r) => <div><div style={{ fontWeight: 600 }}>{r.accountName}</div><div className="muted small">{r.storeLocation !== '-' ? r.storeLocation : r.customerName}</div></div> },
+    !preview && audience === 'b2b' && { title: 'Customer ref', dataIndex: 'customerRef', key: 'cref', width: 130, render: (v) => <span className="small" style={{ whiteSpace: 'nowrap' }}>{v || '-'}</span> },
+    wide && { title: 'Serial', key: 'serial', width: 170, responsive: wide, render: (_, r) => <SerialText serial={r.serial} hover={audience !== 'b2b'} /> },
+    { title: 'Status', key: 'status', width: 280, render: (_, r) => <StatusTag status={r.status} b2b={audience === 'b2b'} /> },
+    wide && audience !== 'tech' && { title: 'Service centre', key: 'centre', width: 170, responsive: wide, render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
+    audience === 'tech' && { title: 'Location', dataIndex: 'location', key: 'loc', width: 100 },
+    { title: 'Raised', key: 'created', width: 120, render: (_, r) => <span className="small" style={{ whiteSpace: 'nowrap' }}>{fmtDate(r.createdAt)}</span>, sorter: (a, b) => (a.createdAt < b.createdAt ? -1 : 1), defaultSortOrder: 'descend' },
     {
-      title: <Tooltip title="Days since the unit was received (or raised, if not yet received). 30 days = max.">Days</Tooltip>, key: 'days',
+      title: <Tooltip title="Days since the unit was received (or raised, if not yet received). 30 days = max.">Days</Tooltip>, key: 'days', width: 130,
       render: (_, r) => (r.status === S.COMPLETE || r.status === S.DECLINED ? <span className="muted small">closed</span> : <HeatDays from={r.dateReceived || r.createdAt} />),
     },
-    audience === 'agent' && { title: 'Technician', key: 'tech', render: (_, r) => <span className="small">{userById(r.techId)?.name || '-'}</span> },
+    wide && audience === 'agent' && { title: 'Technician', key: 'tech', width: 140, responsive: wide, render: (_, r) => <span className="small">{userById(r.techId)?.name || '-'}</span> },
     ...extraColumns,
   ].filter(Boolean);
   return (
@@ -244,7 +248,7 @@ export function RmaTable({ rows, audience = 'agent', onOpen, pageSize = 8, extra
       dataSource={rows}
       pagination={rows.length > pageSize ? { pageSize, showSizeChanger: false } : false}
       onRow={(r) => ({ onClick: () => onOpen && onOpen(r) })}
-      scroll={{ x: audience === 'agent' ? 1480 : 1220 }}
+      scroll={{ x: 'max-content' }}
     />
   );
 }

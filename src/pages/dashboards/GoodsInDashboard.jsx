@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router';
 import { Row, Col, Card, Table, Button, Empty, Space, Flex } from 'antd';
-import { InboxOutlined, CheckCircleOutlined, UserSwitchOutlined, AlertOutlined, ScanOutlined, LockOutlined, ArrowRightOutlined } from '@ant-design/icons';
+import { ScanOutlined, LockOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { S } from '../../data/constants.js';
-import MetricCard from '../../components/MetricCard.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
 import { WbsChips, ProductCell, SerialText, StatusTag, HeatDays } from '../../components/common.jsx';
 import { dayjs, fmtDate, fmtDateTime } from '../../lib/format.js';
 import { G } from '../../theme.js';
@@ -43,10 +43,10 @@ export default function GoodsInDashboard() {
 
       <Flex vertical gap={24} style={{ marginTop: 24 }}>
         <Row gutter={[gap, gap]}>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Expected deliveries" value={expected.length} sub="Approved, awaiting delivery" tone="primary" icon={<InboxOutlined />} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Received today" value={receivedToday.length} sub={dayjs().format('dddd DD MMM')} icon={<CheckCircleOutlined />} tone="pos" /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Waiting for a technician" value={waitingTech.length} sub="Received, not yet assigned" icon={<UserSwitchOutlined />} tone={waitingTech.length ? 'warn' : 'neutral'} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Discrepancies this week" value={discrepancies.length} sub="Flagged to the CX team" icon={<AlertOutlined />} tone={discrepancies.length ? 'neg' : 'neutral'} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Expected deliveries" hint="Approved, awaiting delivery" value={expected.length} tone="processing" /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Received today" hint={dayjs().format('dddd DD MMM')} value={receivedToday.length} tone="success" /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Waiting for a technician" hint="Received, not yet assigned" value={waitingTech.length} tone="warning" /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Discrepancies this week" hint="Flagged to the CX team" value={discrepancies.length} tone="error" /></Col>
         </Row>
 
         <Card title="Expected deliveries" extra={<span className="muted small">{expected.length} parcel(s) on the way</span>}>
@@ -62,7 +62,7 @@ export default function GoodsInDashboard() {
               { title: 'Product', key: 'p', render: (_, r) => <ProductCell product={productById(r.productId)} /> },
               { title: 'From', key: 'acc', render: (_, r) => <div><div style={{ fontWeight: 600 }}>{r.accountName}</div><div className="muted small">{r.consignmentNo || 'Customer ships'}</div></div> },
               { title: 'Approved', key: 'a', render: (_, r) => <span className="small">{fmtDate(r.approvedAt)}</span> },
-              { title: '', key: 'act', align: 'right', render: (_, r) => <Button type="primary" ghost size="small" icon={<ScanOutlined />} onClick={() => nav(`/goods-in?rma=${r.id}`)}>Receive</Button> },
+              { title: '', key: 'act', align: 'right', render: (_, r) => <Button size="small" icon={<ScanOutlined />} onClick={() => nav(`/goods-in?rma=${r.id}`)}>Receive</Button> },
             ]}
           />
         </Card>

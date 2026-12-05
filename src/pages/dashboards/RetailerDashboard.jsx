@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Row, Col, Card, Button, Space, Empty, Flex } from 'antd';
 import {
-  UnorderedListOutlined, ClockCircleOutlined, CarOutlined, CheckCircleOutlined, PlusCircleOutlined,
-  CloudUploadOutlined, PrinterOutlined, FileTextOutlined, AppstoreOutlined, ArrowRightOutlined, BellOutlined,
+  PlusCircleOutlined, CloudUploadOutlined, PrinterOutlined, FileTextOutlined, AppstoreOutlined, ArrowRightOutlined, BellOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import MetricCard from '../../components/MetricCard.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
 import { WbsChips, StatusTag, ProductThumb } from '../../components/common.jsx';
 import { RmaTable, RmaDocumentModal } from '../../components/rma.jsx';
 import { S, OPEN_STATUSES } from '../../data/constants.js';
@@ -48,10 +47,10 @@ export default function RetailerDashboard() {
 
       <Flex vertical gap={24} style={{ marginTop: 24 }}>
         <Row gutter={[gap, gap]}>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Open RMAs" value={open.length} sub="across all your stores" icon={<UnorderedListOutlined />} tone="primary" onClick={() => nav('/rmas')} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Pending approval" value={pending.length} sub="under review by inMusic CX" icon={<ClockCircleOutlined />} tone="warn" onClick={() => nav('/rmas')} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Awaiting delivery" value={awaiting.length} sub="approved - ship these units" icon={<CarOutlined />} tone="neutral" onClick={() => nav('/rmas')} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Completed (30 days)" value={done30.length} sub="repaired, replaced or credited" icon={<CheckCircleOutlined />} tone="pos" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Open RMAs" hint="Across all your stores" value={open.length} tone="processing" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Pending approval" hint="Under review by inMusic CX" value={pending.length} tone="warning" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Awaiting delivery" hint="Approved - ship these units" value={awaiting.length} tone="processing" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Completed (30 days)" hint="Repaired, replaced or credited" value={done30.length} tone="success" onClick={() => nav('/rmas')} /></Col>
         </Row>
 
         <Card title="Needs your action" extra={<span className="muted small">{actions.length} item(s)</span>}>
@@ -92,7 +91,7 @@ export default function RetailerDashboard() {
         </Card>
 
         <Card title="Recent RMAs" extra={<Button type="link" onClick={() => nav('/rmas')}>All my RMAs <ArrowRightOutlined /></Button>}>
-          <RmaTable rows={recent} audience="b2b" onOpen={(r) => nav(`/rmas/${r.id}`)} pageSize={5} />
+          <RmaTable rows={recent} audience="b2b" onOpen={(r) => nav(`/rmas/${r.id}`)} pageSize={5} preview />
         </Card>
 
         <Card title={<span><AppstoreOutlined /> Marketing and sales material</span>}

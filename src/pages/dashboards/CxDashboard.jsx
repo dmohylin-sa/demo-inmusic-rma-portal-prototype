@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import { Row, Col, Card, Button, Table, Tag, Empty, Space, Input, Flex } from 'antd';
+import { Row, Col, Card, Button, Empty, Space, Input, Flex } from 'antd';
 import {
   AuditOutlined, InboxOutlined, AlertOutlined, SwapOutlined, PlusCircleOutlined, UserAddOutlined,
   SearchOutlined, ApiOutlined, MailOutlined, ArrowRightOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import MetricCard from '../../components/MetricCard.jsx';
-import { WbsChips, HeatDays, ProductCell } from '../../components/common.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
+import { WbsChips, HeatDays, ProductThumb, ReasonList } from '../../components/common.jsx';
 import { S } from '../../data/constants.js';
 import { fmtAgo } from '../../lib/format.js';
 import { G } from '../../theme.js';
@@ -53,40 +53,30 @@ export default function CxDashboard() {
       <WbsChips keys={['cxAccess', 'review', 'history', 'comms', 'proforma']} style={{ marginTop: 12 }} />
 
       <Flex vertical gap={24} style={{ marginTop: 24 }}>
+        {/* Status counts (UX5): label and number on top, the status colour in the bar under them. */}
         <Row gutter={[gap, gap]}>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Pending approval" value={pending.length} sub="Failed the automatic checks" tone={pending.length ? 'warn' : 'pos'} icon={<AuditOutlined />} onClick={() => nav('/queue')} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Awaiting delivery" value={awaiting.length} sub="Approved, unit on its way" tone="primary" icon={<InboxOutlined />} onClick={() => nav('/rmas')} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Goods-in discrepancies" value={mismatches.length} sub="Condition / accessories differ" tone={mismatches.length ? 'neg' : 'pos'} icon={<AlertOutlined />} onClick={() => nav('/alerts')} /></Col>
-          <Col xs={24} sm={12} xl={6}><MetricCard label="Replace / credit hand-offs" value={handoffs.length} sub="Process in the ERP (manual in MVP)" tone={handoffs.length ? 'warn' : 'pos'} icon={<SwapOutlined />} onClick={() => nav('/alerts')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Pending approval" hint="Failed the automatic checks" value={pending.length} tone="warning" onClick={() => nav('/queue')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Awaiting delivery" hint="Approved, unit on its way" value={awaiting.length} tone="processing" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Goods-in discrepancies" hint="Condition or accessories differ from the request" value={mismatches.length} tone="error" onClick={() => nav('/alerts')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Replace / credit hand-offs" hint="Process in the ERP (manual in the MVP)" value={handoffs.length} tone="warning" onClick={() => nav('/alerts')} /></Col>
         </Row>
 
         <Card title="Approval queue - oldest first" extra={<Button type="link" onClick={() => nav('/queue')}>View all <ArrowRightOutlined /></Button>}>
-          {pending.length ? (
-            <Table
-              className="clickable-rows"
-              size="small"
-              rowKey="id"
-              pagination={false}
-              dataSource={pending.slice(0, 5)}
-              scroll={{ x: 'max-content' }}
-              onRow={(r) => ({ onClick: () => nav(`/queue?id=${r.id}`) })}
-              columns={[
-                { title: 'Request', key: 'ref', render: (_, r) => <div><b style={{ color: G.accentPressed }}>{r.reqNo}</b><div className="muted small">{r.accountName}</div></div> },
-                { title: 'Product', key: 'p', render: (_, r) => <ProductCell product={productById(r.productId)} /> },
-                {
-                  title: 'Why it is queued', key: 'why',
-                  render: (_, r) => (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxWidth: 280 }}>
-                      {(r.autoDecision?.reasons || ['Manual review']).map((x) => (
-                        <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', height: 'auto', lineHeight: '18px', paddingBlock: 3, fontSize: 11.5 }}>{x}</Tag>
-                      ))}
-                    </div>
-                  ),
-                },
-                { title: 'Age', key: 'age', render: (_, r) => <HeatDays from={r.createdAt} /> },
-              ]}
-            />
-          ) : <Empty description="The approval queue is clear" />}
+          {/* Requests carry a varying list of reasons, so they are rows, not a table (UX13). */}
+          {pending.length ? pending.slice(0, 5).map((r) => {
+            const p = productById(r.productId);
+            return (
+              <div key={r.id} className="file-row is-link" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }} onClick={() => nav(`/queue?id=${r.id}`)}>
+                <ProductThumb product={p} size={38} />
+                <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+                  <div style={{ fontWeight: 800 }}><span style={{ color: G.accentPressed }}>{r.reqNo}</span> <span className="muted small" style={{ fontWeight: 600 }}>· {p?.name}</span></div>
+                  <div className="muted small">{r.accountName}</div>
+                </div>
+                <ReasonList items={r.autoDecision?.reasons?.length ? r.autoDecision.reasons : ['Manual review']} style={{ flex: '2 1 280px' }} />
+                <HeatDays from={r.createdAt} />
+              </div>
+            );
+          }) : <Empty description="The approval queue is clear" />}
         </Card>
 
         <Card title="Alerts for CX" extra={<Button type="link" onClick={() => nav('/alerts')}>Alerts & hand-offs</Button>}>
@@ -95,7 +85,7 @@ export default function CxDashboard() {
             return (
               <div key={n.id} onClick={() => n.rmaId && nav(`/rmas/${n.rmaId}`)}
                 style={{ display: 'flex', gap: 10, padding: '9px 10px', borderRadius: 12, cursor: n.rmaId ? 'pointer' : 'default', background: unread ? 'var(--ant-color-fill-tertiary)' : 'transparent', marginBottom: 6 }}>
-                <span className="icon-chip" style={{ width: 34, height: 34, fontSize: 15, borderRadius: 10, background: n.kind === 'mismatch' ? 'var(--ant-color-error-bg)' : n.kind === 'handoff' ? 'var(--ant-color-warning-bg)' : 'var(--ant-color-primary-bg)', color: n.kind === 'mismatch' ? 'var(--ant-color-error-text)' : n.kind === 'handoff' ? 'var(--ant-color-text-heading)' : G.accentPressed }}>
+                <span className="icon-chip icon-chip-sm" style={{ background: n.kind === 'mismatch' ? 'var(--ant-color-error-bg)' : n.kind === 'handoff' ? 'var(--ant-color-warning-bg)' : 'var(--ant-color-primary-bg)', color: n.kind === 'mismatch' ? 'var(--ant-color-error-text)' : n.kind === 'handoff' ? 'var(--ant-color-text-heading)' : G.accentPressed }}>
                   {n.kind === 'mismatch' ? <AlertOutlined /> : n.kind === 'handoff' ? <SwapOutlined /> : <AuditOutlined />}
                 </span>
                 <div style={{ minWidth: 0 }}>
@@ -132,7 +122,7 @@ export default function CxDashboard() {
               <Col xs={24} md={12} xl={8} key={q.to}>
                 <Card hoverable size="small" onClick={() => nav(q.to)} style={{ height: '100%' }}>
                   <Space>
-                    <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{q.icon}</span>
+                    <span className="icon-chip icon-chip-sm is-quiet">{q.icon}</span>
                     <div><div style={{ fontWeight: 700 }}>{q.title}</div><div className="muted small">{q.sub}</div></div>
                   </Space>
                 </Card>

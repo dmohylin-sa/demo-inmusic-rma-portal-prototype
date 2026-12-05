@@ -51,10 +51,12 @@ colour roles (`G.ink`, `G.accent`, `G.posText`, ...) to CSS variables, and `src/
 prototype's own classes. Do not edit `src/design/base` or `src/design/styles` for one screen.
 
 Layout follows the designer's readability standard (`references/ux-layout.md` in the skill): three header controls
-(Demo, notifications, account), a sidebar pinned to the screen edge (`nav: 'pinned'`, as every role's menu is
-grouped), one kind of block per row with different kinds stacked, the primary chart at full width, status counts as
-two-tier tiles, list filters behind one Filter button, and detail pages with the record first and its activity,
-files and notes below it.
+(Demo, notifications, account; on a phone a menu button opens the sidebar), a sidebar pinned to the screen edge
+(`nav: 'pinned'`, as every role's menu is grouped), one kind of block per row with different kinds stacked, the
+primary chart at full width and one colour per chart, every status count as a two-tier tile (label and number on
+top, colour bar below) with measures in their own row, one accent per tile row, tables that fit their card on a
+1440 px screen (secondary columns appear from 1600 px), queue reasons as text lines rather than tags, list filters
+behind one Filter button, and detail pages with the record first and its activity, files and notes below it.
 
 Key folders: `src/data` (roles, statuses, WBS map, sample data), `src/lib` (serial
 decoder, rules engine, CSV, barcode), `src/store` (shared state and actions), `src/pages` (one folder per area).

@@ -1,32 +1,17 @@
 import { useNavigate } from 'react-router';
 import { Row, Col, Card, Button, Space, Table, Tag, Flex } from 'antd';
 import {
-  TeamOutlined, InboxOutlined, AuditOutlined, ToolOutlined, FieldTimeOutlined, ApiOutlined, CarOutlined,
-  CloudServerOutlined, RobotOutlined, BulbOutlined, AppstoreOutlined, EnvironmentOutlined, BranchesOutlined,
-  CheckCircleFilled, ArrowRightOutlined, SafetyCertificateOutlined,
+  TeamOutlined, AuditOutlined, FieldTimeOutlined, ApiOutlined, CarOutlined, CloudServerOutlined, RobotOutlined, BulbOutlined, AppstoreOutlined, EnvironmentOutlined, BranchesOutlined, CheckCircleFilled, ArrowRightOutlined, SafetyCertificateOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import MetricCard from '../../components/MetricCard.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
 import { WbsChips, PhaseTag } from '../../components/common.jsx';
 import { S, STATUS, OPEN_STATUSES, ROLES } from '../../data/constants.js';
 import { daysSince, fmtAgo, fmtDateTime } from '../../lib/format.js';
 import { G, SERIES } from '../../theme.js';
 import { useDesign } from '../../design/base/components/DesignProvider';
-
-function Bars({ rows, max, colorFor }) {
-  const top = max || Math.max(1, ...rows.map((r) => r.value));
-  return (
-    <div>
-      {rows.map((r, i) => (
-        <div className="bar-row" key={r.label}>
-          <span style={{ fontWeight: 600, color: G.ink2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.label}>{r.label}</span>
-          <span className="bar-track"><span className="bar-fill" style={{ display: 'block', width: `${(r.value / top) * 100}%`, background: colorFor ? colorFor(r, i) : SERIES[0], minWidth: r.value ? 4 : 0 }} /></span>
-          <span style={{ fontWeight: 800, textAlign: 'right' }}>{r.value}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
+import BarList from '../../design/base/components/BarList';
 
 const INTEGRATIONS = [
   { name: 'Freshdesk', icon: <ApiOutlined />, phase: 'MVP', state: 'Connected', detail: 'Tickets created and updated, public and internal notes, approval emails.' },
@@ -68,20 +53,23 @@ export default function AdminDashboard() {
       <WbsChips keys={['superAdmin', 'access', 'productDb', 'compliance']} style={{ marginTop: 12 }} />
 
       <Flex vertical gap={24} style={{ marginTop: 24 }}>
+        {/* RMA counts by status (UX5) in one row, the user and time measures under them (UX15). */}
         <Row gutter={[gap, gap]}>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Active users" value={activeUsers} sub={`${state.users.length - activeUsers} deactivated`} tone="primary" icon={<TeamOutlined />} onClick={() => nav('/admin/users')} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Open RMAs" value={open.length} sub="All centres" icon={<InboxOutlined />} onClick={() => nav('/rmas')} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Pending approval" value={rmas.filter((r) => r.status === S.PENDING).length} sub="In the CX queue" tone="warn" icon={<AuditOutlined />} onClick={() => nav('/queue')} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Units in service" value={inService.length} sub="Received to awaiting customer" icon={<ToolOutlined />} onClick={() => nav('/jobs')} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Avg days open" value={avgDays} sub="Heat map max is 30" tone={Number(avgDays) > 20 ? 'neg' : 'pos'} icon={<FieldTimeOutlined />} /></Col>
+          <Col xs={12} lg={6}><StatusCount label="Open RMAs" hint="All centres" value={open.length} tone="processing" onClick={() => nav('/rmas')} /></Col>
+          <Col xs={12} lg={6}><StatusCount label="Pending approval" hint="In the CX queue" value={rmas.filter((r) => r.status === S.PENDING).length} tone="warning" onClick={() => nav('/queue')} /></Col>
+          <Col xs={12} lg={6}><StatusCount label="Units in service" hint="Received to awaiting customer" value={inService.length} tone="processing" onClick={() => nav('/jobs')} /></Col>
+        </Row>
+        <Row gutter={[gap, gap]}>
+          <Col xs={24} sm={12} lg={6}><MetricCard label="Active users" value={activeUsers} sub={`${state.users.length - activeUsers} deactivated`} tone="primary" icon={<TeamOutlined />} onClick={() => nav('/admin/users')} /></Col>
+          <Col xs={24} sm={12} lg={6}><MetricCard label="Avg days open" value={avgDays} sub="Heat map max is 30" icon={<FieldTimeOutlined />} /></Col>
         </Row>
 
         <Card title="RMAs by status" extra={<span className="muted small">all RMAs</span>}>
-          <Bars rows={byStatus} colorFor={(r) => (r.key === S.DECLINED ? G.neg : r.key === S.COMPLETE ? G.pos : r.key === S.PENDING ? G.warn : SERIES[0])} />
+          <BarList data={byStatus} title="RMAs by status" labelWidth={240} colorFor={(r) => (r.key === S.DECLINED ? G.neg : r.key === S.COMPLETE ? G.pos : r.key === S.PENDING ? G.warn : SERIES[0])} />
         </Card>
 
         <Card title="Open RMAs per service centre" extra={<span className="muted small">internal and 3P</span>}>
-          <Bars rows={byCentre} colorFor={(r) => (r.type === 'Internal' ? SERIES[0] : SERIES[1])} />
+          <BarList data={byCentre} title="Open RMAs per service centre" colorFor={(r) => (r.type === 'Internal' ? SERIES[0] : SERIES[1])} />
           <Space size={16} style={{ marginTop: 12 }} className="small">
             <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: SERIES[0], marginRight: 6 }} />Internal</span>
             <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: SERIES[1], marginRight: 6 }} />3P service centre</span>
@@ -95,7 +83,7 @@ export default function AdminDashboard() {
               <Col xs={24} md={12} xl={8} key={i.name}>
                 <Card style={{ height: '100%' }} styles={{ body: { padding: 16 } }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
-                    <span className="icon-chip" style={{ width: 38, height: 38, fontSize: 18, borderRadius: 11, background: i.state === 'Connected' ? 'var(--ant-color-success-bg)' : 'var(--ant-color-fill-tertiary)', color: i.state === 'Connected' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : G.accentPressed }}>{i.icon}</span>
+                    <span className="icon-chip icon-chip-sm" style={{ background: i.state === 'Connected' ? 'var(--ant-color-success-bg)' : 'var(--ant-color-fill-tertiary)', color: i.state === 'Connected' ? 'color-mix(in srgb, var(--ant-color-success) 60%, var(--ant-color-text-heading))' : G.accentPressed }}>{i.icon}</span>
                     <PhaseTag phase={i.phase} />
                   </div>
                   <div style={{ fontWeight: 800, marginTop: 10 }}>{i.name}</div>
@@ -136,7 +124,7 @@ export default function AdminDashboard() {
             ].map((c) => (
               <Col xs={24} md={12} xl={8} key={c.to}>
                 <div onClick={() => nav(c.to)} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '9px 6px', borderRadius: 12, cursor: 'pointer' }}>
-                  <span className="icon-chip" style={{ width: 36, height: 36, fontSize: 16, borderRadius: 10, background: 'var(--ant-color-fill-tertiary)', color: G.accentPressed }}>{c.icon}</span>
+                  <span className="icon-chip icon-chip-sm is-quiet">{c.icon}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 700 }}>{c.t}</div>
                     <div className="muted small">{c.s}</div>

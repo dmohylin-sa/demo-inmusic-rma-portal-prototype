@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Row, Col, Card, Table, Segmented, Button, Select, Modal, Form, Input, Radio, Tooltip, Alert, Space, Empty, Flex, App as AntdApp } from 'antd';
 import {
-  ToolOutlined, InboxOutlined, PauseCircleOutlined, CheckCircleOutlined, ClockCircleOutlined, PlusOutlined,
+  ClockCircleOutlined, PlusOutlined,
   WarningFilled, StopOutlined, UserAddOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { S } from '../../data/constants.js';
 import MetricCard from '../../components/MetricCard.jsx';
+import StatusCount from '../../design/base/components/StatusCount';
 import { PageHeader, StatusTag, HeatDays, ProductThumb, PhaseTag } from '../../components/common.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
@@ -106,7 +107,7 @@ export default function Jobs() {
       ),
     },
     {
-      title: 'Product', key: 'product', width: 210,
+      title: 'Product', key: 'product', width: 230,
       render: (_, r) => {
         const p = productById(r.productId);
         const terr = territoryOf(r.country);
@@ -126,19 +127,20 @@ export default function Jobs() {
         );
       },
     },
-    { title: 'Fault', dataIndex: 'faultDescription', key: 'fault', ellipsis: true, width: 260, render: (v) => <span className="small">{v}</span> },
-    // fixed widths: the table lays out fixed (the Fault column ellipsis), so unsized columns would split the rest evenly
-    { title: 'Status', key: 'status', width: 290, render: (_, r) => <StatusTag status={r.status} /> },
+    // Fault has no width: it takes the space left and ends in an ellipsis. The other columns are sized, and the
+    // table fits its card at 1440 px (UX4); the Super Admin's centre and location columns show from 1600 px up.
+    { title: 'Fault', dataIndex: 'faultDescription', key: 'fault', ellipsis: true, render: (v) => <span className="small">{v}</span> },
+    { title: 'Status', key: 'status', width: 280, render: (_, r) => <StatusTag status={r.status} /> },
     (isAdmin || view === 'unassigned') && { title: 'Technician', key: 'tech', width: 130, render: (_, r) => <span className="small">{userById(r.techId)?.name || 'Unassigned'}</span> },
-    isAdmin && { title: 'Centre', key: 'centre', width: 170, render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
-    { title: 'Location', dataIndex: 'location', key: 'loc', width: 100, render: (v) => <span className="small">{v || '-'}</span> },
+    isAdmin && { title: 'Centre', key: 'centre', width: 170, responsive: ['xxl'], render: (_, r) => <span className="small">{centreById(r.serviceCentreId)?.name?.replace('inMusic ', '')}</span> },
+    { title: 'Location', dataIndex: 'location', key: 'loc', width: 100, responsive: isAdmin ? ['xxl'] : undefined, render: (v) => <span className="small">{v || '-'}</span> },
     {
-      title: 'Days', key: 'days', width: 140,
+      title: 'Days', key: 'days', width: 130,
       render: (_, r) => (r.status === S.COMPLETE ? <span className="muted small">{dayjs(r.dateCompleted).format('DD MMM')}</span> : <HeatDays from={r.dateReceived || r.createdAt} />),
     },
     view === 'unassigned' && !isAdmin && {
       title: '', key: 'act', align: 'right',
-      render: (_, r) => <Button size="small" type="primary" icon={<UserAddOutlined />} onClick={(e) => { e.stopPropagation(); pickUp(r); }}>Pick up</Button>,
+      render: (_, r) => <Button size="small" icon={<UserAddOutlined />} onClick={(e) => { e.stopPropagation(); pickUp(r); }}>Pick up</Button>,
     },
   ].filter(Boolean);
 
@@ -172,13 +174,15 @@ export default function Jobs() {
           />
         ) : null}
 
-        {/* Five KPI tiles: three per row on desktop, never five squeezed into one row. */}
+        {/* Status counts in one row (UX5), the one measure under them (different kinds stack, UX15). */}
         <Row gutter={[gap, gap]}>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Waiting" value={mine.filter((r) => r.status === S.RECEIVED).length} sub={isAdmin ? 'Received, not started' : 'Assigned to me, not started'} tone="primary" icon={<InboxOutlined />} onClick={() => setView(isAdmin ? 'open' : 'mine')} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="In progress" value={mine.filter((r) => r.status === S.WITH_TECH).length} sub="With Technician" icon={<ToolOutlined />} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="In isolation" value={lists.iso.length} sub="Spares or more info" icon={<PauseCircleOutlined />} tone={lists.iso.length ? 'warn' : 'neutral'} onClick={() => setView('iso')} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label="Completed (30 days)" value={completed30.length} sub="Date Completed in the last 30 days" icon={<CheckCircleOutlined />} tone="pos" onClick={() => setView('done')} /></Col>
-          <Col xs={24} sm={12} lg={8}><MetricCard label={isAdmin ? 'Avg repair time' : 'My avg repair time'} value={fmtHours(avgRepair)} sub="With Technician to Complete" icon={<ClockCircleOutlined />} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Waiting" hint={isAdmin ? 'Received, not started' : 'Assigned to me, not started'} value={mine.filter((r) => r.status === S.RECEIVED).length} tone="processing" onClick={() => setView(isAdmin ? 'open' : 'mine')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="In progress" hint="With Technician" value={mine.filter((r) => r.status === S.WITH_TECH).length} tone="processing" /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="In isolation" hint="Spares or more info" value={lists.iso.length} tone="warning" onClick={() => setView('iso')} /></Col>
+          <Col xs={24} sm={12} lg={6}><StatusCount label="Completed (30 days)" hint="Date Completed in the last 30 days" value={completed30.length} tone="success" onClick={() => setView('done')} /></Col>
+        </Row>
+        <Row gutter={[gap, gap]}>
+          <Col xs={24} sm={12} lg={6}><MetricCard label={isAdmin ? 'Avg repair time' : 'My avg repair time'} value={fmtHours(avgRepair)} sub="With Technician to Complete" icon={<ClockCircleOutlined />} /></Col>
         </Row>
 
         <Card>
@@ -207,7 +211,7 @@ export default function Jobs() {
             dataSource={rows}
             pagination={rows.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
             onRow={(r) => ({ onClick: () => nav(`/jobs/${r.id}`) })}
-            scroll={{ x: 1480 }}
+            scroll={{ x: 960 }}
             locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No jobs in this list" /> }}
           />
         </Card>
