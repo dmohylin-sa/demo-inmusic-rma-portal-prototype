@@ -57,6 +57,14 @@ code, kbd, pre, samp, .mono { font-family: var(--ds-font-mono); }
 .app-sider.ant-layout-sider-below { position: fixed; inset-inline-start: 0; top: var(--ds-header-h, 60px); z-index: 20; }
 .app-sider.ant-layout-sider-below:not(.ant-layout-sider-zero-width) { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); }
 .app-sider .ant-menu-root { font-weight: 500; }
+/* A menu row changes colour at once. antd fades the label and icon colour (and the fill colour) over 0.3 s,
+   while a style's selected fill is often a gradient, which cannot animate and appears at once: the row just
+   clicked showed a dark label on the accent fill, and the row left a pale one, for a few frames. Fill, label
+   and icon now switch together; only the layout (padding, margin, size) still animates. */
+:root .ant-menu :is(.ant-menu-item, .ant-menu-submenu-title) { transition-property: border-color, padding; }
+:root .ant-menu :is(.ant-menu-item, .ant-menu-submenu-title) :is(.ant-menu-title-content, .ant-menu-item-icon, .anticon) {
+  transition-property: opacity, margin, font-size;
+}
 /* A collapsed phone sider is 0 wide, but its menu still overflows it: group titles and padding leak a
    strip of text at the screen edge. Hide the content until the sider opens (the trigger is a sibling). */
 .app-sider.ant-layout-sider-zero-width > .ant-layout-sider-children { visibility: hidden; overflow: hidden; }

@@ -361,7 +361,9 @@
 :root[data-design-style="flat-2"] .app-sider .ant-menu { background: transparent; border-inline-end: 0; }
 :root[data-design-style="flat-2"] .ant-menu .ant-menu-item {
   font-weight: 500;
-  transition: background-color var(--ds-f2-dur) var(--ds-f2-ease), box-shadow var(--ds-f2-dur) var(--ds-f2-ease), color var(--ds-f2-dur) var(--ds-f2-ease);
+  /* only the glow fades: the gradient fill cannot animate, so the label and fill colours switch at once with it
+     (a fading label showed dark on the new gradient and pale on the row just left) */
+  transition: box-shadow var(--ds-f2-dur) var(--ds-f2-ease);
 }
 /* F2-14: navigation is the heart - the active item takes the loud gradient, the lit edge and the nav glow */
 :root[data-design-style="flat-2"] .ant-menu .ant-menu-item.ant-menu-item-selected {
