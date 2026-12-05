@@ -79,8 +79,7 @@
   -webkit-backdrop-filter: var(--ds-f2-blur); backdrop-filter: var(--ds-f2-blur);
   box-shadow: var(--ds-f2-sh-md);
 }
-/* S5 pinned (data-nav="pinned", a dense nav): the sidebar is a full-height panel on the screen edge under the
-   header, in the sidebar tone with the sm shadow; it never floats, so a long menu scrolls the whole panel */
+/* S5 pinned (dense nav): a full-height panel on the screen edge, sm shadow */
 :root[data-design-style="flat-2"][data-nav="pinned"] .app-sider:not(.ant-layout-sider-below):not(.ant-layout-sider-zero-width) {
   background: var(--ds-f2-sidebar-fill);
   -webkit-backdrop-filter: var(--ds-f2-blur); backdrop-filter: var(--ds-f2-blur);
@@ -137,8 +136,7 @@
   background-image: none; color: var(--ds-f2-accent-text);
   box-shadow: var(--ds-f2-sh-sm);
 }
-/* the general primary hover / press rules repaint the loud gradient: on the band the plate keeps its card tone
-   (only the lift changes), or the accent label sinks into an accent fill on an accent band */
+/* the general primary hover / press would repaint the gradient: the band plate keeps its colours */
 :root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):hover {
   background-image: none; color: var(--ds-f2-accent-text); box-shadow: var(--ds-f2-sh-md);
 }
@@ -172,8 +170,7 @@
 :root[data-design-style="flat-2"] .ant-card.ant-card-hoverable:active { box-shadow: var(--ds-f2-card-rest); background-image: linear-gradient(var(--ds-f2-tint-press), var(--ds-f2-tint-press)); }
 :root[data-design-style="flat-2"] .ant-card .ant-card-head { min-height: 0; padding: 24px 24px 0; border-bottom: 0; font-weight: 600; letter-spacing: 0; }
 :root[data-design-style="flat-2"] .ant-card .ant-card-head-title { font-size: 16px; line-height: 24px; font-weight: 600; }
-/* a small card keeps one 16 inset for its head and body, so the title lines up with the content
-   (antd's small body is 12, the head above is 24); :where keeps the body rule below the table well */
+/* small cards: one 16 inset for head and body (:where keeps the table well rule above it) */
 :root[data-design-style="flat-2"] .ant-card.ant-card-small > .ant-card-head { padding: 16px 16px 0; }
 :root[data-design-style="flat-2"] :where(.ant-card.ant-card-small) > .ant-card-body { padding: 16px; }
 /* a card that holds a table: title zone 24 / 16, the rows sit in an inset well 8 from the card sides and bottom */
@@ -361,8 +358,7 @@
 :root[data-design-style="flat-2"] .app-sider .ant-menu { background: transparent; border-inline-end: 0; }
 :root[data-design-style="flat-2"] .ant-menu .ant-menu-item {
   font-weight: 500;
-  /* only the glow fades: the gradient fill cannot animate, so the label and fill colours switch at once with it
-     (a fading label showed dark on the new gradient and pale on the row just left) */
+  /* only the glow fades: fill and label switch at once (a gradient cannot animate) */
   transition: box-shadow var(--ds-f2-dur) var(--ds-f2-ease);
 }
 /* F2-14: navigation is the heart - the active item takes the loud gradient, the lit edge and the nav glow */
@@ -390,8 +386,7 @@
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr > td { border-bottom-color: var(--ds-f2-line); }
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr:last-child > td { border-bottom-color: transparent; }
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr > td { font-variant-numeric: lining-nums tabular-nums; }
-/* pinned (fixed) columns cover the cells that scroll under them: the header cells are transparent and the row
-   tints translucent, so a pinned cell always paints the opaque well, with the hover or selection tint on top */
+/* pinned columns paint the opaque well, with the hover / selection tint on top */
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix { background: var(--ds-f2-inset); }
 :root[data-design-style="flat-2"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix {
   background: linear-gradient(var(--ant-table-row-hover-bg), var(--ant-table-row-hover-bg)), var(--ds-f2-inset);

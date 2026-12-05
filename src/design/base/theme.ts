@@ -8,6 +8,7 @@ import { theme as antdTheme, type ThemeConfig } from 'antd';
 import type { DesignConfig, ResolvedBrand, StyleContext, StyleModule, ThemeMode } from './types';
 import { resolveBrand } from './brand';
 import { gapOf, radiusOf, radiusVars } from './scales';
+import { ensureContrast } from './color';
 
 /** Near-black header bar of the base look, the same in both modes. */
 export const HEADER_BG = '#16171A';
@@ -16,12 +17,7 @@ export const BASE_FONT =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 export const BASE_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
-/**
- * The bundled variable family first, then the plain name ("Raleway" -> "Raleway Variable", "Raleway").
- * The variable family is the one the app ships (src/design/fonts, or a Fontsource variable package), so a
- * copy of the font installed on the viewer's computer never replaces it; the plain name still matches a
- * static package or a font that has no variable build.
- */
+/** The bundled "<Family> Variable" first, then "<Family>": a locally installed copy never replaces it. */
 export function fontStack(family: string | undefined, fallback = BASE_FONT): string {
   if (!family) return fallback;
   const name = family.replace(/\s+variable$/i, '');
@@ -82,6 +78,8 @@ export function baseTheme(ctx: StyleContext, bodyFont: string): ThemeConfig {
         ...(dark ? {} : { headerBg: '#FAFAFB', headerColor: '#6B7079', borderColor: '#EFF0F2' }),
       },
       Statistic: { contentFontSize: 28 },
+      // readable count badges (antd's small one is 14px)
+      Badge: { indicatorHeight: 22, indicatorHeightSM: 20, textFontSize: 12, textFontSizeSM: 12, textFontWeight: 600 },
       Tag: { borderRadiusSM: 999 }, // pill tags
     },
   };
@@ -126,6 +124,9 @@ function compose(cfg: DesignConfig, mode: ThemeMode) {
   const fonts = typeof style?.fonts === 'function' ? style.fonts(variants) : style?.fonts;
   const bodyFont = fontStack(brand.bodyFont ?? fonts?.body);
   const merged = mergeTheme(baseTheme(ctx, bodyFont), style?.theme(ctx));
+  // badge red: the white number at 4.5:1 or more (antd's #FF4D4F gives 3.3:1); a style's own Badge colour wins
+  const red = typeof merged.token?.colorError === 'string' ? merged.token.colorError : '#FF4D4F';
+  merged.components = { ...merged.components, Badge: { colorError: ensureContrast(red, '#FFFFFF', 4.8), ...merged.components?.Badge } };
   return { style, variants, brand, ctx, bodyFont, fonts, theme: merged };
 }
 

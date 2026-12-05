@@ -78,7 +78,7 @@ export default function CxDashboard() {
                   render: (_, r) => (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxWidth: 280 }}>
                       {(r.autoDecision?.reasons || ['Manual review']).map((x) => (
-                        <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', fontSize: 11.5 }}>{x}</Tag>
+                        <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', height: 'auto', lineHeight: '18px', paddingBlock: 3, fontSize: 11.5 }}>{x}</Tag>
                       ))}
                     </div>
                   ),

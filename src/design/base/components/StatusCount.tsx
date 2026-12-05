@@ -1,18 +1,9 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { Card } from 'antd';
 
-// Status count (references/ux-layout.md UX5): two tiers, so it never wraps.
-//   top row:    label .......... number
-//   bottom row: the colour bar, under both
-// Put a row of them over a list as the quick view of its statuses; with onClick and active they
-// work as quick filters. It renders a small Card, so every style restyles it like its cards: keep
-// the row on the page, not inside another card.
-// tone: 'processing' | 'success' | 'warning' | 'error' | 'default', or any CSS colour (use a var).
-//
-//   <Row gutter={[gap, gap]}>
-//     <Col xs={12} lg={6}><StatusCount label="Pending approval" value={4} tone="warning" /></Col>
-//     <Col xs={12} lg={6}><StatusCount label="Approved" value={31} tone="success" /></Col>
-//   </Row>
+// Status count (references/ux-layout.md UX5): label and number on top, the colour bar under both; never wraps.
+// A small Card: keep the row on the page, not in a card. tone: processing | success | warning | error | default,
+// or a CSS colour. With onClick and active it is a quick filter.
 
 export type StatusTone = 'processing' | 'success' | 'warning' | 'error' | 'default';
 

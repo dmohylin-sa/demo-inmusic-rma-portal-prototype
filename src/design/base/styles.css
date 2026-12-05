@@ -57,16 +57,12 @@ code, kbd, pre, samp, .mono { font-family: var(--ds-font-mono); }
 .app-sider.ant-layout-sider-below { position: fixed; inset-inline-start: 0; top: var(--ds-header-h, 60px); z-index: 20; }
 .app-sider.ant-layout-sider-below:not(.ant-layout-sider-zero-width) { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); }
 .app-sider .ant-menu-root { font-weight: 500; }
-/* A menu row changes colour at once. antd fades the label and icon colour (and the fill colour) over 0.3 s,
-   while a style's selected fill is often a gradient, which cannot animate and appears at once: the row just
-   clicked showed a dark label on the accent fill, and the row left a pale one, for a few frames. Fill, label
-   and icon now switch together; only the layout (padding, margin, size) still animates. */
+/* Menu rows switch fill, label and icon colour at once: a gradient fill cannot animate */
 :root .ant-menu :is(.ant-menu-item, .ant-menu-submenu-title) { transition-property: border-color, padding; }
 :root .ant-menu :is(.ant-menu-item, .ant-menu-submenu-title) :is(.ant-menu-title-content, .ant-menu-item-icon, .anticon) {
   transition-property: opacity, margin, font-size;
 }
-/* A collapsed phone sider is 0 wide, but its menu still overflows it: group titles and padding leak a
-   strip of text at the screen edge. Hide the content until the sider opens (the trigger is a sibling). */
+/* A closed phone sider hides its menu, or group titles leak at the screen edge */
 .app-sider.ant-layout-sider-zero-width > .ant-layout-sider-children { visibility: hidden; overflow: hidden; }
 .content-wrap { max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px; }
 
@@ -90,12 +86,16 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 .section-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin: 0; color: var(--ant-color-text-heading); }
 .section-desc { margin: 2px 0 0; font-size: 13.5px; color: var(--ant-color-text-secondary); }
 
+/* ---- Count badges ---- */
+.ant-badge .ant-badge-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+
 /* ---- Tags as pills (the round corners come from the theme: Tag.borderRadiusSM) ---- */
 .ant-tag { font-weight: 600; padding-inline: 10px; }
 
 /* ---- Tables ---- */
-/* Pinned (fixed) columns stack at z-index 15 and more, above the sticky header (10) and the phone sider:
-   each table is its own stacking context, so its layers never leave it. */
+/* Rows change colour at once on hover and selection: a fade trails the pointer */
+:root .ant-table-wrapper .ant-table-tbody > tr > td { transition: none; }
+/* Each table is its own stacking context: pinned cells (z-index 15+) stay under the sticky header */
 .ant-table-wrapper { isolation: isolate; }
 .ant-table-thead > tr > th { text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; font-weight: 700; }
 .ant-table-tbody > tr.is-clickable { cursor: pointer; } /* opt in: rowClassName={() => 'is-clickable'} */
@@ -140,7 +140,7 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
 .metric-card.tone-primary .metric-chip { color: var(--ant-color-primary); }
 .metric-card.tone-primary .metric-chip { background: var(--ant-color-primary-bg); }
 
-/* ---- Status count (StatusCount): label and number on one line, the colour bar under both (UX5) ---- */
+/* ---- Status count (StatusCount, UX5) ---- */
 .ant-card.ant-card-small.status-count > .ant-card-body { padding: 12px 14px; } /* compact in every style */
 .status-count-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .status-count-label {
@@ -191,8 +191,7 @@ h1, h2, h3, h4, h5 { letter-spacing: -0.02em; }
   .app-header { gap: 10px; padding-inline: 12px; }
   .brand-name { display: none; }
   .content-wrap { padding: 16px 16px 48px; }
-  /* A card head with controls (search, Filter) wraps on a phone: the title keeps its own line and the
-     controls go under it, instead of squeezing the title to nothing (references/ux-layout.md UX4). */
+  /* A card head with controls wraps on a phone, so the title keeps its line (UX4) */
   .ant-card-head-wrapper:has(> .ant-card-extra) { flex-wrap: wrap; row-gap: 10px; }
   .ant-card-head-wrapper:has(> .ant-card-extra) > .ant-card-head-title { flex: 1 0 100%; }
   .ant-card-head-wrapper > .ant-card-extra { margin-inline-start: 0; max-width: 100%; }

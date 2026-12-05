@@ -40,7 +40,7 @@
 .nav-label.is-locked { opacity: 0.55; }
 .nav-count .ant-badge-count { background: var(--ant-color-primary); color: var(--ds-on-primary, #fff); box-shadow: none; }
 .ant-menu-item-selected .nav-count .ant-badge-count { background: var(--ant-color-bg-container); color: var(--ant-color-link); }
-.ant-menu .ph { line-height: 1.5; display: inline-block; }
+.ant-menu .ph { display: inline-block; }
 .ant-menu-item-selected .nav-phase { background: rgba(255, 255, 255, 0.22); color: var(--ds-on-primary, #fff); }
 
 /* ---- Demo ribbon (first line of every screen) ---- */
@@ -118,8 +118,8 @@
   background: var(--ant-color-fill-quaternary); color: var(--ant-color-link); border: 1px dashed var(--ant-color-border);
 }
 .ph {
-  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+  font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap;
 }
 .ph-mvp { background: var(--ant-color-primary-bg); color: var(--ant-color-link); }
 .ph-p2 { background: var(--ant-color-fill-secondary); color: var(--ant-color-text-secondary); }

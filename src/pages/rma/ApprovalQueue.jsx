@@ -284,7 +284,7 @@ export default function ApprovalQueue() {
                   <div className="small" style={{ fontWeight: 700, color: G.ink3, margin: '14px 0 6px' }}>Why it is queued</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {(r.autoDecision?.reasons || ['Manual review']).map((x) => (
-                      <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', marginInlineEnd: 0 }}>{x}</Tag>
+                      <Tag key={x} style={{ background: 'var(--ant-color-warning-bg)', color: 'var(--ant-color-text-heading)', border: 'none', whiteSpace: 'normal', height: 'auto', lineHeight: '18px', paddingBlock: 3, marginInlineEnd: 0 }}>{x}</Tag>
                     ))}
                   </div>
                 </Card>

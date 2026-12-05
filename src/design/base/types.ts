@@ -127,10 +127,6 @@ export type DesignConfig = {
   brand?: ClientBrand;
   /** Mode on a first visit: 'light' (default for client demos), 'dark' or 'system'. */
   defaultMode?: ThemeMode | 'system';
-  /**
-   * How the sidebar sits (written to <html data-nav>). 'floating' (default): the style decides, and
-   * some styles float it as a card. 'pinned': attached to the screen edge at full height, in every
-   * style. A dense nav (more than 7 items, group headings or submenus) must be 'pinned' (references/ux-layout.md UX8).
-   */
+  /** Sidebar (<html data-nav>): 'floating' (default, the style decides) or 'pinned' to the screen edge, for a dense nav (UX8). */
   nav?: NavMode;
 };

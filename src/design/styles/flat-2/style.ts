@@ -389,8 +389,7 @@ function derive(ctx: StyleContext) {
   // ---- destructive (S8: one step deeper than the base red) ----
   const error = DESTRUCTIVE[mode];
   const danger = mixOk(error, BLACK, dark ? 0.06 : 0.08);
-  // the deep red is made for solid fills (white label); as a label or outline it must read 4.5:1 on the grey plate
-  // a control takes on a card (the lighter of the surfaces it sits on in dark, the greyer in light)
+  // red labels and outlines read 4.5:1 on the control plate; the deep red stays for solid fills
   const dangerText = dark ? ensureContrast(mixOk(error, WHITE, 0.3), s.inset, 4.5) : ensureContrast(error, s.inset, 4.5);
 
   // ---- shadows (F2-7, F2-13; per mode, F2-10) ----
