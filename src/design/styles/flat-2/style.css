@@ -137,8 +137,14 @@
   background-image: none; color: var(--ds-f2-accent-text);
   box-shadow: var(--ds-f2-sh-sm);
 }
-:root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):hover { box-shadow: var(--ds-f2-sh-md); }
-:root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):active { box-shadow: var(--ds-f2-press); }
+/* the general primary hover / press rules repaint the loud gradient: on the band the plate keeps its card tone
+   (only the lift changes), or the accent label sinks into an accent fill on an accent band */
+:root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):hover {
+  background-image: none; color: var(--ds-f2-accent-text); box-shadow: var(--ds-f2-sh-md);
+}
+:root[data-design-style="flat-2"] .hero .ant-btn.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled):not(.ant-btn-disabled):active {
+  background-image: linear-gradient(var(--ds-f2-press-mask), var(--ds-f2-press-mask)); color: var(--ds-f2-accent-text); box-shadow: var(--ds-f2-press);
+}
 :root[data-design-style="flat-2"] .hero .ant-btn:is(.ant-btn-variant-outlined, .ant-btn-variant-dashed):not(:disabled):not(.ant-btn-disabled) {
   --ant-btn-bg-color: transparent; --ant-btn-bg-color-hover: transparent; --ant-btn-bg-color-active: transparent;
   --ant-btn-border-color: color-mix(in srgb, var(--ds-f2-on-primary) 70%, transparent);
@@ -220,6 +226,11 @@
 :root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-dangerous:not(:disabled):not(.ant-btn-disabled) {
   --ant-btn-bg-color: var(--ds-f2-danger); --ant-btn-bg-color-hover: var(--ds-f2-danger); --ant-btn-bg-color-active: var(--ds-f2-danger);
   box-shadow: var(--ds-f2-hl), var(--ds-f2-sh-sm);
+}
+:root[data-design-style="flat-2"] .ant-btn.ant-btn-color-dangerous:not(.ant-btn-variant-solid):not(:disabled):not(.ant-btn-disabled) {
+  --ant-btn-text-color: var(--ds-f2-danger-text); --ant-btn-text-color-hover: var(--ds-f2-danger-text); --ant-btn-text-color-active: var(--ds-f2-danger-text);
+  --ant-btn-border-color: var(--ds-f2-danger-text); --ant-btn-border-color-hover: var(--ds-f2-danger-text); --ant-btn-border-color-active: var(--ds-f2-danger-text);
+  color: var(--ds-f2-danger-text);
 }
 :root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-dangerous:not(:disabled):not(.ant-btn-disabled):hover { box-shadow: var(--ds-f2-hl-hover), var(--ds-f2-sh-md); }
 :root[data-design-style="flat-2"] .ant-btn.ant-btn-variant-solid.ant-btn-color-dangerous:not(:disabled):not(.ant-btn-disabled):active {
