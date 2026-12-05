@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Card, Input, Select, Segmented, DatePicker, Flex, Form, Button, Space, Alert } from 'antd';
 import { SearchOutlined, PlusCircleOutlined, CloudUploadOutlined, HistoryOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useViewState } from '../../store/useViewState.js';
 import { PageHeader, SerialText } from '../../components/common.jsx';
 import { RmaTable } from '../../components/rma.jsx';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
@@ -18,11 +19,12 @@ export default function RmaLookup() {
   const nav = useNavigate();
   const [params] = useSearchParams();
   const isB2B = me.role === 'retailer';
-  const [q, setQ] = useState(params.get('q') || '');
-  const [scope, setScope] = useState(params.get('q') ? 'All' : 'Open');
-  const [status, setStatus] = useState([]);
-  const [brand, setBrand] = useState([]);
-  const [centre, setCentre] = useState(null);
+  // Tab, search and filters survive a visit to an RMA and Back; a ?q= link wins (ux-behaviour B5).
+  const [q, setQ] = useViewState('rmas.q', '', params.get('q'));
+  const [scope, setScope] = useViewState('rmas.scope', 'Open', params.get('q') ? 'All' : null);
+  const [status, setStatus] = useViewState('rmas.status', []);
+  const [brand, setBrand] = useViewState('rmas.brand', []);
+  const [centre, setCentre] = useViewState('rmas.centre', null);
   const [range, setRange] = useState(null);
 
   const all = visibleRmas();

@@ -10,11 +10,11 @@ import {
   StopOutlined, ReadOutlined, UserAddOutlined, HourglassOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useUndo } from '../../components/useUndo.jsx';
 import { S, WARRANTY, FAULT_CATEGORIES, STATUS } from '../../data/constants.js';
 import {
   PageHeader, StatusTag, SerialText, MediaStrip, FileList, PhaseTag, useNow, repairSecondsNow, ProductThumb,
-  KvColumns,
-} from '../../components/common.jsx';
+  KvColumns, WbsOnly } from '../../components/common.jsx';
 import { ActivityFeed, NotesPanel, RmaRail } from '../../components/rma.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { territoryOf } from '../../lib/rules.js';
@@ -30,6 +30,7 @@ export default function TechWorkspace() {
   const { id } = useParams();
   const nav = useNavigate();
   const { message } = AntdApp.useApp();
+  const undo = useUndo();
   const { gap } = useDesign();
   const {
     state, me, rmaById, productById, centreById, userById, startRepair, setStatus, saveService, sendEstimate,
@@ -120,7 +121,7 @@ export default function TechWorkspace() {
     if (ovWarranty && ovWarranty !== r.warranty) { patch.warranty = ovWarranty; changes.push(`warranty ${r.warranty} -> ${ovWarranty}`); }
     if (!changes.length) { message.info('Nothing changed'); return; }
     updateRma(r.id, patch, { text: `Technician override: ${changes.join('; ')}` });
-    message.success('Overrides saved and logged on the RMA');
+    message.success(`${r.rmaNo || r.reqNo}: overrides saved and logged on the RMA`);
   };
 
   // Appends on the latest state, so several files picked at once are all kept.
@@ -144,7 +145,7 @@ export default function TechWorkspace() {
   const saveRecord = () => {
     saveService(r.id, { partsUsed: parts, partsNeeded, labourMins: labour || 0, faultCategories: faults, externalNotes: extNotes, internalNotes: intNotes },
       `Service record updated: ${parts.length} part(s) used, ${partsNeeded.length} on back order, ${labour || 0} min labour${faults.length ? `, ${faults.join(', ')}` : ''}`);
-    message.success('Service record saved');
+    message.success(`${r.rmaNo || r.reqNo}: service record saved`);
   };
 
   const openEstimate = () => {
@@ -183,10 +184,10 @@ export default function TechWorkspace() {
         {r.status !== S.RECEIVED ? <Button icon={<SendOutlined />} disabled={![S.WITH_TECH, S.ISO_SPARES, S.ISO_INFO].includes(r.status)} onClick={openEstimate}>Send estimate</Button> : null}
         {r.status !== S.RECEIVED ? <Button icon={<HourglassOutlined />} disabled={![S.WITH_TECH, S.ESTIMATE].includes(r.status)} onClick={() => doStatus(S.AWAIT_CUST, 'Awaiting Customer')}>Awaiting customer</Button> : null}
         {r.status !== S.RECEIVED ? <Button type={resumable || r.status === S.ESTIMATE ? 'default' : 'primary'} icon={<CheckCircleOutlined />} onClick={() => setModal('complete')}>Complete repair</Button> : null}
-        {canPickUp ? <Button type="primary" icon={<UserAddOutlined />} onClick={() => { assignRma(r.id, { location: r.location || centre?.locations?.[0], techId: me.id }); message.success('Picked up'); }}>Pick up this job</Button> : null}
-        {r.status === S.RECEIVED ? <Button type={canPickUp ? 'default' : 'primary'} icon={<PlayCircleOutlined />} onClick={() => { startRepair(r.id); message.success('Job started - repair clock running'); }}>Start job</Button> : null}
-        {resumable ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Resumed'); message.success('Back with technician - clock running'); }}>Resume repair</Button> : null}
-        {r.status === S.ESTIMATE ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Customer accepted the estimate'); message.success('Estimate accepted - clock running'); }}>Customer accepted - resume</Button> : null}
+        {canPickUp ? <Button type="primary" icon={<UserAddOutlined />} onClick={() => undo(`${r.rmaNo || r.reqNo} picked up - it is now in your Jobs Waiting list`, () => assignRma(r.id, { location: r.location || centre?.locations?.[0], techId: me.id }))}>Pick up this job</Button> : null}
+        {r.status === S.RECEIVED ? <Button type={canPickUp ? 'default' : 'primary'} icon={<PlayCircleOutlined />} onClick={() => { startRepair(r.id); message.success(`${r.rmaNo || r.reqNo} started - repair clock running`); }}>Start job</Button> : null}
+        {resumable ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Resumed'); message.success(`${r.rmaNo || r.reqNo} back with the technician - clock running`); }}>Resume repair</Button> : null}
+        {r.status === S.ESTIMATE ? <Button type="primary" icon={<PlayCircleOutlined />} onClick={() => { setStatus(r.id, S.WITH_TECH, 'Customer accepted the estimate'); message.success(`${r.rmaNo || r.reqNo}: estimate accepted - clock running`); }}>Customer accepted - resume</Button> : null}
       </Flex>
     );
   };
@@ -446,7 +447,7 @@ export default function TechWorkspace() {
             {r.service?.estimate && [S.ESTIMATE, S.AWAIT_CUST].includes(r.status) ? (
               <div className="panel small">
                 Estimate sent: parts {r.service.estimate.parts}, labour {r.service.estimate.labour}, shipping {r.service.estimate.shipping} {r.service.estimate.currency}.
-                The customer&apos;s accept / decline step is <PhaseTag phase="Not estimated" /> in the WBS - use &quot;Customer accepted - resume&quot; when they reply.
+                <WbsOnly>The customer&apos;s accept / decline step is <PhaseTag phase="Not estimated" /> in the WBS. </WbsOnly>Use &quot;Customer accepted - resume&quot; when the customer replies.
               </div>
             ) : null}
             {actionBar()}
@@ -461,7 +462,7 @@ export default function TechWorkspace() {
       {/* ---- status change with a note (isolation / awaiting customer) */}
       <Modal open={!!modal && typeof modal === 'object'} title={`Change status to ${modal?.title || ''}`} okText="Change status"
         onCancel={() => setModal(null)}
-        onOk={() => { setStatus(r.id, modal.status, statusNote.trim()); setModal(null); message.success(`Status: ${modal.title}`); }}>
+        onOk={() => { setStatus(r.id, modal.status, statusNote.trim()); setModal(null); message.success(`${r.rmaNo || r.reqNo}: ${modal.title}`); }}>
         <p style={{ marginTop: 0, color: G.ink2 }}>The repair clock pauses. A public note goes to the Freshdesk ticket so the customer is told.</p>
         <Input.TextArea rows={3} value={statusNote} onChange={(e) => setStatusNote(e.target.value)}
           placeholder={modal?.status === S.ISO_SPARES ? 'Which part, and the expected date' : modal?.status === S.ISO_INFO ? 'What information is needed from the customer' : 'Optional note'} />
@@ -469,7 +470,7 @@ export default function TechWorkspace() {
 
       {/* ---- estimate */}
       <Modal open={modal === 'estimate'} title="Send a cost estimate" okText="Send estimate" onCancel={() => setModal(null)}
-        onOk={() => { sendEstimate(r.id, est); setModal(null); message.success('Estimate sent - status Estimate Sent'); }}>
+        onOk={() => { sendEstimate(r.id, est); setModal(null); message.success(`${r.rmaNo || r.reqNo}: estimate sent - status Estimate Sent`); }}>
         <p style={{ marginTop: 0, color: G.ink2 }}>For out-of-warranty units. The breakdown is emailed through the Freshdesk ticket.</p>
         <Row gutter={[12, 12]}>
           <Col xs={12}><div className="small" style={{ fontWeight: 700 }}>Parts</div><InputNumber min={0} value={est.parts} onChange={(v) => setEst({ ...est, parts: v || 0 })} style={{ width: '100%' }} /></Col>
@@ -490,7 +491,7 @@ export default function TechWorkspace() {
           completeRepair(r.id, extNotes);
           setLabour(mins);
           setModal(null);
-          message.success('Repair complete - clock stopped, customer notified');
+          message.success(`${r.rmaNo || r.reqNo} repair complete - clock stopped, customer notified`);
         }}>
         <p style={{ marginTop: 0, color: G.ink2 }}>Stops the repair clock, stamps Date Completed and posts a public note to Freshdesk.</p>
         <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Fault categories (at least one)</div>
@@ -504,7 +505,7 @@ export default function TechWorkspace() {
       {/* ---- replace / credit */}
       <Modal open={modal === 'outcome'} title="Repair not possible" okText={`Switch to ${outcome.type}`} okButtonProps={{ danger: true, disabled: !outcome.reason.trim() }}
         onCancel={() => setModal(null)}
-        onOk={() => { switchOutcome(r.id, outcome.type, outcome.reason.trim()); setModal(null); message.warning(`Work order switched to ${outcome.type} - CX / admin notified`); }}>
+        onOk={() => { switchOutcome(r.id, outcome.type, outcome.reason.trim()); setModal(null); message.warning(`${r.rmaNo || r.reqNo}: work order switched to ${outcome.type} - CX / admin notified`); }}>
         <p style={{ marginTop: 0, color: G.ink2 }}>The work order changes and the CX / admin team is notified to process it in the ERP. In the MVP that step is manual; SAP B1 automates it in Phase 2.</p>
         <Radio.Group value={outcome.type} onChange={(e) => setOutcome({ ...outcome, type: e.target.value })} optionType="button" buttonStyle="solid"
           options={[{ value: 'Replace', label: 'Replacement' }, { value: 'Credit', label: 'Credit', disabled: isProforma }]} />

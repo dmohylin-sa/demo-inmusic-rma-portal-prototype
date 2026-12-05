@@ -25,7 +25,7 @@ fictional sample data. Integrations (Freshdesk, couriers, SAP Business One) are 
 
 The **Demo** menu in the header holds the demo tools: **Switch role** to jump between people (also on the "Signed in
 as" line of every screen), **Demo guide** for a step-by-step walkthrough, the role matrix and the WBS coverage table,
-and **WBS notes on screens**, which toggles the story chips. State is shared across roles and kept in this browser;
+and **WBS notes on screens**, which toggles the story chips and the estimate notes (off by default). State is shared across roles and kept in this browser;
 **Reset demo data** (Demo menu or sign-in page) restores it.
 
 ## End-to-end walkthrough
@@ -58,6 +58,15 @@ primary chart at full width and one colour per chart, every status count as a tw
 top, colour bar below) with measures in their own row, one accent per tile row, tables that fit their card on a
 1440 px screen (secondary columns appear from 1600 px), queue reasons as text lines rather than tags, list filters
 behind one Filter button, and detail pages with the record first and its activity, files and notes below it.
+
+Behaviour follows the skill's behaviour standard (`references/ux-behaviour.md`: the NN/g usability heuristics and the
+cognitive behaviour patterns): every action ends in a message that names the RMA and the outcome; routine reversible
+actions (mark a discrepancy reviewed, mark a hand-off processed in the ERP, pick up a job, remove a unit, clear a draft)
+run at once with **Undo** in the message, while customer-facing or costly ones still confirm; list tabs, search and
+filters survive opening a record and going Back; a half-filled **New RMA request** is kept as a draft and comes back on
+the next visit (with Start over); goods-in validation errors show at the field; a disabled button says why in a tooltip;
+the browser tab names the page or the RMA; `/` jumps to the page's search field. Estimate notes (WBS chips, open scope
+questions, "not estimated" remarks) are off by default and appear with **WBS notes on screens** in the Demo menu.
 
 Key folders: `src/data` (roles, statuses, WBS map, sample data), `src/lib` (serial
 decoder, rules engine, CSV, barcode), `src/store` (shared state and actions), `src/pages` (one folder per area).

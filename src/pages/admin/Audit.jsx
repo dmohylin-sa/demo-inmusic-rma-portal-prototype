@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { Card, Table, Tag, Input, Segmented, Row, Col, Button, Flex, App as AntdApp } from 'antd';
 import { SearchOutlined, DownloadOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useViewState } from '../../store/useViewState.js';
 import { PageHeader } from '../../components/common.jsx';
 import StatusCount from '../../design/base/components/StatusCount';
 import { useDesign } from '../../design/base/components/DesignProvider';
@@ -12,8 +12,8 @@ export default function Audit() {
   const { state } = useStore();
   const { message } = AntdApp.useApp();
   const { gap } = useDesign();
-  const [q, setQ] = useState('');
-  const [result, setResult] = useState('All');
+  const [q, setQ] = useViewState('audit.q', '');
+  const [result, setResult] = useViewState('audit.result', 'All');
 
   const rows = state.audit
     .filter((a) => result === 'All' || (result === 'Success' ? a.ok : !a.ok))

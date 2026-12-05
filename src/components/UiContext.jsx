@@ -1,10 +1,11 @@
 import { createContext, useContext, useState } from 'react';
 
 // Per-viewer UI preferences (WBS annotations on / off). Best-effort localStorage.
-const UiCtx = createContext({ showWbs: true, setShowWbs: () => {} });
+// Estimate notes are off until the presenter turns them on in the Demo menu (ux-behaviour B9).
+const UiCtx = createContext({ showWbs: false, setShowWbs: () => {} });
 
 function read() {
-  try { return localStorage.getItem('rma-proto-show-wbs') !== '0'; } catch { return true; }
+  try { return localStorage.getItem('rma-proto-show-wbs') === '1'; } catch { return false; }
 }
 
 export function UiProvider({ children }) {

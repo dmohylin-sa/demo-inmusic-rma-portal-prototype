@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Card, Tabs, Input, Select, Table, Space, Tag, Typography, Flex, Alert, App as AntdApp } from 'antd';
 import {
   SearchOutlined, FilePdfOutlined, FileExcelOutlined, PlayCircleOutlined, FileTextOutlined, AppstoreOutlined, DownloadOutlined, LockOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useViewState } from '../../store/useViewState.js';
 import { WIKI } from '../../data/seed.js';
 import { PageHeader, ProductCell, PhaseTag } from '../../components/common.jsx';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
@@ -34,10 +35,10 @@ const ICON = (t) => {
 export default function Knowledge() {
   const { state, isEmbargoed, productById } = useStore();
   const { message } = AntdApp.useApp();
-  const [q, setQ] = useState('');
-  const [brand, setBrand] = useState(null);
-  const [productId, setProductId] = useState(null);
-  const [type, setType] = useState(null);
+  const [q, setQ] = useViewState('kb.q', '');
+  const [brand, setBrand] = useViewState('kb.brand', null);
+  const [productId, setProductId] = useViewState('kb.product', null);
+  const [type, setType] = useViewState('kb.type', null);
 
   const docs = useMemo(() => state.products.flatMap((p) => ['service', 'testApps', 'repairGuides'].flatMap((g) =>
     (p.files?.[g] || []).map((f) => ({

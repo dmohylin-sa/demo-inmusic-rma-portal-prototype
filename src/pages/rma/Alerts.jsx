@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router';
 import { Card, Tabs, Button, Space, Tag, Empty, Modal, Input, App as AntdApp, Row, Col, Flex, Alert } from 'antd';
 import { AlertOutlined, SwapOutlined, MessageOutlined, SendOutlined, CheckOutlined, ApiOutlined, CheckCircleFilled } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useUndo } from '../../components/useUndo.jsx';
+import { useViewState } from '../../store/useViewState.js';
 import { PageHeader, ProductCell, StatusTag, PhaseTag } from '../../components/common.jsx';
 import { fmtAgo, fmtDateTime, nowIso } from '../../lib/format.js';
 import StatusCount from '../../design/base/components/StatusCount';
@@ -24,9 +26,10 @@ function RmaHead({ rma }) {
 export default function Alerts() {
   const { state, me, addNote, updateRma, processHandoff, markRead } = useStore();
   const { message } = AntdApp.useApp();
+  const undo = useUndo();
   const nav = useNavigate();
   const { gap } = useDesign();
-  const [tab, setTab] = useState('disc');
+  const [tab, setTab] = useViewState('alerts.tab', 'disc');
   const [noteFor, setNoteFor] = useState(null);
   const [noteText, setNoteText] = useState('');
 
@@ -50,14 +53,16 @@ export default function Alerts() {
     setNoteFor(null);
   };
   const markReviewed = (rma) => {
-    updateRma(rma.id, { received: { ...rma.received, reviewed: true, reviewedBy: me.name, reviewedAt: nowIso() } }, { text: 'Goods-in discrepancy reviewed by CX' });
-    readMatching(rma.id, 'mismatch');
-    message.success('Marked as reviewed');
+    undo(`${rma.rmaNo} discrepancy marked as reviewed`, () => {
+      updateRma(rma.id, { received: { ...rma.received, reviewed: true, reviewedBy: me.name, reviewedAt: nowIso() } }, { text: 'Goods-in discrepancy reviewed by CX' });
+      readMatching(rma.id, 'mismatch');
+    });
   };
   const process = (rma) => {
-    processHandoff(rma.id);
-    readMatching(rma.id, 'handoff');
-    message.success(`${rma.erpHandoff.type} marked as processed in the ERP`);
+    undo(`${rma.rmaNo}: ${rma.erpHandoff.type.toLowerCase()} marked as processed in the ERP`, () => {
+      processHandoff(rma.id);
+      readMatching(rma.id, 'handoff');
+    });
   };
 
   const discCard = (rma, done) => (

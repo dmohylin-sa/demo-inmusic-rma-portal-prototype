@@ -9,6 +9,7 @@ import {
   WarningOutlined, LockOutlined, ClockCircleOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useUndo } from '../../components/useUndo.jsx';
 import { PageHeader, StatusTag, SerialText, Kv, MediaStrip, HeatDays, ProductThumb, repairSecondsNow, useNow, KvColumns } from '../../components/common.jsx';
 import { RmaDocumentModal, ActivityFeed, NotesPanel, RmaRail } from '../../components/rma.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
@@ -160,6 +161,7 @@ export default function AgentRmaView() {
   const nav = useNavigate();
   const { me, rmaById, productById, accountById, centreById, userById, setStatus, updateRma, processHandoff, approveRma } = useStore();
   const { message, modal } = AntdApp.useApp();
+  const undo = useUndo();
   const { gap } = useDesign();
   const [doc, setDoc] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -192,7 +194,7 @@ export default function AgentRmaView() {
         } else {
           setStatus(rma.id, key, 'manual override by staff');
         }
-        message.success(`Status set to ${STATUS[key].label}`);
+        message.success(`${rma.rmaNo || rma.reqNo}: status set to ${STATUS[key].label} - customer notified`);
       },
     });
   };
@@ -337,7 +339,7 @@ export default function AgentRmaView() {
       <Alert key="erp" type="warning" showIcon
         title={`${rma.erpHandoff.type} hand-off - repair not possible`}
         description={`Process the ${rma.erpHandoff.type.toLowerCase()} in the ERP. This is a manual step in the MVP; SAP Business One automation (Automated Financial Processing) is Phase 2.`}
-        action={!readOnly ? <Button type="primary" onClick={() => { processHandoff(rma.id); message.success('Marked as processed in the ERP'); }}>Mark processed in ERP</Button> : null} />
+        action={!readOnly ? <Button type="primary" onClick={() => undo(`${rma.rmaNo}: ${rma.erpHandoff.type.toLowerCase()} marked as processed in the ERP`, () => processHandoff(rma.id))}>Mark processed in ERP</Button> : null} />
     ) : null,
     rma.erpHandoff?.processed ? (
       <Alert key="erp-done" type="success" showIcon title={`${rma.erpHandoff.type} processed in the ERP by ${rma.erpHandoff.processedBy || 'admin'} (ref ${rma.sapRef})`} />

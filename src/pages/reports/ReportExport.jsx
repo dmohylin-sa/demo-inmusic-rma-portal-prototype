@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Row, Col, Card, Checkbox, Select, DatePicker, Button, Table, Alert, Space, Segmented, Flex, App as AntdApp } from 'antd';
+import { Row, Col, Card, Checkbox, Select, DatePicker, Button, Table, Alert, Space, Segmented, Flex, Tooltip, App as AntdApp } from 'antd';
 import { DownloadOutlined, ThunderboltOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
 import { S, STATUS } from '../../data/constants.js';
@@ -156,7 +156,12 @@ export default function ReportExport() {
         </Card>
 
         <Card title={`Preview - ${rows.length} row(s), ${cols.length} column(s)`}
-          extra={<Button type="primary" icon={<DownloadOutlined />} onClick={exportCsv} disabled={!rows.length || !cols.length}>Export CSV</Button>}>
+          extra={(
+            // A disabled control says why (ux-behaviour B1).
+            <Tooltip title={!cols.length ? 'Tick at least one field to export' : !rows.length ? 'No RMAs match the filters - widen the date range or clear a filter' : null}>
+              <Button type="primary" icon={<DownloadOutlined />} onClick={exportCsv} disabled={!rows.length || !cols.length}>Export CSV</Button>
+            </Tooltip>
+          )}>
           <Table size="small" rowKey="id" dataSource={rows} pagination={rows.length > 8 ? { pageSize: 8, showSizeChanger: false } : false}
             scroll={{ x: Math.max(600, cols.length * 140) }}
             locale={{ emptyText: 'No RMAs match these criteria' }}

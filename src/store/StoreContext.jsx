@@ -462,6 +462,17 @@ export function StoreProvider({ children }) {
         return id;
       },
       addField(f) { update((d) => { d.fields.push({ ...f, custom: true }); }); },
+
+      // ---- undo (skill references/ux-behaviour.md B5): take the state before a routine change, put it back on Undo.
+      // The signed-in person stays as they are now.
+      snapshot() { return stateRef.current; },
+      restore(snap) {
+        update((d) => {
+          const keep = d.currentUserId;
+          Object.assign(d, structuredClone(snap));
+          d.currentUserId = keep;
+        });
+      },
     };
   }, [update]);
 

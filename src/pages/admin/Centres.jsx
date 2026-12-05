@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, Row, Col, Tag, Input, Button, Space, Modal, Form, Select, Flex, App as AntdApp, Alert } from 'antd';
 import { EnvironmentOutlined, PlusOutlined, CarOutlined, ToolOutlined, ShopOutlined, BranchesOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { PageHeader, PhaseTag } from '../../components/common.jsx';
+import { PageHeader, PhaseTag, WbsOnly } from '../../components/common.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { initials } from '../../lib/format.js';
 import { G } from '../../theme.js';
@@ -57,8 +57,10 @@ export default function Centres() {
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>Add service centre</Button>}
       />
       <Flex vertical gap={24}>
-        <Alert type="warning" showIcon
-          title={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The goods-in flow needs a pre-configured location list, but no WBS story says who maintains it. Shown here under the Super Admin.</span>} />
+        <WbsOnly>
+          <Alert type="warning" showIcon
+            title={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The goods-in flow needs a pre-configured location list, but no WBS story says who maintains it. Shown here under the Super Admin.</span>} />
+        </WbsOnly>
 
         <Card size="small" title={<span><BranchesOutlined /> Routing - ship-to centre is set automatically from the return country</span>}>
           <Space wrap>

@@ -5,7 +5,7 @@ import {
   ArrowLeftOutlined, FilePdfOutlined, PrinterOutlined, ClockCircleOutlined, StopOutlined, CheckOutlined, CloseOutlined, LockOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { PageHeader, StatusTag, HeatDays, Kv, MediaStrip, ProductCell, PhaseTag, SerialText, WbsChips, KvColumns } from '../../components/common.jsx';
+import { PageHeader, StatusTag, HeatDays, Kv, MediaStrip, ProductCell, PhaseTag, SerialText, WbsChips, KvColumns, WbsOnly } from '../../components/common.jsx';
 import { RmaRail, RmaDocumentModal, NotesPanel, ActivityFeed } from '../../components/rma.jsx';
 import { S } from '../../data/constants.js';
 import { fmtDate, money } from '../../lib/format.js';
@@ -106,7 +106,7 @@ export default function B2BRmaView() {
             {r.service?.externalNotes ? <div className="small" style={{ marginTop: 10, color: G.ink2 }}><b>Technician:</b> {r.service.externalNotes}</div> : null}
             {/* The customer's reply is the next step: bottom right of the block, primary last. */}
             <Flex justify="space-between" align="center" gap={12} wrap style={{ marginTop: 16 }}>
-              <div className="muted small" style={{ flex: '1 1 320px', maxWidth: '75ch' }}>The scope has the Estimate Sent and Awaiting Customer statuses, but no WBS story builds the customer&apos;s reply step yet.</div>
+              <div className="muted small" style={{ flex: '1 1 320px', maxWidth: '75ch' }}><WbsOnly>The scope has the Estimate Sent and Awaiting Customer statuses, but no WBS story builds the customer&apos;s reply step yet.</WbsOnly></div>
               <Space wrap>
                 <Button danger icon={<CloseOutlined />} onClick={() => respond(false)}>Decline estimate</Button>
                 <Button type="primary" icon={<CheckOutlined />} onClick={() => respond(true)}>Accept estimate</Button>

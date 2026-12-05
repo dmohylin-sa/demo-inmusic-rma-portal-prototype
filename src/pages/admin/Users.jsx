@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { Card, Table, Button, Input, Select, Switch, Modal, Form, Row, Col, Tag, Alert, Flex, App as AntdApp, Space } from 'antd';
 import { UserAddOutlined, LoginOutlined, SearchOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useViewState } from '../../store/useViewState.js';
 import { PageHeader } from '../../components/common.jsx';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { ROLES } from '../../data/constants.js';
@@ -24,8 +25,8 @@ export default function Users() {
   const { state, me, createUser, setUserActive, loginAs } = useStore();
   const { message } = AntdApp.useApp();
   const nav = useNavigate();
-  const [q, setQ] = useState('');
-  const [role, setRole] = useState('all');
+  const [q, setQ] = useViewState('users.q', '');
+  const [role, setRole] = useViewState('users.role', 'all');
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
   const newRole = Form.useWatch('role', form);

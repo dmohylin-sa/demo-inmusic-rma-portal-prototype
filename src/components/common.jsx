@@ -65,6 +65,12 @@ export function WbsChips({ keys = [], style }) {
   );
 }
 
+/** Estimate notes (WBS coverage, open scope questions): shown only when the Demo menu turns WBS notes on (ux-behaviour B9). */
+export function WbsOnly({ children }) {
+  const { showWbs } = useUi();
+  return showWbs ? children : null;
+}
+
 /** Page title block with optional WBS chips and right-side actions. */
 export function PageHeader({ title, desc, wbs, extra, eyebrow }) {
   return (

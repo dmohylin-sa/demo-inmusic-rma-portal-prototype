@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Card, Row, Col, Select, DatePicker, Segmented, Alert, Tag, Space, Flex } from 'antd';
 import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, ExperimentOutlined, BranchesOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { PageHeader, PhaseTag } from '../../components/common.jsx';
+import { PageHeader, PhaseTag, WbsOnly } from '../../components/common.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { RULES } from '../../data/seed.js';
 import { WORK_ORDERS, CONDITIONS } from '../../data/constants.js';
@@ -52,8 +52,10 @@ export default function Rules() {
         wbs={['rules', 'rulesAdmin', 'superAdmin']}
       />
       <Flex vertical gap={24}>
-        <Alert type="warning" showIcon
-          title={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The scope calls these back-end rules and no WBS story builds an editing screen, so this view is read-only. Confirm whether admins should edit rules themselves.</span>} />
+        <WbsOnly>
+          <Alert type="warning" showIcon
+            title={<span><PhaseTag phase="Open question" style={{ marginRight: 8 }} />The scope calls these back-end rules and no WBS story builds an editing screen, so this view is read-only. Confirm whether admins should edit rules themselves.</span>} />
+        </WbsOnly>
 
         {/* Each rule has its own condition and action text, so rules read as one card each (UX13/UX14), not a table. */}
         <Flex vertical gap={gap}>

@@ -6,6 +6,7 @@ import {
   CrownOutlined, FundOutlined, LockOutlined, MailOutlined, ArrowRightOutlined, ReloadOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../store/StoreContext.jsx';
+import { WbsOnly } from '../components/common.jsx';
 import { DEMO_PASSWORD } from '../data/seed.js';
 import { ROLES } from '../data/constants.js';
 import { G } from '../theme.js';
@@ -85,7 +86,7 @@ export default function Login() {
       <div className="login-main">
         <div style={{ maxWidth: 760, margin: '0 auto' }}>
           <h2 className="section-title">Sign in</h2>
-          <p className="section-desc">Email and password, with role-based access after sign-in (WBS: Access the platform). Choose a demo account to fill the form.</p>
+          <p className="section-desc">Email and password, with role-based access after sign-in<WbsOnly> (WBS: Access the platform)</WbsOnly>. Choose a demo account to fill the form.</p>
 
           <Card style={{ marginTop: 16 }}>
             <Form form={form} layout="vertical" onFinish={submit} requiredMark={false}>

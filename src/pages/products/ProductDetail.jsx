@@ -7,7 +7,7 @@ import {
   ArrowLeftOutlined, WarningOutlined, EyeInvisibleOutlined, UploadOutlined, LockOutlined, InfoCircleOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { ProductThumb, Kv, FileList, PhaseTag, WbsChips } from '../../components/common.jsx';
+import { ProductThumb, Kv, FileList, PhaseTag, WbsChips, WbsOnly } from '../../components/common.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { ProductTags } from './ProductList.jsx';
 import { makeSerial, prettySerial } from '../../lib/serial.js';
@@ -212,8 +212,8 @@ export default function ProductDetail() {
   const service = (
     <Flex vertical gap={gap}>
       {role === 'distributor' ? (
-        <Alert type="warning" showIcon title={<span>Service documents for distributors <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
-          description="The scope says distributors need service documentation to support products in their territory; the WBS limits partners to marketing and sales material. Shown here so the decision can be made in the demo." />
+        <WbsOnly><Alert type="warning" showIcon title={<span>Service documents for distributors <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
+          description="The scope says distributors need service documentation to support products in their territory; the WBS limits partners to marketing and sales material. Shown here so the decision can be made in the demo." /></WbsOnly>
       ) : null}
       {embargoed && role === 'tech' ? <Alert type="info" showIcon title="Embargoed product - technical documents are visible to technicians before launch." /> : null}
       <Row gutter={[gap, gap]}>

@@ -157,6 +157,30 @@ function Shell() {
     return all.find((k) => k !== '/dashboard' && loc.pathname.startsWith(k)) || '/dashboard';
   })();
 
+  // The tab title names the page, as the menu and the page heading do (ux-behaviour B2).
+  const pageLabel = groups.flatMap((g) => g.items).find((i) => i.key === selected)?.label;
+  const detailId = loc.pathname.match(/^\/(?:rmas|jobs)\/([^/]+)$/)?.[1];
+  const detail = detailId ? rmaById(detailId) : null;
+  const docTitle = [detail ? detail.rmaNo || detail.reqNo : pageLabel, brand.name].filter((x) => typeof x === 'string' && x).join(' · ');
+  useEffect(() => { document.title = docTitle; }, [docTitle]);
+
+  // "/" jumps to the page's search field, as in most web apps (ux-behaviour B8). The field stays visible and clickable.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      const icon = document.querySelector('.content-wrap .ant-input-prefix .anticon-search, .content-wrap .ant-input-search');
+      const input = icon?.closest('.ant-input-affix-wrapper, .ant-input-search')?.querySelector('input');
+      if (!input) return;
+      e.preventDefault();
+      input.focus();
+      input.select();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const demoUsers = state.users.filter((u) => u.demo);
   const switchItems = demoUsers.map((u) => ({
     key: u.id,

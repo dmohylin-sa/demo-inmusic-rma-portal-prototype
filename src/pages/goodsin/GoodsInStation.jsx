@@ -48,6 +48,9 @@ export default function GoodsInStation() {
   // assignment form
   const [location, setLocation] = useState(null);
   const [techId, setTechId] = useState(null);
+  // Errors show at the field once a step was tried, and clear as the field is fixed (ux-behaviour B6, B10).
+  const [vTried, setVTried] = useState(false);
+  const [aTried, setATried] = useState(false);
 
   const rma = activeId ? state.rmas.find((r) => r.id === activeId) : null;
   const atCentre = state.rmas.filter((r) => r.serviceCentreId === centreId);
@@ -70,6 +73,7 @@ export default function GoodsInStation() {
 
   const open = (r, resumed) => {
     setActiveId(r.id);
+    setVTried(false); setATried(false);
     setDiscrepancies(r.received?.discrepancies?.length ? r.received.discrepancies : r.received ? [] : null);
     setAssigned(null);
     loadVerifyForm(r);
@@ -129,9 +133,19 @@ export default function GoodsInStation() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
+  const verifyErrors = {
+    serial: !vSerial.trim() ? 'Enter the serial printed on the unit, or TBA if it has none' : null,
+    comment: vCondition !== 'Like New' && !vComment.trim() ? `Describe the marks, damage or wear - required for ${vCondition}` : null,
+  };
+  const assignErrors = {
+    location: !location ? 'Pick the shelf location the unit goes to' : null,
+    tech: !techId ? 'Pick the technician who repairs it' : null,
+  };
+  const fieldError = (tried, text) => (tried && text ? <div className="small" role="alert" style={{ color: G.negPressed, fontWeight: 600, marginTop: 4 }}>{text}</div> : null);
+
   const confirmVerify = () => {
-    if (!vSerial.trim()) { message.error('Enter the serial number printed on the unit (or TBA).'); return; }
-    if (vCondition !== 'Like New' && !vComment.trim()) { message.error('Add a comment describing the condition.'); return; }
+    setVTried(true);
+    if (verifyErrors.serial || verifyErrors.comment) return;
     const list = verifyRma(rma.id, {
       serial: vSerial.trim(), productId: vProduct, condition: vCondition, conditionComment: vComment.trim(),
       accessories: vAcc, photos: photos.map((p) => p.name),
@@ -143,11 +157,12 @@ export default function GoodsInStation() {
   };
 
   const confirmAssign = () => {
-    if (!location || !techId) { message.error('Pick a location and a technician.'); return; }
+    setATried(true);
+    if (assignErrors.location || assignErrors.tech) return;
     assignRma(rma.id, { location, techId });
     setAssigned({ tech: userById(techId)?.name, location });
     setStep(3);
-    message.success(`Assigned to ${userById(techId)?.name}`);
+    message.success(`${rma.rmaNo} booked into ${location} and assigned to ${userById(techId)?.name}`);
   };
 
   const product = rma ? productById(rma.productId) : null;
@@ -253,7 +268,9 @@ export default function GoodsInStation() {
                 <div className="small muted" style={{ fontWeight: 700 }}>Serial on the request</div>
                 <div style={{ margin: '4px 0 10px' }}><SerialText serial={rma.serial} /></div>
                 <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>Serial on the unit</div>
-                <Input value={vSerial} onChange={(e) => setVSerial(e.target.value)} prefix={<BarcodeOutlined />} placeholder="Scan or type the serial, or TBA" />
+                <Input value={vSerial} onChange={(e) => setVSerial(e.target.value)} prefix={<BarcodeOutlined />} placeholder="Scan or type the serial, or TBA"
+                  status={vTried && verifyErrors.serial ? 'error' : undefined} />
+                {fieldError(vTried, verifyErrors.serial)}
                 <div className="small" style={{ marginTop: 4, color: decoded?.valid ? G.posText : G.ink3 }}>
                   {decoded?.valid ? decoded.label : decoded?.tba ? 'Serial unknown (TBA)' : vSerial ? 'Not in the inMusic format' : ''}
                   {vSerial && vSerial !== rma.serial ? <b style={{ color: G.warnPressed }}> · differs from the request</b> : null}
@@ -273,7 +290,9 @@ export default function GoodsInStation() {
                 <Radio.Group value={vCondition} onChange={(e) => setVCondition(e.target.value)} optionType="button" buttonStyle="solid"
                   options={CONDITIONS.map((c) => ({ value: c, label: c }))} style={{ flexWrap: 'wrap', display: 'flex', gap: 4 }} />
                 <Input.TextArea rows={2} style={{ marginTop: 8 }} value={vComment} onChange={(e) => setVComment(e.target.value)}
-                  placeholder={vCondition === 'Like New' ? 'Optional comment' : 'Required: describe marks, damage or wear'} />
+                  placeholder={vCondition === 'Like New' ? 'Optional comment' : 'Required: describe marks, damage or wear'}
+                  status={vTried && verifyErrors.comment ? 'error' : undefined} />
+                {fieldError(vTried, verifyErrors.comment)}
               </Col>
               <Col xs={24}>
                 <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>Accessories physically received</div>
@@ -322,14 +341,18 @@ export default function GoodsInStation() {
                 <Col xs={24} md={12}>
                   <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}><EnvironmentOutlined /> Warehouse location</div>
                   <Select value={location} onChange={setLocation} placeholder="Pick a location" style={{ width: '100%' }}
+                    status={aTried && assignErrors.location ? 'error' : undefined}
                     options={(centre?.locations || []).map((l) => ({ value: l, label: l }))} />
+                  {fieldError(aTried, assignErrors.location)}
                   <div className="muted small" style={{ marginTop: 4 }}>Locations are set up per service centre by the Super Admin.</div>
                 </Col>
                 <Col xs={24} md={12}>
                   <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}><UserSwitchOutlined /> Service technician</div>
                   <Select value={techId} onChange={setTechId} placeholder="Pick a technician" style={{ width: '100%' }}
                     options={techs.map((t) => ({ value: t.id, label: `${t.name} - ${openJobs(t.id)} open job(s)` }))}
+                    status={aTried && assignErrors.tech ? 'error' : undefined}
                     notFoundContent="No technicians set up for this centre" />
+                  {fieldError(aTried, assignErrors.tech)}
                   <div className="muted small" style={{ marginTop: 4 }}>Date Assigned is stamped and the job appears in the technician&apos;s Jobs Waiting list.</div>
                 </Col>
               </Row>

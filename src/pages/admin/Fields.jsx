@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card, Table, Button, Modal, Form, Input, Select, Switch, Tag, Row, Col, Flex, App as AntdApp } from 'antd';
 import { PlusOutlined, FormOutlined } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { PageHeader } from '../../components/common.jsx';
+import { PageHeader, WbsOnly } from '../../components/common.jsx';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { G } from '../../theme.js';
 
@@ -44,7 +44,7 @@ export default function Fields() {
               <Select value={group} onChange={setGroup} style={{ width: '100%' }} options={[{ value: 'all', label: 'All groups' }, ...GROUPS.map((g) => ({ value: g, label: g }))]} />
             </div>
           </FilterDrawer>
-          <span className="muted small" style={{ flex: '1 1 260px' }}><FormOutlined /> WBS Super Admin Control: "can change any field / create fields". This list is a subset of the full record.</span>
+          <span className="muted small" style={{ flex: '1 1 260px' }}><FormOutlined /> <WbsOnly>WBS Super Admin Control: "can change any field / create fields". </WbsOnly>This list is a subset of the full record.</span>
         </Flex>
         <Table
           rowKey="key"

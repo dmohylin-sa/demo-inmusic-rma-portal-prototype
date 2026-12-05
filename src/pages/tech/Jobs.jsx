@@ -6,10 +6,13 @@ import {
   WarningFilled, StopOutlined, UserAddOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useUi } from '../../components/UiContext.jsx';
+import { useUndo } from '../../components/useUndo.jsx';
+import { useViewState } from '../../store/useViewState.js';
 import { S } from '../../data/constants.js';
 import MetricCard from '../../components/MetricCard.jsx';
 import StatusCount from '../../design/base/components/StatusCount';
-import { PageHeader, StatusTag, HeatDays, ProductThumb, PhaseTag } from '../../components/common.jsx';
+import { PageHeader, StatusTag, HeatDays, ProductThumb, PhaseTag, WbsOnly } from '../../components/common.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import FilterDrawer from '../../design/base/components/FilterDrawer';
 import { territoryOf } from '../../lib/rules.js';
@@ -24,11 +27,13 @@ const SERVICE_STATUSES = [...MINE_OPEN, S.COMPLETE];
 export default function Jobs() {
   const { state, me, visibleRmas, productById, centreById, userById, assignRma, update } = useStore();
   const { message } = AntdApp.useApp();
+  const { showWbs } = useUi();
+  const undo = useUndo();
   const nav = useNavigate();
   const { gap } = useDesign();
   const isAdmin = me.role === 'admin';
-  const [centreFilter, setCentreFilter] = useState('all');
-  const [view, setView] = useState(isAdmin ? 'open' : 'mine');
+  const [centreFilter, setCentreFilter] = useViewState('jobs.centre', 'all');
+  const [view, setView] = useViewState('jobs.view', isAdmin ? 'open' : 'mine');
   const [refurbOpen, setRefurbOpen] = useState(false);
   const [form] = Form.useForm();
 
@@ -56,8 +61,7 @@ export default function Jobs() {
 
   const pickUp = (r) => {
     const loc = r.location || centreById(r.serviceCentreId)?.locations?.[0];
-    assignRma(r.id, { location: loc, techId: me.id });
-    message.success(`${r.rmaNo} picked up - it is now in your Jobs Waiting list`);
+    undo(`${r.rmaNo} picked up - it is now in your Jobs Waiting list`, () => assignRma(r.id, { location: loc, techId: me.id }));
   };
 
   const createRefurb = (v) => {
@@ -169,8 +173,8 @@ export default function Jobs() {
           <Alert
             type="info"
             showIcon
-            title={<span><b>3P service centre view</b> - only RMAs routed to {centre?.name} are visible. <PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></span>}
-            description="The WBS does not yet say whether 3P technicians are limited to their own centre's RMAs. The prototype assumes they are; to confirm with inMusic."
+            title={<span><b>3P service centre view</b> - only RMAs routed to {centre?.name} are visible. <WbsOnly><PhaseTag phase="Open question" style={{ marginLeft: 6 }} /></WbsOnly></span>}
+            description={showWbs ? "The WBS does not yet say whether 3P technicians are limited to their own centre's RMAs. The prototype assumes they are; to confirm with inMusic." : undefined}
           />
         ) : null}
 
@@ -221,7 +225,7 @@ export default function Jobs() {
         <p style={{ marginTop: 0, color: G.ink2 }}>
           For units in Unrepaired B-Stock (UBS) that need work before they can be sold as B-Stock. No customer and no Freshdesk ticket.
         </p>
-        <div style={{ marginBottom: 12 }}><PhaseTag phase="Not estimated" /> <span className="small muted">In the scope, but there is no WBS story for it yet.</span></div>
+        <WbsOnly><div style={{ marginBottom: 12 }}><PhaseTag phase="Not estimated" /> <span className="small muted">In the scope, but there is no WBS story for it yet.</span></div></WbsOnly>
         <Form form={form} layout="vertical" onFinish={createRefurb} initialValues={{ status: S.RECEIVED, centreId: 'US-RNO' }} requiredMark={false}>
           {isAdmin ? (
             <Form.Item name="centreId" label="Service centre" rules={[{ required: true }]}>

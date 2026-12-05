@@ -3,7 +3,7 @@ import {
   CrownOutlined, ApartmentOutlined, CustomerServiceOutlined, InboxOutlined, ToolOutlined, GlobalOutlined, ShopOutlined,
 } from '@ant-design/icons';
 import { useStore } from '../../store/StoreContext.jsx';
-import { PageHeader, PhaseTag } from '../../components/common.jsx';
+import { PageHeader, PhaseTag, WbsOnly } from '../../components/common.jsx';
 import { useDesign } from '../../design/base/components/DesignProvider';
 import { G } from '../../theme.js';
 
@@ -113,7 +113,7 @@ export default function Roles() {
           <ul style={{ paddingLeft: 18, margin: 0, display: 'grid', gap: 8, color: G.ink2, maxWidth: '75ch' }}>
             {RULES_ENFORCED.map((r) => <li key={r}>{r}</li>)}
           </ul>
-          {!readOnly ? <div className="muted small" style={{ marginTop: 12 }}>A role editor screen is not in the WBS: the Super Admin story covers creating fields and users. Fine-grained permission editing is a point to confirm.</div> : null}
+          {!readOnly ? <WbsOnly><div className="muted small" style={{ marginTop: 12 }}>A role editor screen is not in the WBS: the Super Admin story covers creating fields and users. Fine-grained permission editing is a point to confirm.</div></WbsOnly> : null}
         </Card>
       </Flex>
     </div>

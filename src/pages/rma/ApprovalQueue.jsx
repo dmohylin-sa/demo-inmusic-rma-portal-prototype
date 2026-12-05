@@ -102,14 +102,14 @@ function ReviewDrawer({ rma, onClose }) {
     approveRma(rma.id, { warranty, workOrder });
     const after = rmaById(rma.id);
     setIssued(after?.rmaNo || 'issued');
-    message.success('RMA approved - number issued, PDF generated, approval email sent');
+    message.success(`${rma.reqNo} approved - RMA number issued, PDF generated, approval email sent`);
   };
 
   const decline = async () => {
     const v = await declineForm.validateFields();
     declineRma(rma.id, v.reason, v.note);
     setDeclineOpen(false);
-    message.success('Request declined - the reason was posted to the Freshdesk ticket and emailed');
+    message.success(`${rma.reqNo} declined - the reason was posted to the Freshdesk ticket and emailed`);
     onClose();
   };
 

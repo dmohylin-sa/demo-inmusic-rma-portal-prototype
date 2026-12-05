@@ -13,11 +13,25 @@ import { RmaDocumentModal } from '../../components/rma.jsx';
 import { CONDITIONS, SOLD_AS, RETURN_ACCESSORIES, WORK_ORDERS } from '../../data/constants.js';
 import { evaluateRequest, centreForCountry, warrantyFor } from '../../lib/rules.js';
 import { decodeSerial, makeSerial } from '../../lib/serial.js';
-import { dayjs } from '../../lib/format.js';
+import { dayjs, fmtAgo } from '../../lib/format.js';
 import { G } from '../../theme.js';
 
 const EXAMPLE_SERIAL = '(21)B52509267000066';
 let draftSeq = 1;
+
+// An unfinished request is kept per person and comes back on the next visit (ux-behaviour B12).
+const draftKey = (userId) => `rma-proto-new-rma-draft:${userId}`;
+const hasInput = (x) => !!(x.customerRef.trim() || x.serial.trim() || x.productId || x.faultDescription.trim() || x.popFile
+  || x.media.length || x.conditionComment.trim() || x.notes.trim());
+function loadSaved(userId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey(userId)) || 'null');
+    if (!saved?.drafts?.length) return null;
+    // New unit keys must not collide with the restored ones.
+    draftSeq = Math.max(draftSeq, ...saved.drafts.map((x) => Number(String(x.key).slice(1)) + 1 || 1));
+    return saved;
+  } catch { return null; }
+}
 
 function contactFrom(target, accounts, proforma, storeId) {
   if (target.kind === 'proforma') {
@@ -66,8 +80,35 @@ export default function NewRma() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [drafts, setDrafts] = useState(() => [blankDraft(initialTarget, state.accounts, state.proforma)]);
+  // A link that pre-fills the form (?account=, ?proforma=) starts fresh; otherwise the saved draft comes back.
+  const [saved] = useState(() => (params.toString() ? null : loadSaved(me.id)));
+  const [drafts, setDrafts] = useState(() => saved?.drafts || [blankDraft(initialTarget, state.accounts, state.proforma)]);
   const [active, setActive] = useState(drafts[0].key);
+  const [restoredAt, setRestoredAt] = useState(saved?.at || null);
+  useEffect(() => {
+    try {
+      if (drafts.some(hasInput)) localStorage.setItem(draftKey(me.id), JSON.stringify({ at: new Date().toISOString(), drafts }));
+      else localStorage.removeItem(draftKey(me.id));
+    } catch { /* storage unavailable */ }
+  }, [drafts, me.id]);
+
+  // Undo for a local change to the form (ux-behaviour B5).
+  const undoable = (text, before, beforeActive) => {
+    const key = `new-rma-undo-${Date.now()}`;
+    message.success({
+      key, duration: 5,
+      content: <span>{text} <Button type="link" size="small" style={{ padding: '0 4px', height: 'auto' }}
+        onClick={() => { setDrafts(before); setActive(beforeActive); message.destroy(key); }}>Undo</Button></span>,
+    });
+  };
+  const startOver = () => {
+    const before = drafts;
+    const fresh = blankDraft(initialTarget, state.accounts, state.proforma);
+    setDrafts([fresh]);
+    setActive(fresh.key);
+    setRestoredAt(null);
+    undoable('Draft cleared', before, active);
+  };
   const [results, setResults] = useState(null);
   const [doc, setDoc] = useState(null);
 
@@ -193,9 +234,12 @@ export default function NewRma() {
   };
   const removeUnit = (key) => {
     if (drafts.length === 1) return;
+    const before = drafts;
+    const index = drafts.findIndex((x) => x.key === key);
     const rest = drafts.filter((x) => x.key !== key);
     setDrafts(rest);
     if (active === key) setActive(rest[0].key);
+    if (hasInput(before[index])) undoable(`Unit ${index + 1} removed`, before, active);
   };
 
   const outcome = evaluation.decision === 'denied' ? 'denied' : evaluation.approved ? 'approved' : 'pending';
@@ -211,6 +255,12 @@ export default function NewRma() {
         wbs={isAgent ? ['singleRma', 'proforma', 'rules', 'docs'] : ['singleRma', 'rules', 'docs']}
         extra={[<Button key="b" icon={<UploadOutlined />} onClick={() => nav('/rma/bulk')}>Bulk upload (CSV)</Button>]}
       />
+
+      {restoredAt ? (
+        <Alert type="info" showIcon closable onClose={() => setRestoredAt(null)} style={{ marginBottom: 16 }}
+          title={`Your unfinished request from ${fmtAgo(restoredAt)} is back, as you left it.`}
+          action={<Button size="small" onClick={startOver}>Start over</Button>} />
+      ) : null}
 
       <Tabs
         type="editable-card"
@@ -491,7 +541,9 @@ export default function NewRma() {
             <Button icon={<PlusOutlined />} onClick={addUnit}>Add another unit (keeps contact and ship-to)</Button>
             <div style={{ flex: 1 }} />
             {drafts.length > 1 ? <Button onClick={() => submit(drafts.map((x) => x.key))}>Submit all {drafts.length} units</Button> : null}
-            <Button type="primary" size="large" icon={<SendOutlined />} onClick={() => submit([d.key])} disabled={outcome === 'denied'}>Submit this unit</Button>
+            <Tooltip title={outcome === 'denied' ? `Cannot be submitted: ${evaluation.reasons[0]}` : null}>
+              <Button type="primary" size="large" icon={<SendOutlined />} onClick={() => submit([d.key])} disabled={outcome === 'denied'}>Submit this unit</Button>
+            </Tooltip>
           </div>
         </Card>
       </Flex>
